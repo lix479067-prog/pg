@@ -20,7 +20,7 @@ export default function GameCard({ game }: GameCardProps) {
       <img 
         src={game.imageUrl || `https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?auto=format&fit=crop&w=400&h=240`}
         alt={game.name}
-        className="w-full h-20 md:h-32 lg:h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+        className="w-full h-28 md:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-300"
         onError={(e) => {
           (e.target as HTMLImageElement).src = `https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?auto=format&fit=crop&w=400&h=240`;
         }}
