@@ -1,0 +1,84 @@
+# replit.md
+
+## Overview
+
+This is a full-stack casino gaming application built with React, Express, and TypeScript. The application features slot games and fishing games with a Chinese-language interface, user authentication, and a comprehensive game management system. It uses a modern tech stack with shadcn/ui components for the frontend and Drizzle ORM for database operations.
+
+## System Architecture
+
+The application follows a monorepo structure with clear separation between client, server, and shared components:
+
+- **Frontend**: React with TypeScript, Vite build system, and shadcn/ui component library
+- **Backend**: Express.js server with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Shared**: Common schemas and types used by both frontend and backend
+- **Styling**: Tailwind CSS with custom casino-themed design system
+
+## Key Components
+
+### Frontend Architecture
+- **React SPA**: Single-page application using Wouter for routing
+- **Component Library**: shadcn/ui components with custom casino theming
+- **State Management**: React Query for server state, local state with React hooks
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Build Tool**: Vite with TypeScript support and development server integration
+
+### Backend Architecture
+- **Express Server**: RESTful API with middleware for logging and error handling
+- **Authentication**: Session-based authentication with token management
+- **Game Engine**: Modular game services for slot and fishing games
+- **Storage Layer**: Abstracted storage interface with in-memory implementation (can be extended to database)
+- **Development Integration**: Vite middleware integration for seamless development
+
+### Database Schema
+The application uses Drizzle ORM with PostgreSQL and includes:
+- **Users**: Authentication and balance management
+- **Games**: Game metadata including RTP, bet limits, and categories
+- **Game Rounds**: Individual game session records with results
+- **User Sessions**: Token-based session management
+- **Game Settings**: Configurable game parameters
+
+## Data Flow
+
+1. **Authentication Flow**: Users register/login → Server generates tokens → Client stores tokens → Authenticated requests include tokens
+2. **Game Flow**: User selects game → Game canvas loads → User places bet → Server processes game logic → Results returned with updated balance
+3. **State Management**: React Query handles API calls, caching, and error states → Components reactively update based on query results
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL database connection
+- **drizzle-orm**: Type-safe database ORM
+- **@tanstack/react-query**: Server state management
+- **@radix-ui/***: Unstyled, accessible UI primitives
+- **tailwindcss**: Utility-first CSS framework
+- **wouter**: Lightweight React router
+- **express**: Node.js web framework
+
+### Development Dependencies
+- **vite**: Build tool and development server
+- **typescript**: Type safety and development experience
+- **@replit/vite-plugin-***: Replit-specific development tools
+
+## Deployment Strategy
+
+The application is configured for Replit deployment with:
+- **Development**: `npm run dev` - Runs both Vite dev server and Express server
+- **Build**: `npm run build` - Builds React app and bundles Express server
+- **Production**: `npm start` - Runs the production Express server with static file serving
+- **Database**: Uses Drizzle migrations with `npm run db:push`
+
+The Vite configuration includes Replit-specific plugins for development and the Express server is set up to serve the built React application in production.
+
+## Changelog
+
+```
+Changelog:
+- June 28, 2025. Initial setup
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```

@@ -1,0 +1,280 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+interface User {
+  id: number;
+  username: string;
+  balance: string;
+}
+
+interface AuthResponse {
+  user: User;
+  token: string;
+}
+
+export default function Header() {
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [loginForm, setLoginForm] = useState({ username: "", password: "" });
+  const [registerForm, setRegisterForm] = useState({ username: "", password: "", confirmPassword: "" });
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Get current user
+  const { data: user, isLoading } = useQuery<User>({
+    queryKey: ["/api/auth/me"],
+    retry: false,
+    enabled: !!localStorage.getItem('token'),
+  });
+
+  // Login mutation
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: { username: string; password: string }) => {
+      const response = await apiRequest("POST", "/api/auth/login", credentials);
+      return response.json() as Promise<AuthResponse>;
+    },
+    onSuccess: (data) => {
+      localStorage.setItem('token', data.token);
+      queryClient.setQueryData(["/api/auth/me"], data.user);
+      setLoginOpen(false);
+      setLoginForm({ username: "", password: "" });
+      toast({
+        title: "登录成功",
+        description: `欢迎回来，${data.user.username}！`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "登录失败",
+        description: "用户名或密码错误",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Register mutation
+  const registerMutation = useMutation({
+    mutationFn: async (userData: { username: string; password: string }) => {
+      const response = await apiRequest("POST", "/api/auth/register", userData);
+      return response.json() as Promise<AuthResponse>;
+    },
+    onSuccess: (data) => {
+      localStorage.setItem('token', data.token);
+      queryClient.setQueryData(["/api/auth/me"], data.user);
+      setRegisterOpen(false);
+      setRegisterForm({ username: "", password: "", confirmPassword: "" });
+      toast({
+        title: "注册成功",
+        description: `欢迎加入，${data.user.username}！获得1000金币奖励`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "注册失败",
+        description: "用户名已存在或注册信息有误",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/auth/logout");
+    },
+    onSuccess: () => {
+      localStorage.removeItem('token');
+      queryClient.setQueryData(["/api/auth/me"], null);
+      queryClient.clear();
+      toast({
+        title: "退出成功",
+        description: "期待您的下次光临！",
+      });
+    },
+  });
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loginForm.username || !loginForm.password) {
+      toast({
+        title: "请填写完整信息",
+        variant: "destructive",
+      });
+      return;
+    }
+    loginMutation.mutate(loginForm);
+  };
+
+  const handleRegister = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!registerForm.username || !registerForm.password || !registerForm.confirmPassword) {
+      toast({
+        title: "请填写完整信息",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (registerForm.password !== registerForm.confirmPassword) {
+      toast({
+        title: "密码不匹配",
+        description: "请确认两次输入的密码相同",
+        variant: "destructive",
+      });
+      return;
+    }
+    registerMutation.mutate({
+      username: registerForm.username,
+      password: registerForm.password,
+    });
+  };
+
+  // Set authorization header for all requests
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('token');
+    if (token) {
+      // This will be used by the default query function
+      (globalThis as any).authToken = token;
+    }
+  }
+
+  return (
+    <header className="bg-white border-b-2 border-casino-red h-20 flex items-center px-4 lg:px-6">
+      <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
+        {/* Logo Section */}
+        <div className="flex items-center">
+          <div className="w-12 h-12 lg:w-16 lg:h-16 bg-casino-red border-2 border-casino-red flex items-center justify-center text-white font-bold text-lg lg:text-xl rounded">
+            <span className="text-yellow-400">💰</span>
+          </div>
+          <div className="ml-3 lg:ml-4">
+            <h1 className="text-lg lg:text-2xl font-bold casino-red">大富豪电子娱乐城</h1>
+          </div>
+        </div>
+        
+        {/* Auth Section */}
+        <div className="flex items-center space-x-2 lg:space-x-3">
+          {isLoading ? (
+            <div className="text-sm text-gray-600">加载中...</div>
+          ) : user ? (
+            <div className="flex items-center space-x-3">
+              <div className="text-right">
+                <div className="font-semibold casino-red">{user.username}</div>
+                <div className="text-sm casino-orange">金币: {user.balance}</div>
+              </div>
+              <Button
+                onClick={() => logoutMutation.mutate()}
+                variant="outline"
+                className="border-casino-red casino-red hover:bg-casino-red hover:text-white"
+                disabled={logoutMutation.isPending}
+              >
+                退出
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-casino-red hover:bg-red-700 text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base">
+                    登录
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>用户登录</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div>
+                      <Label htmlFor="login-username">用户名</Label>
+                      <Input
+                        id="login-username"
+                        value={loginForm.username}
+                        onChange={(e) => setLoginForm(prev => ({ ...prev, username: e.target.value }))}
+                        placeholder="请输入用户名"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="login-password">密码</Label>
+                      <Input
+                        id="login-password"
+                        type="password"
+                        value={loginForm.password}
+                        onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
+                        placeholder="请输入密码"
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      className="w-full bg-casino-red hover:bg-red-700"
+                      disabled={loginMutation.isPending}
+                    >
+                      {loginMutation.isPending ? "登录中..." : "登录"}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline"
+                    className="border-casino-red casino-red hover:bg-casino-red hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base"
+                  >
+                    注册
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>用户注册</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleRegister} className="space-y-4">
+                    <div>
+                      <Label htmlFor="register-username">用户名</Label>
+                      <Input
+                        id="register-username"
+                        value={registerForm.username}
+                        onChange={(e) => setRegisterForm(prev => ({ ...prev, username: e.target.value }))}
+                        placeholder="请输入用户名"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="register-password">密码</Label>
+                      <Input
+                        id="register-password"
+                        type="password"
+                        value={registerForm.password}
+                        onChange={(e) => setRegisterForm(prev => ({ ...prev, password: e.target.value }))}
+                        placeholder="请输入密码"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="register-confirm">确认密码</Label>
+                      <Input
+                        id="register-confirm"
+                        type="password"
+                        value={registerForm.confirmPassword}
+                        onChange={(e) => setRegisterForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                        placeholder="请再次输入密码"
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      className="w-full bg-casino-red hover:bg-red-700"
+                      disabled={registerMutation.isPending}
+                    >
+                      {registerMutation.isPending ? "注册中..." : "注册"}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,149 @@
+import { Game } from "@shared/schema";
+
+export interface SlotResult {
+  reels: string[][];
+  lines: number[];
+  multiplier: number;
+  isBonus: boolean;
+}
+
+export interface FishingResult {
+  fishCaught: string[];
+  multipliers: number[];
+  totalMultiplier: number;
+}
+
+class GameService {
+  private slotSymbols = ['🍎', '🍊', '🍋', '🍇', '🍒', '🔔', '💎', '7️⃣'];
+  private fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦀', '🐳', '🐬'];
+
+  async playSlotGame(game: Game, betAmount: number): Promise<SlotResult> {
+    // Generate 5 reels with 3 symbols each
+    const reels: string[][] = [];
+    for (let i = 0; i < 5; i++) {
+      const reel: string[] = [];
+      for (let j = 0; j < 3; j++) {
+        reel.push(this.slotSymbols[Math.floor(Math.random() * this.slotSymbols.length)]);
+      }
+      reels.push(reel);
+    }
+
+    // Check for winning lines (simplified)
+    const lines: number[] = [];
+    const winChance = parseFloat(game.rtp) / 100;
+    
+    // Simple line check - horizontal lines
+    for (let row = 0; row < 3; row++) {
+      const lineSymbols = reels.map(reel => reel[row]);
+      if (this.isWinningLine(lineSymbols) && Math.random() < winChance) {
+        lines.push(row + 1);
+      }
+    }
+
+    const multiplier = this.calculateSlotMultiplier(lines, reels);
+    const isBonus = lines.length >= 3;
+
+    return {
+      reels,
+      lines,
+      multiplier,
+      isBonus
+    };
+  }
+
+  async playFishingGame(game: Game, betAmount: number, targetFish?: string): Promise<FishingResult> {
+    const fishCaught: string[] = [];
+    const multipliers: number[] = [];
+    
+    // Simulate catching fish based on RTP
+    const winChance = parseFloat(game.rtp) / 100;
+    const numFish = Math.floor(Math.random() * 5) + 1; // 1-5 fish
+
+    for (let i = 0; i < numFish; i++) {
+      if (Math.random() < winChance) {
+        const fish = this.fishTypes[Math.floor(Math.random() * this.fishTypes.length)];
+        const multiplier = this.getFishMultiplier(fish);
+        
+        fishCaught.push(fish);
+        multipliers.push(multiplier);
+      }
+    }
+
+    const totalMultiplier = multipliers.reduce((sum, mult) => sum + mult, 0);
+
+    return {
+      fishCaught,
+      multipliers,
+      totalMultiplier
+    };
+  }
+
+  private isWinningLine(symbols: string[]): boolean {
+    // Check if at least 3 consecutive symbols match
+    for (let i = 0; i <= symbols.length - 3; i++) {
+      if (symbols[i] === symbols[i + 1] && symbols[i + 1] === symbols[i + 2]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private calculateSlotMultiplier(lines: number[], reels: string[][]): number {
+    if (lines.length === 0) return 0;
+    
+    let multiplier = 0;
+    lines.forEach(line => {
+      const lineIndex = line - 1;
+      const symbols = reels.map(reel => reel[lineIndex]);
+      multiplier += this.getSymbolMultiplier(symbols[0]) * this.getMatchCount(symbols);
+    });
+
+    return multiplier;
+  }
+
+  private getSymbolMultiplier(symbol: string): number {
+    const multipliers: Record<string, number> = {
+      '🍎': 2,
+      '🍊': 3,
+      '🍋': 4,
+      '🍇': 5,
+      '🍒': 8,
+      '🔔': 10,
+      '💎': 25,
+      '7️⃣': 50
+    };
+    return multipliers[symbol] || 1;
+  }
+
+  private getMatchCount(symbols: string[]): number {
+    let maxCount = 1;
+    let currentCount = 1;
+    
+    for (let i = 1; i < symbols.length; i++) {
+      if (symbols[i] === symbols[i - 1]) {
+        currentCount++;
+        maxCount = Math.max(maxCount, currentCount);
+      } else {
+        currentCount = 1;
+      }
+    }
+    
+    return maxCount >= 3 ? maxCount : 0;
+  }
+
+  private getFishMultiplier(fish: string): number {
+    const multipliers: Record<string, number> = {
+      '🐟': 2,
+      '🐠': 3,
+      '🐡': 5,
+      '🦈': 10,
+      '🐙': 8,
+      '🦀': 6,
+      '🐳': 20,
+      '🐬': 15
+    };
+    return multipliers[fish] || 1;
+  }
+}
+
+export const gameService = new GameService();
