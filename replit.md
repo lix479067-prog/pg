@@ -10,7 +10,7 @@ The application follows a monorepo structure with clear separation between clien
 
 - **Frontend**: React with TypeScript, Vite build system, and shadcn/ui component library
 - **Backend**: Express.js server with TypeScript
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: PostgreSQL with Drizzle ORM (fully integrated and operational)
 - **Shared**: Common schemas and types used by both frontend and backend
 - **Styling**: Tailwind CSS with custom casino-themed design system
 
@@ -74,7 +74,8 @@ The Vite configuration includes Replit-specific plugins for development and the 
 
 ```
 Changelog:
-- June 28, 2025. Initial setup
+- June 28, 2025. Initial setup - Complete casino gaming platform with PG electronic games and WG fishing games
+- June 28, 2025. Database integration - Added PostgreSQL database with full data persistence, user accounts, game history, and session management
 ```
 
 ## User Preferences
