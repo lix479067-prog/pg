@@ -37,7 +37,7 @@ export default function Home() {
                   {currentSection === 'wg' && 'WG电子捕鱼'}  
                   {currentSection === 'ag' && 'AG游戏'}
                   {currentSection === 'activity' && '活动中心'}
-                  {currentSection === 'coins' && '获取金币'}
+                  {currentSection === 'coins' && '充值'}
                   {currentSection === 'profile' && '个人中心'}
                   {currentSection === 'service' && '客服中心'}
                 </h2>
@@ -46,7 +46,7 @@ export default function Home() {
                   {currentSection === 'wg' && '刺激的捕鱼游戏，多人竞技，丰厚奖励'}
                   {currentSection === 'ag' && 'AG平台经典游戏，品质保证'}
                   {currentSection === 'activity' && '丰富活动等你参与，好礼不断'}
-                  {currentSection === 'coins' && '多种方式获取金币，畅享游戏乐趣'}
+                  {currentSection === 'coins' && '安全便捷的充值服务，联系客服办理'}
                   {currentSection === 'profile' && '管理您的账户信息和游戏记录'}
                   {currentSection === 'service' && '24小时在线客服，为您解答疑问'}
                 </p>
@@ -86,26 +86,16 @@ export default function Home() {
               )}
 
               {currentSection === 'coins' && (
-                <div className="bg-white border-2 border-casino-red rounded-lg p-6">
-                  <h3 className="text-lg font-bold casino-red mb-4">获取金币</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="border border-casino-red rounded-lg p-4 text-center">
-                      <div className="text-2xl mb-2">🎁</div>
-                      <h4 className="font-semibold mb-2">每日签到</h4>
-                      <p className="text-sm text-gray-600 mb-3">每天签到送金币</p>
-                      <button className="bg-casino-red text-white px-4 py-2 rounded hover:bg-red-700 transition-colors">
-                        签到领取
-                      </button>
-                    </div>
-                    <div className="border border-casino-red rounded-lg p-4 text-center">
-                      <div className="text-2xl mb-2">💰</div>
-                      <h4 className="font-semibold mb-2">充值金币</h4>
-                      <p className="text-sm text-gray-600 mb-3">多种充值方式</p>
-                      <button className="bg-casino-orange text-white px-4 py-2 rounded hover:bg-orange-600 transition-colors">
-                        立即充值
-                      </button>
-                    </div>
-                  </div>
+                <div className="bg-white border-2 border-casino-red rounded-lg p-8 text-center">
+                  <div className="text-6xl mb-6">💬</div>
+                  <h3 className="text-2xl font-bold casino-red mb-4">充值服务</h3>
+                  <p className="text-gray-600 text-lg mb-6">
+                    如需充值服务，请联系我们的专业客服团队<br/>
+                    我们将为您提供安全便捷的充值方案
+                  </p>
+                  <button className="bg-casino-red text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-casino-orange transition-colors">
+                    联系客服
+                  </button>
                 </div>
               )}
 

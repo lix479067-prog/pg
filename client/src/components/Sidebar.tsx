@@ -11,7 +11,7 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
     { id: 'wg', label: 'WG电子捕鱼', icon: '🐟' },
     { id: 'pg', label: 'PG游戏', icon: '💎' },
     { id: 'activity', label: '活动', icon: '🎁' },
-    { id: 'coins', label: '获取金币', icon: '💰' },
+    { id: 'coins', label: '充值', icon: '💰' },
     { id: 'profile', label: '个人中心', icon: '👤' },
     { id: 'service', label: '网页客服', icon: '💬' },
   ];
