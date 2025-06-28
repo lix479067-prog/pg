@@ -25,22 +25,22 @@ export default function GameCard({ game }: GameCardProps) {
           (e.target as HTMLImageElement).src = `https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?auto=format&fit=crop&w=400&h=240`;
         }}
       />
-      <div className="p-2 md:p-3 lg:p-4">
+      <div className="p-2 md:p-3 lg:p-4 pb-0 md:pb-0 lg:pb-0">
         <h3 className="font-bold text-sm md:text-base lg:text-lg text-gray-800 mb-1 truncate">{game.name}</h3>
         <p className="text-xs lg:text-sm text-gray-600 mb-2 hidden md:block">
           {game.type === 'slot' && '经典老虎机游戏'}
           {game.type === 'fishing' && '刺激捕鱼游戏'}
         </p>
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            handleGameClick();
-          }}
-          className="w-full bg-casino-red text-white py-2 px-3 rounded-md text-sm font-semibold hover:bg-casino-orange transition-colors duration-300"
-        >
-          立即游戏
-        </button>
       </div>
+      <button 
+        onClick={(e) => {
+          e.stopPropagation();
+          handleGameClick();
+        }}
+        className="w-full bg-casino-red text-white py-1.5 rounded-b-lg text-sm font-semibold hover:bg-casino-orange transition-colors duration-300"
+      >
+        立即游戏
+      </button>
     </div>
   );
 }
