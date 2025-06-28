@@ -52,8 +52,22 @@ export default function Home() {
                 </p>
               </div>
 
-              {(currentSection === 'pg' || currentSection === 'wg' || currentSection === 'ag') && (
+              {(currentSection === 'pg' || currentSection === 'wg') && (
                 <GameGrid category={currentSection} />
+              )}
+
+              {currentSection === 'ag' && (
+                <div className="bg-white border-2 border-casino-red rounded-lg p-8 text-center">
+                  <div className="text-6xl mb-6">🚧</div>
+                  <h3 className="text-2xl font-bold casino-red mb-4">开发中 尽情期待</h3>
+                  <p className="text-gray-600 text-lg mb-6">
+                    AG平台经典游戏正在精心开发中<br/>
+                    敬请期待更多精彩内容
+                  </p>
+                  <div className="bg-casino-bg rounded-lg p-4 inline-block">
+                    <span className="casino-orange font-semibold">即将上线</span>
+                  </div>
+                </div>
               )}
 
               {currentSection === 'activity' && (
