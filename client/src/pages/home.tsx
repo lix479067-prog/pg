@@ -109,35 +109,7 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Game Features Section for game categories */}
-              {(currentSection === 'pg' || currentSection === 'wg' || currentSection === 'ag') && (
-                <div className="bg-white border-2 border-casino-red rounded-lg p-4 lg:p-6 mb-6 mt-8">
-                  <h3 className="text-lg lg:text-xl font-bold casino-red mb-4">游戏特色</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center">
-                      <div className="bg-casino-bg rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
-                        <span className="text-casino-red text-xl">🛡️</span>
-                      </div>
-                      <h4 className="font-semibold text-gray-800 mb-1">安全保障</h4>
-                      <p className="text-sm text-gray-600">采用最先进的安全技术</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="bg-casino-bg rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
-                        <span className="casino-orange text-xl">⚡</span>
-                      </div>
-                      <h4 className="font-semibold text-gray-800 mb-1">即时游戏</h4>
-                      <p className="text-sm text-gray-600">无需下载，即开即玩</p>
-                    </div>
-                    <div className="text-center">
-                      <div className="bg-casino-bg rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
-                        <span className="casino-red text-xl">🎁</span>
-                      </div>
-                      <h4 className="font-semibold text-gray-800 mb-1">丰厚奖励</h4>
-                      <p className="text-sm text-gray-600">每日登录即有好礼</p>
-                    </div>
-                  </div>
-                </div>
-              )}
+
 
               {/* Promotion Banner for game categories */}
               {(currentSection === 'pg' || currentSection === 'wg' || currentSection === 'ag') && (
