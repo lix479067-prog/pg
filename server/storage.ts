@@ -82,10 +82,10 @@ export class MemStorage implements IStorage {
         imageUrl: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       },
       {
-        name: "水果乐园",
+        name: "甜蜜糖果",
         type: "slot", 
         category: "pg",
-        rtp: "95.50",
+        rtp: "96.50",
         minBet: "0.50",
         maxBet: "50.00",
         isActive: true,
@@ -102,6 +102,26 @@ export class MemStorage implements IStorage {
         imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       },
       {
+        name: "熊猫财富",
+        type: "slot",
+        category: "pg",
+        rtp: "97.80",
+        minBet: "1.00",
+        maxBet: "300.00",
+        isActive: true,
+        imageUrl: "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
+        name: "埃及法老",
+        type: "slot",
+        category: "pg",
+        rtp: "96.90",
+        minBet: "1.00",
+        maxBet: "150.00",
+        isActive: true,
+        imageUrl: "https://images.unsplash.com/photo-1539650116574-75c0c6d5d015?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
         name: "海洋之王",
         type: "fishing",
         category: "wg",
@@ -110,6 +130,16 @@ export class MemStorage implements IStorage {
         maxBet: "100.00",
         isActive: true,
         imageUrl: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
+        name: "深海狩猎",
+        type: "fishing",
+        category: "wg",
+        rtp: "95.80",
+        minBet: "2.00",
+        maxBet: "200.00",
+        isActive: true,
+        imageUrl: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       },
       {
         name: "雷电风暴",
