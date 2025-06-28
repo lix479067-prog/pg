@@ -13,7 +13,7 @@ export default function GameGrid({ category }: GameGridProps) {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4 lg:gap-6">
         {[...Array(6)].map((_, i) => (
           <div key={i} className="bg-white border-2 border-casino-red rounded-lg overflow-hidden animate-pulse">
             <div className="w-full h-32 lg:h-40 bg-gray-200" />
@@ -50,7 +50,7 @@ export default function GameGrid({ category }: GameGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-8">
+    <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4 lg:gap-6 mb-8">
       {games.map((game) => (
         <GameCard key={game.id} game={game} />
       ))}

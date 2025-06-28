@@ -76,6 +76,7 @@ The Vite configuration includes Replit-specific plugins for development and the 
 Changelog:
 - June 28, 2025. Initial setup - Complete casino gaming platform with PG electronic games and WG fishing games
 - June 28, 2025. Database integration - Added PostgreSQL database with full data persistence, user accounts, game history, and session management
+- June 28, 2025. Mobile optimization - Implemented 3-column mobile layout for game cards, removed unnecessary floating menu button, added AG games "Coming Soon" placeholder
 ```
 
 ## User Preferences
