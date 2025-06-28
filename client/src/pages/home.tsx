@@ -158,13 +158,7 @@ export default function Home() {
         </main>
       </div>
 
-      {/* Mobile Menu Toggle */}
-      <button 
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="fixed bottom-4 right-4 bg-casino-red text-white p-3 rounded-full shadow-lg lg:hidden z-50"
-      >
-        {sidebarOpen ? '✕' : '☰'}
-      </button>
+
     </div>
   );
 }
