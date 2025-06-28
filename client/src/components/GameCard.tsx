@@ -31,14 +31,15 @@ export default function GameCard({ game }: GameCardProps) {
           {game.type === 'slot' && '经典老虎机游戏'}
           {game.type === 'fishing' && '刺激捕鱼游戏'}
         </p>
-        <div className="flex items-center justify-between">
-          <span className="text-xs casino-orange font-medium">
-            RTP: {game.rtp}%
-          </span>
-          <div className="text-casino-red text-sm md:text-lg lg:text-xl group-hover:casino-orange transition-colors">
-            ▶️
-          </div>
-        </div>
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            handleGameClick();
+          }}
+          className="w-full bg-casino-red text-white py-2 px-3 rounded-md text-sm font-semibold hover:bg-casino-orange transition-colors duration-300"
+        >
+          立即游戏
+        </button>
       </div>
     </div>
   );
