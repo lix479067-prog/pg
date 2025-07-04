@@ -191,13 +191,14 @@ export default function SlotGame({ game }: SlotGameProps) {
       >
         {/* 主题化LED显示屏 */}
         <div 
-          className="rounded-lg p-2 mb-2 shadow-lg relative overflow-hidden"
+          className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
           style={{
             background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
             border: '2px solid rgba(255, 215, 0, 0.6)',
             boxShadow: '0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.1)',
             transform: 'translateZ(10px)',
-            backdropFilter: 'blur(1px)'
+            backdropFilter: 'blur(1px)',
+            minHeight: '100px'
           }}
         >
           <div 
@@ -251,13 +252,14 @@ export default function SlotGame({ game }: SlotGameProps) {
         
         {/* 3D立体老虎机卷轴 */}
         <div 
-          className="relative w-full flex-1 rounded-lg overflow-hidden mb-4"
+          className="relative w-full rounded-lg overflow-hidden mb-4"
           style={{
             perspective: '1200px',
             border: '2px solid rgba(255, 215, 0, 0.5)',
             boxShadow: '0 0 20px rgba(255, 140, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2)',
             transform: 'translateZ(5px)',
-            minHeight: '60vh'
+            height: '45vh',
+            maxHeight: '400px'
           }}
         >
           {/* 3D卷轴容器 */}
@@ -309,8 +311,8 @@ export default function SlotGame({ game }: SlotGameProps) {
                           isWinning ? 'animate-pulse' : ''
                         }`}
                         style={{
-                          top: `${rowIndex * 32}%`,
-                          height: '30%',
+                          top: `${rowIndex * 33.33}%`,
+                          height: '33.33%',
                           transform: `translateZ(20px)`,
                           background: isWinning 
                             ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
@@ -323,7 +325,6 @@ export default function SlotGame({ game }: SlotGameProps) {
                             ? `0 0 20px ${gameTheme.background.accent}80, inset 0 0 10px ${gameTheme.background.accent}20`
                             : `0 2px 8px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,215,0,0.1)`,
                           backdropFilter: 'blur(0.5px)',
-                          margin: '1px 0',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center'
