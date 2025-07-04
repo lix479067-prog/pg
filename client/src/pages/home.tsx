@@ -14,6 +14,9 @@ export default function Home() {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
 
+  // Debug current game state
+  console.log("Home component - currentGame:", currentGame?.name || "null");
+
   const handleSectionChange = (section: string) => {
     console.log("Section change requested:", section, "isAuthenticated:", isAuthenticated);
     
