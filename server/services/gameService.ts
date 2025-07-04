@@ -14,16 +14,28 @@ export interface FishingResult {
 }
 
 class GameService {
-  private slotSymbols = ['🍎', '🍊', '🍋', '🍇', '🍒', '🔔', '💎', '7️⃣'];
+  // 游戏主题符号映射
+  private gameSymbols: Record<string, string[]> = {
+    '财神老虎': ['💰', '🧧', '🎊', '🐉', '🏮', '💎', '🔔', '🎆'],
+    '龙之宝藏': ['🐲', '⚔️', '🛡️', '👑', '💍', '🗡️', '🏰', '🔥'],
+    '甜蜜糖果': ['🍭', '🍬', '🧁', '🍰', '🍩', '🍪', '🍫', '🎂'],
+    '黄金凤凰': ['🦅', '🔥', '☀️', '⭐', '💫', '✨', '🌟', '💥'],
+    '熊猫财富': ['🐼', '🎋', '🍃', '🌿', '🥢', '🍱', '🍵', '🎎'],
+    '埃及法老': ['🏺', '🐪', '🏜️', '🔱', '👁️', '⚱️', '📜', '🗿'],
+    'default': ['🍎', '🍊', '🍋', '🍇', '🍒', '🔔', '💎', '7️⃣']
+  };
   private fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦀', '🐳', '🐬'];
 
   async playSlotGame(game: Game, betAmount: number): Promise<SlotResult> {
+    // 获取游戏专属符号
+    const gameSymbols = this.gameSymbols[game.name] || this.gameSymbols['default'];
+    
     // Generate 5 reels with 3 symbols each
     const reels: string[][] = [];
     for (let i = 0; i < 5; i++) {
       const reel: string[] = [];
       for (let j = 0; j < 3; j++) {
-        reel.push(this.slotSymbols[Math.floor(Math.random() * this.slotSymbols.length)]);
+        reel.push(gameSymbols[Math.floor(Math.random() * gameSymbols.length)]);
       }
       reels.push(reel);
     }

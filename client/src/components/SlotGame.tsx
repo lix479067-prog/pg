@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ImpressiveEffects from "@/components/ui/ImpressiveEffects";
 import { playSound, initSounds } from "@/utils/soundEffects";
-// 移除CSS导入，直接使用内联样式
+import { getGameTheme, getRandomSymbol } from "@/utils/gameThemes";
 
 interface User {
   id: number;
@@ -43,6 +43,9 @@ export default function SlotGame({ game }: SlotGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // 获取当前游戏主题
+  const gameTheme = getGameTheme(game.name);
 
   // 初始化音效系统和增强效果
   useEffect(() => {
@@ -162,14 +165,22 @@ export default function SlotGame({ game }: SlotGameProps) {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
 
-    // Clear canvas
-    ctx.fillStyle = '#1a202c';
+    // 使用主题背景
+    const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    const primaryColor = gameTheme.background.primary.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#1a202c';
+    const secondaryColor = gameTheme.background.secondary.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#2d3748';
+    bgGradient.addColorStop(0, primaryColor);
+    bgGradient.addColorStop(1, secondaryColor);
+    ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw slot machine frame
-    ctx.strokeStyle = '#DC2626';
+    // 主题化游戏框架
+    ctx.strokeStyle = gameTheme.background.accent;
     ctx.lineWidth = 4;
+    ctx.shadowColor = gameTheme.background.accent;
+    ctx.shadowBlur = 10;
     ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+    ctx.shadowBlur = 0;
 
     // Draw reels
     const reelWidth = (canvas.width - 80) / 5;
@@ -180,22 +191,30 @@ export default function SlotGame({ game }: SlotGameProps) {
         const x = 40 + reel * reelWidth;
         const y = 40 + row * reelHeight;
 
-        // Draw reel background
-        ctx.fillStyle = isSpinning && (!gameResult || Math.random() > 0.5) ? '#4a5568' : '#f7fafc';
+        // 主题化卷轴背景
+        const reelGradient = ctx.createLinearGradient(x, y, x, y + reelHeight);
+        const reelBgColor = gameTheme.reelBackground.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#4a5568';
+        const reelBgColor2 = gameTheme.reelBackground.match(/#[0-9A-Fa-f]{6}/g)?.[1] || '#2d3748';
+        reelGradient.addColorStop(0, reelBgColor);
+        reelGradient.addColorStop(1, reelBgColor2);
+        ctx.fillStyle = reelGradient;
         ctx.fillRect(x, y, reelWidth - 2, reelHeight - 2);
 
-        // Draw symbol
-        ctx.fillStyle = '#2d3748';
-        ctx.font = `${Math.min(reelWidth, reelHeight) * 0.6}px Arial`;
+        // 主题化符号样式
+        ctx.fillStyle = gameTheme.symbolStyle.glowColor;
+        ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        
+        // 添加符号发光效果
+        ctx.shadowColor = gameTheme.symbolStyle.glowColor;
+        ctx.shadowBlur = 8;
 
-        let symbol = '🎰';
+        let symbol = gameTheme.symbols[0];
         if (gameResult && !isSpinning) {
-          symbol = gameResult.reels[reel]?.[row] || '🎰';
+          symbol = gameResult.reels[reel]?.[row] || gameTheme.symbols[0];
         } else if (isSpinning) {
-          const symbols = ['🍎', '🍊', '🍋', '🍇', '🍒', '🔔', '💎', '7️⃣'];
-          symbol = symbols[Math.floor(Math.random() * symbols.length)];
+          symbol = gameTheme.symbols[Math.floor(Math.random() * gameTheme.symbols.length)];
         }
 
         ctx.fillText(
@@ -204,12 +223,17 @@ export default function SlotGame({ game }: SlotGameProps) {
           y + reelHeight / 2
         );
 
-        // Highlight winning lines
+        // 主题化中奖线高亮
         if (gameResult && gameResult.lines && gameResult.lines.includes(row + 1)) {
-          ctx.strokeStyle = '#ffd700';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x - 1, y - 1, reelWidth, reelHeight);
+          ctx.strokeStyle = gameTheme.background.accent;
+          ctx.lineWidth = 4;
+          ctx.shadowColor = gameTheme.background.accent;
+          ctx.shadowBlur = 15;
+          ctx.strokeRect(x - 2, y - 2, reelWidth + 2, reelHeight + 2);
         }
+        
+        // 重置阴影
+        ctx.shadowBlur = 0;
       }
     }
 
@@ -261,34 +285,55 @@ export default function SlotGame({ game }: SlotGameProps) {
         winAnimation={showWinAnimation}
       />
       
-      {/* 动态背景渐变 */}
+      {/* 主题化动态背景 */}
       <div 
-        className="absolute inset-0 opacity-80"
+        className="absolute inset-0 opacity-90"
         style={{
-          background: `linear-gradient(45deg, 
-            #FF6B6B ${isSpinning ? '0%' : '20%'}, 
-            #4ECDC4 ${isSpinning ? '25%' : '40%'}, 
-            #45B7D1 ${isSpinning ? '50%' : '60%'}, 
-            #96CEB4 ${isSpinning ? '75%' : '80%'}, 
-            #FECA57 ${isSpinning ? '100%' : '100%'})`,
-          animation: isSpinning ? 'gradient-shift 1s infinite' : 'none'
+          background: gameTheme.background.primary,
+          filter: isSpinning ? 'hue-rotate(180deg)' : 'none',
+          transition: 'filter 0.5s ease'
         }}
       />
       
 
 
-      {/* Slot Machine Frame with Glass Effect */}
-      <div className="relative z-20 bg-gradient-to-b from-gray-200/90 to-gray-700/90 backdrop-blur-sm rounded-lg p-6 shadow-2xl border-4 border-yellow-400">
-        {/* Luxury LED Display */}
-        <div className="bg-black rounded-lg p-4 mb-4 border-4 border-yellow-400 shadow-lg relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/10 to-transparent animate-pulse"></div>
+      {/* 主题化老虎机框架 */}
+      <div 
+        className="relative z-20 rounded-lg p-6 shadow-2xl backdrop-blur-sm"
+        style={{
+          background: gameTheme.background.secondary,
+          border: gameTheme.frameStyle.border,
+          boxShadow: gameTheme.frameStyle.shadow
+        }}
+      >
+        {/* 主题化LED显示屏 */}
+        <div 
+          className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
+            border: `4px solid ${gameTheme.background.accent}`,
+            boxShadow: `0 0 20px ${gameTheme.background.accent}40`
+          }}
+        >
+          <div 
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"
+            style={{ background: `linear-gradient(90deg, transparent, ${gameTheme.background.accent}20, transparent)` }}
+          ></div>
           <div className="text-center relative z-10">
-            <div className={`text-yellow-400 text-xl font-bold mb-2 ${showWinAnimation ? 'animate-bounce' : ''}`}>
-              🎰 {game.name} 🎰
+            <div 
+              className={`text-xl font-bold mb-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
+              style={{ color: gameTheme.background.accent }}
+            >
+              {gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}
             </div>
-            <div className="flex justify-between text-green-400 text-sm">
-              <span className="flex items-center">💰 余额: {user?.balance || '0.00'}</span>
-              <span className={`flex items-center ${lastWin > 0 ? 'text-yellow-400 animate-pulse' : ''}`}>
+            <div className="flex justify-between text-sm">
+              <span className="flex items-center" style={{ color: gameTheme.symbolStyle.glowColor }}>
+                💰 余额: {user?.balance || '0.00'}
+              </span>
+              <span 
+                className={`flex items-center ${lastWin > 0 ? 'animate-pulse' : ''}`}
+                style={{ color: lastWin > 0 ? gameTheme.background.accent : gameTheme.symbolStyle.glowColor }}
+              >
                 🏆 最后赢得: {lastWin.toFixed(2)}
               </span>
             </div>
