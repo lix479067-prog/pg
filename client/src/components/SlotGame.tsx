@@ -166,10 +166,13 @@ export default function SlotGame({ game }: SlotGameProps) {
       
       {/* 主题化动态背景 */}
       <div 
-        className="absolute inset-0 opacity-90"
+        className="absolute inset-0 opacity-95"
         style={{
-          background: gameTheme.background.primary,
-          filter: isSpinning ? 'hue-rotate(180deg)' : 'none',
+          backgroundImage: `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
           transition: 'filter 0.5s ease'
         }}
       />
@@ -180,18 +183,22 @@ export default function SlotGame({ game }: SlotGameProps) {
       <div 
         className="relative z-20 rounded-lg p-6 shadow-2xl backdrop-blur-sm"
         style={{
-          background: gameTheme.background.secondary,
-          border: gameTheme.frameStyle.border,
-          boxShadow: gameTheme.frameStyle.shadow
+          background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(139,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%)',
+          border: '3px solid rgba(255, 215, 0, 0.6)',
+          boxShadow: '0 0 40px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+          transform: 'perspective(1000px) rotateX(2deg)',
+          transformStyle: 'preserve-3d'
         }}
       >
         {/* 主题化LED显示屏 */}
         <div 
           className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, #000000 0%, #1a1a1a 100%)',
-            border: `4px solid ${gameTheme.background.accent}`,
-            boxShadow: `0 0 20px ${gameTheme.background.accent}40`
+            background: 'linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(26,26,26,0.9) 100%)',
+            border: '3px solid rgba(255, 215, 0, 0.8)',
+            boxShadow: '0 0 30px rgba(255, 215, 0, 0.5), inset 0 0 15px rgba(255, 215, 0, 0.2)',
+            transform: 'translateZ(10px)',
+            backdropFilter: 'blur(2px)'
           }}
         >
           <div 
@@ -232,16 +239,18 @@ export default function SlotGame({ game }: SlotGameProps) {
           className="relative w-full h-80 rounded-lg overflow-hidden"
           style={{
             perspective: '1200px',
-            border: gameTheme.frameStyle.border,
-            boxShadow: gameTheme.frameStyle.glow
+            border: '3px solid rgba(255, 215, 0, 0.7)',
+            boxShadow: '0 0 30px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+            transform: 'translateZ(5px)'
           }}
         >
           {/* 3D卷轴容器 */}
           <div 
             className="w-full h-full grid grid-cols-5 gap-2 p-4"
             style={{
-              background: gameTheme.reelBackground,
-              transformStyle: 'preserve-3d'
+              background: 'linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(45,27,45,0.9) 50%, rgba(0,0,0,0.95) 100%)',
+              transformStyle: 'preserve-3d',
+              backdropFilter: 'blur(1px)'
             }}
           >
             {/* 渲染5个卷轴 */}
