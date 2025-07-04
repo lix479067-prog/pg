@@ -15,10 +15,14 @@ export default function Home() {
   const { toast } = useToast();
 
   const handleSectionChange = (section: string) => {
+    console.log("Section change requested:", section, "isAuthenticated:", isAuthenticated);
+    
     // Check if section requires authentication
     const requiresAuth = ['profile', 'coins'];
     
     if (requiresAuth.includes(section) && !isAuthenticated) {
+      console.log("Access denied, showing login prompt");
+      alert("请先登录 - 访问此功能需要先注册登录账号");
       toast({
         title: "请先登录",
         description: "访问此功能需要先注册登录账号",
@@ -27,6 +31,7 @@ export default function Home() {
       return;
     }
     
+    console.log("Setting current section to:", section);
     setCurrentSection(section);
   };
 
