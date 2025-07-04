@@ -5,9 +5,9 @@ import { Input } from "@/components/ui/input";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import ProfessionalGameBackground from "@/components/ui/ProfessionalGameBackground";
-import ParticleSystem from "@/components/ui/ParticleSystem";
+import ImpressiveEffects from "@/components/ui/ImpressiveEffects";
 import { playSound, initSounds } from "@/utils/soundEffects";
+// 移除CSS导入，直接使用内联样式
 
 interface User {
   id: number;
@@ -44,9 +44,10 @@ export default function SlotGame({ game }: SlotGameProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // 初始化音效系统
+  // 初始化音效系统和增强效果
   useEffect(() => {
     initSounds();
+    console.log('音效系统已初始化');
   }, []);
 
   // Get current user for balance
@@ -253,21 +254,28 @@ export default function SlotGame({ game }: SlotGameProps) {
 
   return (
     <div className="w-full h-full relative overflow-hidden rounded-lg">
-      {/* Professional Animated Background */}
-      <ProfessionalGameBackground 
-        gameType="slot" 
-        gameName={game.name}
-        isActive={isSpinning || showWinAnimation}
-      />
-      
-      {/* Particle System */}
-      <ParticleSystem 
+      {/* 震撼视觉效果 */}
+      <ImpressiveEffects 
         isActive={true}
         gameType="slot"
-        intensity={isSpinning ? "high" : "medium"}
-        triggerBurst={triggerWinBurst}
-        onBurstComplete={() => setTriggerWinBurst(false)}
+        winAnimation={showWinAnimation}
       />
+      
+      {/* 动态背景渐变 */}
+      <div 
+        className="absolute inset-0 opacity-80"
+        style={{
+          background: `linear-gradient(45deg, 
+            #FF6B6B ${isSpinning ? '0%' : '20%'}, 
+            #4ECDC4 ${isSpinning ? '25%' : '40%'}, 
+            #45B7D1 ${isSpinning ? '50%' : '60%'}, 
+            #96CEB4 ${isSpinning ? '75%' : '80%'}, 
+            #FECA57 ${isSpinning ? '100%' : '100%'})`,
+          animation: isSpinning ? 'gradient-shift 1s infinite' : 'none'
+        }}
+      />
+      
+
 
       {/* Slot Machine Frame with Glass Effect */}
       <div className="relative z-20 bg-gradient-to-b from-gray-200/90 to-gray-700/90 backdrop-blur-sm rounded-lg p-6 shadow-2xl border-4 border-yellow-400">
@@ -353,26 +361,52 @@ export default function SlotGame({ game }: SlotGameProps) {
             </div>
 
             <Button 
-              onClick={handleSpin}
+              onClick={() => {
+                playSound.buttonClick();
+                handleSpin();
+              }}
               disabled={isSpinning || spinMutation.isPending}
-              className={`
-                px-8 py-4 text-xl font-bold border-4 shadow-2xl transform transition-all duration-200
-                ${isSpinning 
-                  ? 'bg-gradient-to-r from-gray-500 to-gray-600 border-gray-400 text-gray-200 scale-95' 
-                  : 'bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 border-yellow-300 text-black hover:scale-105 hover:shadow-yellow-400/50 active:scale-95'
-                }
-                ${showWinAnimation ? 'animate-pulse shadow-yellow-400/80' : ''}
-              `}
+              className="relative overflow-hidden"
+              style={{
+                background: isSpinning 
+                  ? 'linear-gradient(45deg, #666, #999)' 
+                  : 'linear-gradient(45deg, #FFD700, #FFA500, #FF6B6B)',
+                border: '4px solid #FFD700',
+                borderRadius: '15px',
+                padding: '15px 30px',
+                fontSize: '20px',
+                fontWeight: 'bold',
+                color: isSpinning ? '#ccc' : '#000',
+                textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
+                boxShadow: isSpinning 
+                  ? '0 4px 15px rgba(0,0,0,0.3)' 
+                  : `
+                    0 0 20px #FFD700,
+                    0 0 40px #FFD700,
+                    0 4px 20px rgba(255,215,0,0.5),
+                    inset 0 0 15px rgba(255,255,255,0.2)
+                  `,
+                transform: isSpinning ? 'scale(0.95)' : showWinAnimation ? 'scale(1.1)' : 'scale(1)',
+                transition: 'all 0.3s ease',
+                animation: showWinAnimation ? 'pulse 1s infinite' : isSpinning ? 'shake 0.5s ease-in-out infinite' : 'none'
+              }}
             >
+              <div 
+                className="absolute inset-0 opacity-20"
+                style={{
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+                  animation: isSpinning ? 'sweep 1s linear infinite' : 'none'
+                }}
+              />
               {isSpinning ? (
-                <span className="flex items-center space-x-2">
-                  <span className="animate-spin">🎰</span>
+                <span className="flex items-center space-x-2 relative z-10">
+                  <span style={{ animation: 'spin 1s linear infinite', display: 'inline-block' }}>🎰</span>
                   <span>转动中...</span>
                 </span>
               ) : (
-                <span className="flex items-center space-x-2">
+                <span className="flex items-center space-x-2 relative z-10">
                   <span>🎰</span>
-                  <span>开始转动</span>
+                  <span style={{ textShadow: '0 0 10px #FFD700' }}>开始转动</span>
                   <span>🎰</span>
                 </span>
               )}
