@@ -4,11 +4,31 @@ import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
 import GameCanvas from "@/components/GameCanvas";
 import { useGameState } from "@/hooks/useGameState";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const [currentSection, setCurrentSection] = useState("pg");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { currentGame, closeGame } = useGameState();
+  const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
+
+  const handleSectionChange = (section: string) => {
+    // Check if section requires authentication
+    const requiresAuth = ['profile', 'coins'];
+    
+    if (requiresAuth.includes(section) && !isAuthenticated) {
+      toast({
+        title: "请先登录",
+        description: "访问此功能需要先注册登录账号",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setCurrentSection(section);
+  };
 
   return (
     <div className="min-h-screen bg-casino-bg">
@@ -17,7 +37,7 @@ export default function Home() {
       <div className="flex">
         <Sidebar 
           currentSection={currentSection}
-          onSectionChange={setCurrentSection}
+          onSectionChange={handleSectionChange}
           isOpen={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
         />

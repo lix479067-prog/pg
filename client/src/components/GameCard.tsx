@@ -1,5 +1,7 @@
 import { Game } from "@shared/schema";
 import { useGameState } from "@/hooks/useGameState";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 interface GameCardProps {
   game: Game;
@@ -7,8 +9,18 @@ interface GameCardProps {
 
 export default function GameCard({ game }: GameCardProps) {
   const { openGame } = useGameState();
+  const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
 
   const handleGameClick = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "请先登录",
+        description: "体验游戏前需要先注册登录账号",
+        variant: "destructive",
+      });
+      return;
+    }
     openGame(game);
   };
 
