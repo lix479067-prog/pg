@@ -302,14 +302,24 @@ export default function SlotGame({ game }: SlotGameProps) {
                         <img 
                           src={symbol}
                           alt="symbol"
-                          className={`max-w-full max-h-full object-contain transition-transform duration-300 ${
-                            isWinning ? 'scale-110' : 'scale-100'
-                          } ${isSpinning ? 'blur-sm' : ''}`}
+                          className={`w-full h-full object-contain transition-transform duration-300 ${
+                            isWinning ? 'scale-110 winning-symbol' : 'scale-100'
+                          } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
                           style={{
                             filter: isWinning 
                               ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1)`
                               : `drop-shadow(0 4px 8px rgba(0,0,0,0.4))`,
-                            transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`
+                            transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
+                            maxWidth: '90%',
+                            maxHeight: '90%'
+                          }}
+                          onError={(e) => {
+                            // 如果图片加载失败，显示默认emoji
+                            console.error('Image failed to load:', symbol);
+                            e.currentTarget.style.display = 'none';
+                          }}
+                          onLoad={() => {
+                            console.log('Image loaded successfully:', symbol);
                           }}
                         />
                       </div>
