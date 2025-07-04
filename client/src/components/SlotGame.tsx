@@ -222,84 +222,100 @@ export default function SlotGame({ game }: SlotGameProps) {
   }, [isSpinning]);
 
   return (
-    <div className="w-full h-full bg-gradient-to-b from-blue-900 to-blue-800 rounded-lg p-4">
-      {/* Game Canvas */}
-      <canvas 
-        ref={canvasRef}
-        className="w-full h-96 lg:h-80 mb-4 rounded border-2 border-casino-red"
-        style={{ background: 'linear-gradient(135deg, #000428 0%, #004e92 100%)' }}
-      />
-
-      {/* Game Controls */}
-      <div className="bg-white rounded-lg p-4 flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2">
-            <label className="text-sm font-medium">投注金额:</label>
-            <Input
-              type="number"
-              value={betAmount}
-              onChange={(e) => setBetAmount(e.target.value)}
-              min={game.minBet}
-              max={game.maxBet}
-              step="0.5"
-              className="w-24"
-              disabled={isSpinning}
-            />
+    <div className="w-full h-full bg-gradient-to-b from-yellow-600 to-red-700 rounded-lg p-4 relative">
+      {/* Slot Machine Frame */}
+      <div className="bg-gradient-to-b from-gray-300 to-gray-600 rounded-lg p-6 shadow-2xl">
+        {/* Top Display */}
+        <div className="bg-black rounded-lg p-4 mb-4 border-4 border-yellow-400">
+          <div className="text-center">
+            <div className="text-yellow-400 text-xl font-bold mb-2">{game.name}</div>
+            <div className="flex justify-between text-green-400 text-sm">
+              <span>余额: {user?.balance || '0.00'}</span>
+              <span>最后赢得: {lastWin.toFixed(2)}</span>
+            </div>
           </div>
-          
-          <div className="flex space-x-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setBetAmount(game.minBet || "1")}
-              disabled={isSpinning}
+        </div>
+        
+        {/* Slot Machine Reels */}
+        <canvas 
+          ref={canvasRef}
+          className="w-full h-80 rounded-lg border-8 border-yellow-400 shadow-inner"
+          style={{ background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)' }}
+        />
+
+        {/* Game Controls */}
+        <div className="bg-gradient-to-b from-red-600 to-red-800 rounded-lg p-4 mt-4 border-4 border-yellow-400">
+          <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <label className="text-white text-sm font-medium">投注金额:</label>
+                <Input
+                  type="number"
+                  value={betAmount}
+                  onChange={(e) => setBetAmount(e.target.value)}
+                  min={game.minBet || "1"}
+                  max={game.maxBet || "100"}
+                  step="0.5"
+                  className="w-24"
+                  disabled={isSpinning}
+                />
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setBetAmount(game.minBet || "1")}
+                  disabled={isSpinning}
+                >
+                  最小
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"  
+                  onClick={() => setBetAmount((parseFloat(betAmount) * 2).toString())}
+                  disabled={isSpinning}
+                >
+                  翻倍
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setBetAmount(game.maxBet || "100")}
+                  disabled={isSpinning}
+                >
+                  最大
+                </Button>
+              </div>
+            </div>
+
+            <Button 
+              onClick={handleSpin}
+              disabled={isSpinning || spinMutation.isPending}
+              className="bg-yellow-500 hover:bg-yellow-600 text-black px-8 py-3 text-lg font-bold border-4 border-yellow-300 shadow-xl"
             >
-              最小
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"  
-              onClick={() => setBetAmount((parseFloat(betAmount) * 2).toString())}
-              disabled={isSpinning}
-            >
-              翻倍
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setBetAmount(game.maxBet || "100")}
-              disabled={isSpinning}
-            >
-              最大
+              {isSpinning ? "🎰 转动中..." : "🎰 开始转动"}
             </Button>
           </div>
         </div>
-
-        <Button 
-          onClick={handleSpin}
-          disabled={isSpinning || spinMutation.isPending}
-          className="bg-casino-red hover:bg-red-700 text-white px-8 py-3 text-lg font-bold"
-        >
-          {isSpinning ? "转动中..." : "🎰 开始转动"}
-        </Button>
       </div>
 
-      {/* Game Result */}
+      {/* Slot Machine Result */}
       {gameResult && !isSpinning && (
-        <div className="mt-4 p-4 bg-white rounded-lg">
+        <div className="mt-4 p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-4 border-yellow-300 relative z-10">
           <div className="text-center">
             {lastWin > 0 ? (
-              <div className="text-green-600 font-bold text-lg">
-                🎉 恭喜中奖！赢得 {lastWin.toFixed(2)} 金币
+              <div className="text-yellow-800 font-bold text-lg">
+                🎰 大奖中出！赢得 {lastWin.toFixed(2)} 金币 💰
               </div>
             ) : (
-              <div className="text-gray-600">
-                再试一次，好运即将降临！
+              <div className="text-orange-600">
+                🎲 再转一次，财运正在路上！ 🍀
               </div>
             )}
             {gameResult.isBonus && (
-              <div className="text-casino-orange font-bold mt-2">
-                💥 触发奖励模式！
+              <div className="text-red-600 font-bold mt-2 animate-pulse">
+                🎊 触发特殊奖励模式！🎊
               </div>
             )}
           </div>

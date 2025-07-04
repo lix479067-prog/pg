@@ -300,79 +300,110 @@ export default function FishingGame({ game }: FishingGameProps) {
   };
 
   return (
-    <div className="w-full h-full bg-gradient-to-b from-blue-800 to-blue-900 rounded-lg p-4">
-      {/* Game Canvas */}
+    <div className="w-full h-full bg-gradient-to-b from-cyan-400 to-blue-800 rounded-lg p-4 relative overflow-hidden">
+      {/* Ocean Background Decoration */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="absolute top-10 left-10 text-6xl animate-pulse">🌊</div>
+        <div className="absolute top-20 right-20 text-4xl animate-bounce">🐙</div>
+        <div className="absolute bottom-20 left-20 text-5xl animate-pulse">🪸</div>
+        <div className="absolute bottom-10 right-10 text-3xl animate-bounce">🦀</div>
+      </div>
+      
+      {/* Fishing Boat Header */}
+      <div className="bg-gradient-to-r from-amber-600 to-amber-800 rounded-lg p-4 mb-4 border-4 border-amber-300 relative z-10">
+        <div className="text-center">
+          <div className="text-white text-xl font-bold mb-2">🚤 {game.name} 🚤</div>
+          <div className="flex justify-between text-yellow-200 text-sm">
+            <span>🪙 余额: {user?.balance || '0.00'}</span>
+            <span>🎣 本次收获: {lastWin.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+      
+      {/* Ocean Game Area */}
       <canvas 
         ref={canvasRef}
         onClick={handleCanvasClick}
-        className="w-full h-96 lg:h-80 mb-4 rounded border-2 border-casino-red cursor-crosshair"
-        style={{ background: 'linear-gradient(180deg, #0077be 0%, #004d7a 100%)' }}
+        className="w-full h-80 rounded-lg border-4 border-blue-300 cursor-crosshair shadow-inner relative z-10"
+        style={{ background: 'linear-gradient(180deg, #38bdf8 0%, #0ea5e9 30%, #0284c7 60%, #0369a1 100%)' }}
       />
 
-      {/* Game Controls */}
-      <div className="bg-white rounded-lg p-4 flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2">
-            <label className="text-sm font-medium">投注金额:</label>
-            <Input
-              type="number"
-              value={betAmount}
-              onChange={(e) => setBetAmount(e.target.value)}
-              min={game.minBet}
-              max={game.maxBet}
-              step="0.5"
-              className="w-24"
-              disabled={isFishing}
-            />
-          </div>
-          
-          {targetFish && (
-            <div className="flex items-center space-x-2 text-sm">
-              <span>目标:</span>
-              <span className="text-lg">{targetFish.type}</span>
-              <span className="text-casino-orange font-medium">{targetFish.value}x</span>
+      {/* Fishing Controls */}
+      <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-lg p-4 border-4 border-teal-300 relative z-10">
+        <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4">
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-white text-sm font-medium">🎣 鱼饵价格:</label>
+              <Input
+                type="number"
+                value={betAmount}
+                onChange={(e) => setBetAmount(e.target.value)}
+                min={game.minBet || "1"}
+                max={game.maxBet || "100"}
+                step="0.5"
+                className="w-24"
+                disabled={isFishing}
+              />
             </div>
-          )}
-        </div>
+            
+            {targetFish && (
+              <div className="flex items-center space-x-2 text-sm bg-amber-500 px-3 py-1 rounded-full">
+                <span className="text-white">🎯 目标:</span>
+                <span className="text-lg">{targetFish.type}</span>
+                <span className="text-white font-bold">{targetFish.value}x</span>
+              </div>
+            )}
+          </div>
 
-        <div className="flex items-center space-x-4">
-          <Button
-            onClick={() => setTargetFish(null)}
-            variant="outline"
-            disabled={isFishing}
-            size="sm"
-          >
-            清除目标
-          </Button>
-          
-          <Button 
-            onClick={handleFish}
-            disabled={isFishing || fishMutation.isPending}
-            className="bg-casino-red hover:bg-red-700 text-white px-8 py-3 text-lg font-bold"
-          >
-            {isFishing ? "捕鱼中..." : "🎣 开始捕鱼"}
-          </Button>
+          <div className="flex items-center space-x-4">
+            <Button
+              onClick={() => setTargetFish(null)}
+              variant="outline"
+              disabled={isFishing}
+              size="sm"
+              className="bg-red-500 hover:bg-red-600 text-white border-red-300"
+            >
+              🗑️ 清除目标
+            </Button>
+            
+            <Button 
+              onClick={handleFish}
+              disabled={isFishing || fishMutation.isPending}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-3 text-lg font-bold border-4 border-blue-300 shadow-xl"
+            >
+              {isFishing ? "🎣 捕鱼中..." : "🎣 开始捕鱼"}
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Instructions */}
-      <div className="mt-4 p-4 bg-white rounded-lg">
-        <div className="text-center text-sm text-gray-600">
-          <p>点击鱼儿选择目标，然后点击"开始捕鱼"按钮。不同的鱼有不同的倍率奖励！</p>
+      {/* Fishing Instructions */}
+      <div className="mt-4 p-4 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-lg border-4 border-blue-200 relative z-10">
+        <div className="text-center text-sm text-blue-800">
+          <p className="flex items-center justify-center">
+            <span className="mr-2">🎣</span>
+            点击海洋中的鱼儿选择目标，然后下饵捕鱼
+            <span className="ml-2">🐟</span>
+          </p>
+          <p className="mt-2 flex items-center justify-center">
+            <span className="mr-2">💰</span>
+            不同的鱼有不同的倍率奖励！越稀有的鱼奖励越高
+            <span className="ml-2">🏆</span>
+          </p>
         </div>
       </div>
 
-      {/* Game Result */}
+      {/* Fishing Result */}
       {gameResult && !isFishing && (
-        <div className="mt-4 p-4 bg-white rounded-lg">
+        <div className="mt-4 p-4 bg-gradient-to-r from-emerald-100 to-teal-100 rounded-lg border-4 border-emerald-300 relative z-10">
           <div className="text-center">
             {lastWin > 0 ? (
-              <div className="text-green-600 font-bold text-lg">
-                🎣 捕鱼成功！捕获 {gameResult.fishCaught.join('')} 赢得 {lastWin.toFixed(2)} 金币
+              <div className="text-emerald-700 font-bold text-lg">
+                🎣 捕鱼成功！捕获 {gameResult.fishCaught.join('')} 赢得 {lastWin.toFixed(2)} 金币 💰
               </div>
             ) : (
-              <div className="text-gray-600">
-                鱼儿游走了，再试一次！
+              <div className="text-blue-600">
+                🌊 鱼儿游走了，再试一次！好运就在下一次 🍀
               </div>
             )}
           </div>

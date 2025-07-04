@@ -396,8 +396,38 @@ export class MemStorage implements IStorage {
         rtp: "97.50",
         minBet: "1.00",
         maxBet: "150.00",
-        isActive: true,
+        isActive: false,
         imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
+        name: "龙腾虎跃",
+        type: "slot",
+        category: "ag",
+        rtp: "98.00",
+        minBet: "2.00",
+        maxBet: "300.00",
+        isActive: false,
+        imageUrl: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
+        name: "财神进宝",
+        type: "slot",
+        category: "ag",
+        rtp: "97.80",
+        minBet: "1.00",
+        maxBet: "200.00",
+        isActive: false,
+        imageUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+      },
+      {
+        name: "黄金战士",
+        type: "slot",
+        category: "ag",
+        rtp: "97.60",
+        minBet: "1.50",
+        maxBet: "250.00",
+        isActive: false,
+        imageUrl: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       }
     ];
 
