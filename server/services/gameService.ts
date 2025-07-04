@@ -28,14 +28,13 @@ class GameService {
       reels.push(reel);
     }
 
-    // Check for winning lines (simplified)
+    // Check for winning lines (improved logic)
     const lines: number[] = [];
-    const winChance = parseFloat(game.rtp) / 100;
     
-    // Simple line check - horizontal lines
+    // Check horizontal lines for actual matches
     for (let row = 0; row < 3; row++) {
       const lineSymbols = reels.map(reel => reel[row]);
-      if (this.isWinningLine(lineSymbols) && Math.random() < winChance) {
+      if (this.isWinningLine(lineSymbols)) {
         lines.push(row + 1);
       }
     }
@@ -79,13 +78,19 @@ class GameService {
   }
 
   private isWinningLine(symbols: string[]): boolean {
-    // Check if at least 3 consecutive symbols match
-    for (let i = 0; i <= symbols.length - 3; i++) {
-      if (symbols[i] === symbols[i + 1] && symbols[i + 1] === symbols[i + 2]) {
-        return true;
+    // Check for at least 3 consecutive matching symbols from left to right
+    let consecutiveCount = 1;
+    const firstSymbol = symbols[0];
+    
+    for (let i = 1; i < symbols.length; i++) {
+      if (symbols[i] === firstSymbol) {
+        consecutiveCount++;
+      } else {
+        break; // Stop at first non-matching symbol
       }
     }
-    return false;
+    
+    return consecutiveCount >= 3;
   }
 
   private calculateSlotMultiplier(lines: number[], reels: string[][]): number {
@@ -116,19 +121,19 @@ class GameService {
   }
 
   private getMatchCount(symbols: string[]): number {
-    let maxCount = 1;
-    let currentCount = 1;
+    // Count consecutive matching symbols from left to right
+    let count = 1;
+    const firstSymbol = symbols[0];
     
     for (let i = 1; i < symbols.length; i++) {
-      if (symbols[i] === symbols[i - 1]) {
-        currentCount++;
-        maxCount = Math.max(maxCount, currentCount);
+      if (symbols[i] === firstSymbol) {
+        count++;
       } else {
-        currentCount = 1;
+        break; // Stop at first non-matching symbol
       }
     }
     
-    return maxCount >= 3 ? maxCount : 0;
+    return count >= 3 ? count : 0;
   }
 
   private getFishMultiplier(fish: string): number {

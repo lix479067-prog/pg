@@ -24,24 +24,28 @@ class WinRateController {
   }
 
   private applyRtpControl(winAmount: number, targetRtp: number, betAmount: number): number {
-    // Apply randomness while maintaining target RTP
-    const randomFactor = 0.8 + (Math.random() * 0.4); // 0.8 to 1.2
-    const rtpAdjustment = targetRtp * randomFactor;
-    
-    // For demo purposes, occasionally give bonus wins
-    if (Math.random() < 0.05) { // 5% chance for bonus
-      return winAmount * (1 + Math.random() * 2); // Up to 3x multiplier
+    if (winAmount === 0) {
+      // No wins on this spin
+      return 0;
     }
 
-    // Normal RTP calculation
-    if (winAmount > 0) {
-      return winAmount * rtpAdjustment;
+    // Apply target RTP as a scaling factor
+    const rtpFactor = targetRtp / 100;
+    let adjustedWinAmount = winAmount;
+
+    // Add some variance while maintaining overall RTP
+    const variance = 0.8 + (Math.random() * 0.4); // 0.8 to 1.2 variance
+    adjustedWinAmount *= variance;
+
+    // Bonus chance for high-value wins
+    if (winAmount >= betAmount * 10 && Math.random() < 0.03) { // 3% chance for jackpot bonus
+      adjustedWinAmount *= (2 + Math.random() * 3); // 2x to 5x multiplier
     }
 
-    // Small consolation wins to maintain engagement
-    if (Math.random() < 0.1) { // 10% chance for small win even on loss
-      return betAmount * 0.5 * Math.random();
-    }
+    // Apply RTP scaling
+    adjustedWinAmount *= rtpFactor;
+
+    return Math.max(0, adjustedWinAmount);
 
     return winAmount;
   }
