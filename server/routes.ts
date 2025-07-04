@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import session from "express-session";
+import MemoryStore from "memorystore";
 import { storage } from "./storage";
 import { insertUserSchema, insertGameRoundSchema } from "@shared/schema";
 import { gameService } from "./services/gameService";
@@ -11,6 +13,13 @@ function generateToken(): string {
 }
 
 function isAuthenticated(req: any, res: any, next: any) {
+  // Check for session-based auth first (from login)
+  if (req.session && req.session.userId) {
+    req.userId = req.session.userId;
+    return next();
+  }
+
+  // Fallback to token-based auth
   const token = req.headers.authorization?.replace('Bearer ', '');
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" });
@@ -28,6 +37,22 @@ function isAuthenticated(req: any, res: any, next: any) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Configure session middleware
+  const MemStore = MemoryStore(session);
+  app.use(session({
+    secret: 'casino-session-secret-key-change-in-production',
+    resave: false,
+    saveUninitialized: false,
+    store: new MemStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    }),
+    cookie: {
+      secure: false, // set to true in production with HTTPS
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }
+  }));
+
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
     try {
@@ -77,7 +102,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "用户名或密码错误" });
       }
 
-      // Create session
+      // Create session in memory store
+      (req as any).session.userId = user.id;
+      
+      // Also create token session for API compatibility
       const token = generateToken();
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 7);

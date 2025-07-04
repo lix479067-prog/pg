@@ -174,7 +174,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         );
 
         // Highlight winning lines
-        if (gameResult && gameResult.lines.includes(row + 1)) {
+        if (gameResult && gameResult.lines && gameResult.lines.includes(row + 1)) {
           ctx.strokeStyle = '#ffd700';
           ctx.lineWidth = 3;
           ctx.strokeRect(x - 1, y - 1, reelWidth, reelHeight);
