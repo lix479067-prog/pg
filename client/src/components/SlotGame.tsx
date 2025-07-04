@@ -169,7 +169,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         className="absolute inset-0 opacity-95"
         style={{
           backgroundImage: `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
-          backgroundSize: 'contain',
+          backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
           filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
@@ -313,15 +313,15 @@ export default function SlotGame({ game }: SlotGameProps) {
                           transform: `translateZ(20px)`,
                           background: isWinning 
                             ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
-                            : 'linear-gradient(135deg, rgba(0,0,0,0.8), rgba(139,0,0,0.3))',
+                            : 'linear-gradient(135deg, rgba(45,27,45,0.7), rgba(139,69,19,0.4))',
                           border: isWinning 
-                            ? `3px solid ${gameTheme.background.accent}` 
-                            : `2px solid ${gameTheme.background.accent}40`,
-                          borderRadius: '8px',
+                            ? `2px solid ${gameTheme.background.accent}` 
+                            : `1px solid ${gameTheme.background.accent}30`,
+                          borderRadius: '6px',
                           boxShadow: isWinning 
-                            ? `0 0 25px ${gameTheme.background.accent}80, inset 0 0 15px ${gameTheme.background.accent}20`
-                            : `0 4px 15px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,215,0,0.1)`,
-                          backdropFilter: 'blur(1px)'
+                            ? `0 0 20px ${gameTheme.background.accent}80, inset 0 0 10px ${gameTheme.background.accent}20`
+                            : `0 2px 8px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,215,0,0.1)`,
+                          backdropFilter: 'blur(0.5px)'
                         }}
                       >
                         {/* 符号图片 */}
@@ -336,9 +336,9 @@ export default function SlotGame({ game }: SlotGameProps) {
                               ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
                               : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
                             transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                            width: '95%',
-                            height: '95%',
-                            objectFit: 'cover',
+                            width: '90%',
+                            height: '90%',
+                            objectFit: 'contain',
                             imageRendering: 'crisp-edges'
                           }}
                           onError={(e) => {
