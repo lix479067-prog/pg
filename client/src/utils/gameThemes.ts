@@ -36,7 +36,7 @@ export const gameThemes: Record<string, GameTheme> = {
       '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp'   // 红包 (基础价值)
     ],
     background: {
-      primary: 'url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)',
+      primary: 'url(/attached_assets/d61ab49ee3f513ce04a70696e1b465255a71f50858630-t474n3_fw658webp_1751626383562.webp)',
       secondary: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(139,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%)',
       accent: '#FFD700'
     },
