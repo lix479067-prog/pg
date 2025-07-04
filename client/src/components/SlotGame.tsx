@@ -210,11 +210,27 @@ export default function SlotGame({ game }: SlotGameProps) {
               className={`text-xl font-bold mb-2 flex items-center justify-center space-x-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
               style={{ color: gameTheme.background.accent }}
             >
-              {gameTheme.symbols[0].startsWith('attached_assets/') ? (
+              {gameTheme.symbols[0].startsWith('/attached_assets/') ? (
                 <>
-                  <img src={gameTheme.symbols[0]} alt="symbol" className="w-8 h-8" />
-                  <span>{game.name}</span>
-                  <img src={gameTheme.symbols[0]} alt="symbol" className="w-8 h-8" />
+                  <img 
+                    src={gameTheme.symbols[0]} 
+                    alt="财神爷" 
+                    className="w-12 h-12 object-contain"
+                    style={{
+                      filter: 'drop-shadow(0 0 8px rgba(255, 215, 0, 0.8))',
+                      transform: 'translateZ(5px)'
+                    }}
+                  />
+                  <span className="text-2xl font-bold">{game.name}</span>
+                  <img 
+                    src={gameTheme.symbols[0]} 
+                    alt="财神爷" 
+                    className="w-12 h-12 object-contain"
+                    style={{
+                      filter: 'drop-shadow(0 0 8px rgba(255, 215, 0, 0.8))',
+                      transform: 'translateZ(5px)'
+                    }}
+                  />
                 </>
               ) : (
                 <span>{gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}</span>
@@ -361,11 +377,34 @@ export default function SlotGame({ game }: SlotGameProps) {
         </div>
 
         {/* Premium Casino Controls */}
-        <div className="bg-gradient-to-r from-red-600 via-red-700 to-red-800 rounded-lg p-4 mt-4 border-4 border-yellow-400 shadow-xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/5 to-transparent animate-pulse"></div>
+        <div 
+          className="rounded-lg p-4 mt-4 shadow-xl relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, rgba(139,0,0,0.9) 0%, rgba(220,20,60,0.8) 50%, rgba(139,0,0,0.9) 100%)',
+            border: '3px solid rgba(255, 215, 0, 0.8)',
+            boxShadow: '0 0 30px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+            transform: 'perspective(1000px) rotateX(2deg) translateZ(5px)',
+            transformStyle: 'preserve-3d',
+            backdropFilter: 'blur(2px)'
+          }}
+        >
+          <div 
+            className="absolute inset-0 animate-pulse"
+            style={{
+              background: 'linear-gradient(90deg, transparent 0%, rgba(255, 215, 0, 0.1) 50%, transparent 100%)'
+            }}
+          ></div>
           <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4 relative z-10">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2 bg-black/30 rounded-lg p-2 border border-yellow-400/50">
+              <div 
+                className="flex items-center space-x-2 rounded-lg p-2"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(26,26,26,0.9) 100%)',
+                  border: '2px solid rgba(255, 215, 0, 0.7)',
+                  boxShadow: '0 0 15px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.2)',
+                  transform: 'translateZ(3px)'
+                }}
+              >
                 <label className="text-yellow-300 text-sm font-bold">💰 投注金额:</label>
                 <Input
                   type="number"
@@ -374,7 +413,12 @@ export default function SlotGame({ game }: SlotGameProps) {
                   min={game.minBet || "1"}
                   max={game.maxBet || "100"}
                   step="0.5"
-                  className="w-24 bg-black/80 text-yellow-300 border-yellow-400 focus:border-yellow-300"
+                  className="w-24 text-yellow-300 focus:border-yellow-300"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(26,26,26,0.8) 100%)',
+                    border: '1px solid rgba(255, 215, 0, 0.6)',
+                    boxShadow: 'inset 0 0 8px rgba(255, 215, 0, 0.3)'
+                  }}
                   disabled={isSpinning}
                 />
               </div>
@@ -385,7 +429,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                   variant="outline"
                   onClick={() => setBetAmount(game.minBet || "1")}
                   disabled={isSpinning}
-                  className="bg-gradient-to-r from-green-600 to-green-700 text-white border-green-400 hover:from-green-500 hover:to-green-600 shadow-lg"
+                  className="text-white"
+                  style={{
+                    background: 'linear-gradient(135deg, #16a085 0%, #27ae60 100%)',
+                    border: '2px solid rgba(46, 204, 113, 0.8)',
+                    boxShadow: '0 0 15px rgba(46, 204, 113, 0.5), inset 0 0 10px rgba(46, 204, 113, 0.2)',
+                    transform: 'translateZ(2px)'
+                  }}
                 >
                   🎯 最小
                 </Button>
@@ -394,7 +444,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                   variant="outline"  
                   onClick={() => setBetAmount((parseFloat(betAmount) * 2).toString())}
                   disabled={isSpinning}
-                  className="bg-gradient-to-r from-orange-600 to-orange-700 text-white border-orange-400 hover:from-orange-500 hover:to-orange-600 shadow-lg"
+                  className="text-white"
+                  style={{
+                    background: 'linear-gradient(135deg, #e67e22 0%, #f39c12 100%)',
+                    border: '2px solid rgba(243, 156, 18, 0.8)',
+                    boxShadow: '0 0 15px rgba(243, 156, 18, 0.5), inset 0 0 10px rgba(243, 156, 18, 0.2)',
+                    transform: 'translateZ(2px)'
+                  }}
                 >
                   ⚡ 翻倍
                 </Button>
@@ -403,7 +459,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                   variant="outline"
                   onClick={() => setBetAmount(game.maxBet || "100")}
                   disabled={isSpinning}
-                  className="bg-gradient-to-r from-purple-600 to-purple-700 text-white border-purple-400 hover:from-purple-500 hover:to-purple-600 shadow-lg"
+                  className="text-white"
+                  style={{
+                    background: 'linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%)',
+                    border: '2px solid rgba(155, 89, 182, 0.8)',
+                    boxShadow: '0 0 15px rgba(155, 89, 182, 0.5), inset 0 0 10px rgba(155, 89, 182, 0.2)',
+                    transform: 'translateZ(2px)'
+                  }}
                 >
                   💎 最大
                 </Button>
@@ -419,24 +481,19 @@ export default function SlotGame({ game }: SlotGameProps) {
               className="relative overflow-hidden"
               style={{
                 background: isSpinning 
-                  ? 'linear-gradient(45deg, #666, #999)' 
-                  : 'linear-gradient(45deg, #FFD700, #FFA500, #FF6B6B)',
-                border: '4px solid #FFD700',
+                  ? 'linear-gradient(135deg, rgba(102,102,102,0.8) 0%, rgba(153,153,153,0.8) 100%)' 
+                  : 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%)',
+                border: '3px solid rgba(255, 215, 0, 0.9)',
                 borderRadius: '15px',
                 padding: '15px 30px',
                 fontSize: '20px',
                 fontWeight: 'bold',
                 color: isSpinning ? '#ccc' : '#000',
-                textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
+                textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
                 boxShadow: isSpinning 
-                  ? '0 4px 15px rgba(0,0,0,0.3)' 
-                  : `
-                    0 0 20px #FFD700,
-                    0 0 40px #FFD700,
-                    0 4px 20px rgba(255,215,0,0.5),
-                    inset 0 0 15px rgba(255,255,255,0.2)
-                  `,
-                transform: isSpinning ? 'scale(0.95)' : showWinAnimation ? 'scale(1.1)' : 'scale(1)',
+                  ? '0 4px 15px rgba(0,0,0,0.5)' 
+                  : '0 0 30px rgba(255, 215, 0, 0.8), 0 0 50px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.3)',
+                transform: `${isSpinning ? 'scale(0.95)' : showWinAnimation ? 'scale(1.1)' : 'scale(1)'} translateZ(8px)`,
                 transition: 'all 0.3s ease',
                 animation: showWinAnimation ? 'pulse 1s infinite' : isSpinning ? 'shake 0.5s ease-in-out infinite' : 'none'
               }}
