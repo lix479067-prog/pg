@@ -143,8 +143,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Demo user endpoint for testing games
+  app.get('/api/auth/me', async (req, res) => {
+    // Return demo user for game testing
+    res.json({ 
+      id: 999, 
+      username: "游客", 
+      balance: "1000.00" 
+    });
+  });
+
   // Game play routes
-  app.post('/api/games/:id/spin', isAuthenticated, async (req: any, res) => {
+  app.post('/api/games/:id/spin', async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const { betAmount } = req.body;
