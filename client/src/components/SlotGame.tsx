@@ -183,9 +183,9 @@ export default function SlotGame({ game }: SlotGameProps) {
       <div 
         className="relative z-20 rounded-lg p-6 shadow-2xl backdrop-blur-sm"
         style={{
-          background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(139,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%)',
-          border: '3px solid rgba(255, 215, 0, 0.6)',
-          boxShadow: '0 0 40px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+          background: 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
+          border: '2px solid rgba(255, 215, 0, 0.4)',
+          boxShadow: '0 0 25px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
           transform: 'perspective(1000px) rotateX(2deg)',
           transformStyle: 'preserve-3d'
         }}
@@ -194,11 +194,11 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div 
           className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(26,26,26,0.9) 100%)',
-            border: '3px solid rgba(255, 215, 0, 0.8)',
-            boxShadow: '0 0 30px rgba(255, 215, 0, 0.5), inset 0 0 15px rgba(255, 215, 0, 0.2)',
+            background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
+            border: '2px solid rgba(255, 215, 0, 0.6)',
+            boxShadow: '0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.1)',
             transform: 'translateZ(10px)',
-            backdropFilter: 'blur(2px)'
+            backdropFilter: 'blur(1px)'
           }}
         >
           <div 
@@ -255,8 +255,8 @@ export default function SlotGame({ game }: SlotGameProps) {
           className="relative w-full h-80 rounded-lg overflow-hidden"
           style={{
             perspective: '1200px',
-            border: '3px solid rgba(255, 215, 0, 0.7)',
-            boxShadow: '0 0 30px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+            border: '2px solid rgba(255, 215, 0, 0.5)',
+            boxShadow: '0 0 20px rgba(255, 140, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2)',
             transform: 'translateZ(5px)'
           }}
         >
@@ -264,9 +264,9 @@ export default function SlotGame({ game }: SlotGameProps) {
           <div 
             className="w-full h-full grid grid-cols-5 gap-2 p-4"
             style={{
-              background: 'linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(45,27,45,0.9) 50%, rgba(0,0,0,0.95) 100%)',
+              background: 'linear-gradient(135deg, rgba(26,26,26,0.6) 0%, rgba(45,27,45,0.4) 50%, rgba(0,0,0,0.6) 100%)',
               transformStyle: 'preserve-3d',
-              backdropFilter: 'blur(1px)'
+              backdropFilter: 'blur(0.5px)'
             }}
           >
             {/* 渲染5个卷轴 */}
@@ -380,12 +380,12 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div 
           className="rounded-lg p-4 mt-4 shadow-xl relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(139,0,0,0.9) 0%, rgba(220,20,60,0.8) 50%, rgba(139,0,0,0.9) 100%)',
-            border: '3px solid rgba(255, 215, 0, 0.8)',
-            boxShadow: '0 0 30px rgba(255, 140, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3)',
+            background: 'linear-gradient(135deg, rgba(139,0,0,0.5) 0%, rgba(220,20,60,0.4) 50%, rgba(139,0,0,0.5) 100%)',
+            border: '2px solid rgba(255, 215, 0, 0.5)',
+            boxShadow: '0 0 20px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
             transform: 'perspective(1000px) rotateX(2deg) translateZ(5px)',
             transformStyle: 'preserve-3d',
-            backdropFilter: 'blur(2px)'
+            backdropFilter: 'blur(1px)'
           }}
         >
           <div 
@@ -399,9 +399,9 @@ export default function SlotGame({ game }: SlotGameProps) {
               <div 
                 className="flex items-center space-x-2 rounded-lg p-2"
                 style={{
-                  background: 'linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(26,26,26,0.9) 100%)',
-                  border: '2px solid rgba(255, 215, 0, 0.7)',
-                  boxShadow: '0 0 15px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.2)',
+                  background: 'linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(26,26,26,0.5) 100%)',
+                  border: '1px solid rgba(255, 215, 0, 0.5)',
+                  boxShadow: '0 0 10px rgba(255, 215, 0, 0.3), inset 0 0 8px rgba(255, 215, 0, 0.1)',
                   transform: 'translateZ(3px)'
                 }}
               >
@@ -415,9 +415,9 @@ export default function SlotGame({ game }: SlotGameProps) {
                   step="0.5"
                   className="w-24 text-yellow-300 focus:border-yellow-300"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(26,26,26,0.8) 100%)',
-                    border: '1px solid rgba(255, 215, 0, 0.6)',
-                    boxShadow: 'inset 0 0 8px rgba(255, 215, 0, 0.3)'
+                    background: 'linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(26,26,26,0.4) 100%)',
+                    border: '1px solid rgba(255, 215, 0, 0.4)',
+                    boxShadow: 'inset 0 0 6px rgba(255, 215, 0, 0.2)'
                   }}
                   disabled={isSpinning}
                 />
