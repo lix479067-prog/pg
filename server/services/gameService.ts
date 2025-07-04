@@ -129,7 +129,28 @@ class GameService {
   }
 
   private getSymbolMultiplier(symbol: string): number {
-    const multipliers: Record<string, number> = {
+    // 财神老虎游戏符号倍数（按价值等级）
+    const fortuneTigerMultipliers: Record<string, number> = {
+      // 财神爷 (最高价值)
+      'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 50,
+      // 财神像 (高价值)
+      'attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png': 25,
+      // 财神跳舞 (高价值)
+      'attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png': 20,
+      // 财神云朵 (中高价值)
+      'attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png': 15,
+      // 老虎 (中价值)
+      'attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png': 10,
+      // 福袋 (中价值)
+      'attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 8,
+      // 红包书 (中低价值)
+      'attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 5,
+      // 红包 (基础价值)
+      'attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 3
+    };
+
+    // 默认游戏符号倍数
+    const defaultMultipliers: Record<string, number> = {
       '🍎': 2,
       '🍊': 3,
       '🍋': 4,
@@ -139,7 +160,9 @@ class GameService {
       '💎': 25,
       '7️⃣': 50
     };
-    return multipliers[symbol] || 1;
+
+    // 优先使用财神老虎的倍数，然后是默认倍数
+    return fortuneTigerMultipliers[symbol] || defaultMultipliers[symbol] || 1;
   }
 
   private getMatchCount(symbols: string[]): number {

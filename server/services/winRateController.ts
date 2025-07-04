@@ -46,8 +46,6 @@ class WinRateController {
     adjustedWinAmount *= rtpFactor;
 
     return Math.max(0, adjustedWinAmount);
-
-    return winAmount;
   }
 
   getGameRtp(gameId: number): number {
