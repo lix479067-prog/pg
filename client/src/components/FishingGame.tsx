@@ -257,7 +257,10 @@ export default function FishingGame({ game }: FishingGameProps) {
   };
 
   const handleFish = () => {
+    console.log("Fish button clicked, user:", user?.username, "betAmount:", betAmount);
+    
     if (!user) {
+      console.log("No user, showing login toast");
       toast({
         title: "请先登录",
         description: "需要登录后才能游戏",
