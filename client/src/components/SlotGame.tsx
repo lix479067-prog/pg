@@ -40,7 +40,7 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [lastWin, setLastWin] = useState<number>(0);
   const [triggerWinBurst, setTriggerWinBurst] = useState(false);
   const [showWinAnimation, setShowWinAnimation] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -153,175 +153,7 @@ export default function SlotGame({ game }: SlotGameProps) {
     spinMutation.mutate(betAmount);
   };
 
-  // Draw slot machine on canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Set canvas size
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-
-    // 使用主题背景
-    const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    const primaryColor = gameTheme.background.primary.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#1a202c';
-    const secondaryColor = gameTheme.background.secondary.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#2d3748';
-    bgGradient.addColorStop(0, primaryColor);
-    bgGradient.addColorStop(1, secondaryColor);
-    ctx.fillStyle = bgGradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 主题化游戏框架
-    ctx.strokeStyle = gameTheme.background.accent;
-    ctx.lineWidth = 4;
-    ctx.shadowColor = gameTheme.background.accent;
-    ctx.shadowBlur = 10;
-    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-    ctx.shadowBlur = 0;
-
-    // Draw reels
-    const reelWidth = (canvas.width - 80) / 5;
-    const reelHeight = (canvas.height - 80) / 3;
-
-    for (let reel = 0; reel < 5; reel++) {
-      for (let row = 0; row < 3; row++) {
-        const x = 40 + reel * reelWidth;
-        const y = 40 + row * reelHeight;
-
-        // 主题化卷轴背景
-        const reelGradient = ctx.createLinearGradient(x, y, x, y + reelHeight);
-        const reelBgColor = gameTheme.reelBackground.match(/#[0-9A-Fa-f]{6}/g)?.[0] || '#4a5568';
-        const reelBgColor2 = gameTheme.reelBackground.match(/#[0-9A-Fa-f]{6}/g)?.[1] || '#2d3748';
-        reelGradient.addColorStop(0, reelBgColor);
-        reelGradient.addColorStop(1, reelBgColor2);
-        ctx.fillStyle = reelGradient;
-        ctx.fillRect(x, y, reelWidth - 2, reelHeight - 2);
-
-        // 获取符号（图片路径或emoji）
-        let symbol = gameTheme.symbols[0];
-        if (gameResult && !isSpinning) {
-          symbol = gameResult.reels[reel]?.[row] || gameTheme.symbols[0];
-        } else if (isSpinning) {
-          symbol = gameTheme.symbols[Math.floor(Math.random() * gameTheme.symbols.length)];
-        }
-
-        // 判断是图片还是emoji
-        if (symbol.startsWith('attached_assets/')) {
-          // 绘制图片符号
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            const imgSize = Math.min(reelWidth - 10, reelHeight - 10) * 0.9;
-            const imgX = x + (reelWidth - imgSize) / 2;
-            const imgY = y + (reelHeight - imgSize) / 2;
-            
-            // 清除之前的内容
-            ctx.clearRect(x + 2, y + 2, reelWidth - 4, reelHeight - 4);
-            
-            // 重新绘制背景
-            const reelGradient2 = ctx.createLinearGradient(x, y, x, y + reelHeight);
-            reelGradient2.addColorStop(0, reelBgColor);
-            reelGradient2.addColorStop(1, reelBgColor2);
-            ctx.fillStyle = reelGradient2;
-            ctx.fillRect(x + 2, y + 2, reelWidth - 4, reelHeight - 4);
-            
-            // 添加图片发光效果
-            ctx.shadowColor = gameTheme.symbolStyle.glowColor;
-            ctx.shadowBlur = 15;
-            
-            // 绘制图片，保持纵横比
-            const aspectRatio = img.width / img.height;
-            let drawWidth = imgSize;
-            let drawHeight = imgSize;
-            
-            if (aspectRatio > 1) {
-              drawHeight = imgSize / aspectRatio;
-            } else {
-              drawWidth = imgSize * aspectRatio;
-            }
-            
-            const drawX = x + (reelWidth - drawWidth) / 2;
-            const drawY = y + (reelHeight - drawHeight) / 2;
-            
-            ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
-            ctx.shadowBlur = 0;
-          };
-          img.onerror = () => {
-            // 如果图片加载失败，显示默认emoji
-            ctx.fillStyle = gameTheme.symbolStyle.glowColor;
-            ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('💰', x + reelWidth / 2, y + reelHeight / 2);
-          };
-          img.src = symbol;
-        } else {
-          // 绘制emoji符号
-          ctx.fillStyle = gameTheme.symbolStyle.glowColor;
-          ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = gameTheme.symbolStyle.glowColor;
-          ctx.shadowBlur = 8;
-          ctx.fillText(symbol, x + reelWidth / 2, y + reelHeight / 2);
-          ctx.shadowBlur = 0;
-        }
-
-        // 主题化中奖线高亮
-        if (gameResult && gameResult.lines && gameResult.lines.includes(row + 1)) {
-          ctx.strokeStyle = gameTheme.background.accent;
-          ctx.lineWidth = 4;
-          ctx.shadowColor = gameTheme.background.accent;
-          ctx.shadowBlur = 15;
-          ctx.strokeRect(x - 2, y - 2, reelWidth + 2, reelHeight + 2);
-        }
-        
-        // 重置阴影
-        ctx.shadowBlur = 0;
-      }
-    }
-
-    // Draw game info
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '16px Arial';
-    ctx.textAlign = 'left';
-    ctx.fillText(`投注: ${betAmount}`, 30, canvas.height - 20);
-    
-    if (lastWin > 0) {
-      ctx.fillStyle = '#ffd700';
-      ctx.fillText(`赢得: ${lastWin.toFixed(2)}`, 150, canvas.height - 20);
-    }
-
-    if (user) {
-      ctx.fillStyle = '#48bb78';
-      ctx.textAlign = 'right';
-      ctx.fillText(`余额: ${user.balance}`, canvas.width - 30, canvas.height - 20);
-    }
-
-  }, [gameResult, isSpinning, betAmount, lastWin, user]);
-
-  // Animation loop for spinning
-  useEffect(() => {
-    let animationId: number;
-    
-    if (isSpinning) {
-      const animate = () => {
-        // Force redraw during spinning
-        setGameResult(prev => ({ ...prev } as any));
-        animationId = requestAnimationFrame(animate);
-      };
-      animationId = requestAnimationFrame(animate);
-    }
-
-    return () => {
-      if (animationId) {
-        cancelAnimationFrame(animationId);
-      }
-    };
-  }, [isSpinning]);
+  // 3D CSS渲染，无需Canvas逻辑
 
   return (
     <div className="w-full h-full relative overflow-hidden rounded-lg">
@@ -395,18 +227,114 @@ export default function SlotGame({ game }: SlotGameProps) {
           </div>
         </div>
         
-        {/* Premium Slot Machine Reels with 3D Effect */}
-        <div className="relative">
-          <canvas 
-            ref={canvasRef}
-            className="w-full h-80 rounded-lg border-8 border-yellow-400 shadow-inner relative z-10"
-            style={{ 
-              background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f172a 100%)',
-              boxShadow: 'inset 0 0 50px rgba(0,0,0,0.8), 0 0 30px rgba(255,215,0,0.3)'
+        {/* 3D立体老虎机卷轴 */}
+        <div 
+          className="relative w-full h-80 rounded-lg overflow-hidden"
+          style={{
+            perspective: '1200px',
+            border: gameTheme.frameStyle.border,
+            boxShadow: gameTheme.frameStyle.glow
+          }}
+        >
+          {/* 3D卷轴容器 */}
+          <div 
+            className="w-full h-full grid grid-cols-5 gap-2 p-4"
+            style={{
+              background: gameTheme.reelBackground,
+              transformStyle: 'preserve-3d'
             }}
-          />
+          >
+            {/* 渲染5个卷轴 */}
+            {Array.from({ length: 5 }, (_, reelIndex) => (
+              <div 
+                key={reelIndex}
+                className="relative h-full"
+                style={{
+                  perspective: '800px',
+                  transformStyle: 'preserve-3d'
+                }}
+              >
+                {/* 单个卷轴 */}
+                <div 
+                  className={`w-full h-full relative transition-transform duration-1000 ease-out ${
+                    isSpinning ? 'animate-spin-reel' : ''
+                  }`}
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    transform: isSpinning 
+                      ? `rotateX(${Math.random() * 3600 + 1800}deg)` 
+                      : 'rotateX(0deg)',
+                    background: 'linear-gradient(135deg, rgba(0,0,0,0.2), rgba(255,255,255,0.1))',
+                    borderRadius: '8px',
+                    border: `2px solid ${gameTheme.background.accent}40`
+                  }}
+                >
+                  {/* 3行符号 */}
+                  {Array.from({ length: 3 }, (_, rowIndex) => {
+                    const symbol = gameResult && !isSpinning 
+                      ? gameResult.reels[reelIndex]?.[rowIndex] 
+                      : gameTheme.symbols[Math.floor(Math.random() * gameTheme.symbols.length)];
+                    
+                    const isWinning = gameResult?.lines?.includes(rowIndex + 1);
+                    
+                    return (
+                      <div 
+                        key={rowIndex}
+                        className={`absolute w-full h-1/3 flex items-center justify-center transition-all duration-500 ${
+                          isWinning ? 'animate-pulse' : ''
+                        }`}
+                        style={{
+                          top: `${rowIndex * 33.33}%`,
+                          transform: `translateZ(20px)`,
+                          background: isWinning 
+                            ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
+                            : 'transparent',
+                          border: isWinning 
+                            ? `3px solid ${gameTheme.background.accent}` 
+                            : 'none',
+                          borderRadius: '8px',
+                          boxShadow: isWinning 
+                            ? `0 0 25px ${gameTheme.background.accent}80, inset 0 0 15px ${gameTheme.background.accent}20`
+                            : `0 4px 15px rgba(0,0,0,0.3)`
+                        }}
+                      >
+                        {/* 符号图片 */}
+                        <img 
+                          src={symbol}
+                          alt="symbol"
+                          className={`max-w-full max-h-full object-contain transition-transform duration-300 ${
+                            isWinning ? 'scale-110' : 'scale-100'
+                          } ${isSpinning ? 'blur-sm' : ''}`}
+                          style={{
+                            filter: isWinning 
+                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1)`
+                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4))`,
+                            transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* 转动时的光效覆盖 */}
           {isSpinning && (
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-ping rounded-lg"></div>
+            <div 
+              className="absolute inset-0 pointer-events-none z-10"
+              style={{
+                background: `linear-gradient(90deg, 
+                  transparent 0%, 
+                  ${gameTheme.background.accent}20 25%, 
+                  ${gameTheme.background.accent}40 50%, 
+                  ${gameTheme.background.accent}20 75%, 
+                  transparent 100%
+                )`,
+                animation: 'sweep 0.8s ease-in-out infinite'
+              }}
+            />
           )}
         </div>
 
