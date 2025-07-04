@@ -200,16 +200,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         ctx.fillStyle = reelGradient;
         ctx.fillRect(x, y, reelWidth - 2, reelHeight - 2);
 
-        // 主题化符号样式
-        ctx.fillStyle = gameTheme.symbolStyle.glowColor;
-        ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        
-        // 添加符号发光效果
-        ctx.shadowColor = gameTheme.symbolStyle.glowColor;
-        ctx.shadowBlur = 8;
-
+        // 获取符号（图片路径或emoji）
         let symbol = gameTheme.symbols[0];
         if (gameResult && !isSpinning) {
           symbol = gameResult.reels[reel]?.[row] || gameTheme.symbols[0];
@@ -217,11 +208,33 @@ export default function SlotGame({ game }: SlotGameProps) {
           symbol = gameTheme.symbols[Math.floor(Math.random() * gameTheme.symbols.length)];
         }
 
-        ctx.fillText(
-          symbol,
-          x + reelWidth / 2,
-          y + reelHeight / 2
-        );
+        // 判断是图片还是emoji
+        if (symbol.startsWith('/attached_assets/')) {
+          // 绘制图片符号
+          const img = new Image();
+          img.onload = () => {
+            const imgSize = Math.min(reelWidth, reelHeight) * 0.7;
+            const imgX = x + (reelWidth - imgSize) / 2;
+            const imgY = y + (reelHeight - imgSize) / 2;
+            
+            // 添加图片发光效果
+            ctx.shadowColor = gameTheme.symbolStyle.glowColor;
+            ctx.shadowBlur = 10;
+            ctx.drawImage(img, imgX, imgY, imgSize, imgSize);
+            ctx.shadowBlur = 0;
+          };
+          img.src = symbol;
+        } else {
+          // 绘制emoji符号
+          ctx.fillStyle = gameTheme.symbolStyle.glowColor;
+          ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = gameTheme.symbolStyle.glowColor;
+          ctx.shadowBlur = 8;
+          ctx.fillText(symbol, x + reelWidth / 2, y + reelHeight / 2);
+          ctx.shadowBlur = 0;
+        }
 
         // 主题化中奖线高亮
         if (gameResult && gameResult.lines && gameResult.lines.includes(row + 1)) {
@@ -321,10 +334,18 @@ export default function SlotGame({ game }: SlotGameProps) {
           ></div>
           <div className="text-center relative z-10">
             <div 
-              className={`text-xl font-bold mb-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
+              className={`text-xl font-bold mb-2 flex items-center justify-center space-x-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
               style={{ color: gameTheme.background.accent }}
             >
-              {gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}
+              {gameTheme.symbols[0].startsWith('/attached_assets/') ? (
+                <>
+                  <img src={gameTheme.symbols[0]} alt="symbol" className="w-8 h-8" />
+                  <span>{game.name}</span>
+                  <img src={gameTheme.symbols[0]} alt="symbol" className="w-8 h-8" />
+                </>
+              ) : (
+                <span>{gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}</span>
+              )}
             </div>
             <div className="flex justify-between text-sm">
               <span className="flex items-center" style={{ color: gameTheme.symbolStyle.glowColor }}>
