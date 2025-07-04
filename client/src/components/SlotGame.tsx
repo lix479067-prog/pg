@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import ProfessionalGameBackground from "@/components/ui/ProfessionalGameBackground";
+import ParticleSystem from "@/components/ui/ParticleSystem";
+import { playSound, initSounds } from "@/utils/soundEffects";
 
 interface User {
   id: number;
@@ -35,9 +38,16 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [gameResult, setGameResult] = useState<SlotResult | null>(null);
   const [lastWin, setLastWin] = useState<number>(0);
+  const [triggerWinBurst, setTriggerWinBurst] = useState(false);
+  const [showWinAnimation, setShowWinAnimation] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // 初始化音效系统
+  useEffect(() => {
+    initSounds();
+  }, []);
 
   // Get current user for balance
   const { data: user } = useQuery<User>({
@@ -61,10 +71,30 @@ export default function SlotGame({ game }: SlotGameProps) {
       );
 
       if (data.isWin) {
+        // 播放中奖音效
+        if (data.winAmount >= parseFloat(betAmount) * 10) {
+          playSound.slotBigWin();
+        } else {
+          playSound.slotWin();
+        }
+        
+        // 触发粒子爆发效果
+        setTriggerWinBurst(true);
+        setShowWinAnimation(true);
+        
+        // 播放金币掉落音效
+        setTimeout(() => playSound.coinDrop(), 500);
+        
         toast({
-          title: "恭喜中奖！",
+          title: "🎰 恭喜中奖！",
           description: `您赢得了 ${data.winAmount.toFixed(2)} 金币！`,
         });
+        
+        // 重置动画状态
+        setTimeout(() => {
+          setTriggerWinBurst(false);
+          setShowWinAnimation(false);
+        }, 3000);
       }
     },
     onError: (error: Error) => {
@@ -222,33 +252,63 @@ export default function SlotGame({ game }: SlotGameProps) {
   }, [isSpinning]);
 
   return (
-    <div className="w-full h-full bg-gradient-to-b from-yellow-600 to-red-700 rounded-lg p-4 relative">
-      {/* Slot Machine Frame */}
-      <div className="bg-gradient-to-b from-gray-300 to-gray-600 rounded-lg p-6 shadow-2xl">
-        {/* Top Display */}
-        <div className="bg-black rounded-lg p-4 mb-4 border-4 border-yellow-400">
-          <div className="text-center">
-            <div className="text-yellow-400 text-xl font-bold mb-2">{game.name}</div>
+    <div className="w-full h-full relative overflow-hidden rounded-lg">
+      {/* Professional Animated Background */}
+      <ProfessionalGameBackground 
+        gameType="slot" 
+        gameName={game.name}
+        isActive={isSpinning || showWinAnimation}
+      />
+      
+      {/* Particle System */}
+      <ParticleSystem 
+        isActive={true}
+        gameType="slot"
+        intensity={isSpinning ? "high" : "medium"}
+        triggerBurst={triggerWinBurst}
+        onBurstComplete={() => setTriggerWinBurst(false)}
+      />
+
+      {/* Slot Machine Frame with Glass Effect */}
+      <div className="relative z-20 bg-gradient-to-b from-gray-200/90 to-gray-700/90 backdrop-blur-sm rounded-lg p-6 shadow-2xl border-4 border-yellow-400">
+        {/* Luxury LED Display */}
+        <div className="bg-black rounded-lg p-4 mb-4 border-4 border-yellow-400 shadow-lg relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/10 to-transparent animate-pulse"></div>
+          <div className="text-center relative z-10">
+            <div className={`text-yellow-400 text-xl font-bold mb-2 ${showWinAnimation ? 'animate-bounce' : ''}`}>
+              🎰 {game.name} 🎰
+            </div>
             <div className="flex justify-between text-green-400 text-sm">
-              <span>余额: {user?.balance || '0.00'}</span>
-              <span>最后赢得: {lastWin.toFixed(2)}</span>
+              <span className="flex items-center">💰 余额: {user?.balance || '0.00'}</span>
+              <span className={`flex items-center ${lastWin > 0 ? 'text-yellow-400 animate-pulse' : ''}`}>
+                🏆 最后赢得: {lastWin.toFixed(2)}
+              </span>
             </div>
           </div>
         </div>
         
-        {/* Slot Machine Reels */}
-        <canvas 
-          ref={canvasRef}
-          className="w-full h-80 rounded-lg border-8 border-yellow-400 shadow-inner"
-          style={{ background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)' }}
-        />
+        {/* Premium Slot Machine Reels with 3D Effect */}
+        <div className="relative">
+          <canvas 
+            ref={canvasRef}
+            className="w-full h-80 rounded-lg border-8 border-yellow-400 shadow-inner relative z-10"
+            style={{ 
+              background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f172a 100%)',
+              boxShadow: 'inset 0 0 50px rgba(0,0,0,0.8), 0 0 30px rgba(255,215,0,0.3)'
+            }}
+          />
+          {isSpinning && (
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-ping rounded-lg"></div>
+          )}
+        </div>
 
-        {/* Game Controls */}
-        <div className="bg-gradient-to-b from-red-600 to-red-800 rounded-lg p-4 mt-4 border-4 border-yellow-400">
-          <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4">
+        {/* Premium Casino Controls */}
+        <div className="bg-gradient-to-r from-red-600 via-red-700 to-red-800 rounded-lg p-4 mt-4 border-4 border-yellow-400 shadow-xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/5 to-transparent animate-pulse"></div>
+          <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-4 relative z-10">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <label className="text-white text-sm font-medium">投注金额:</label>
+              <div className="flex items-center space-x-2 bg-black/30 rounded-lg p-2 border border-yellow-400/50">
+                <label className="text-yellow-300 text-sm font-bold">💰 投注金额:</label>
                 <Input
                   type="number"
                   value={betAmount}
@@ -256,7 +316,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                   min={game.minBet || "1"}
                   max={game.maxBet || "100"}
                   step="0.5"
-                  className="w-24"
+                  className="w-24 bg-black/80 text-yellow-300 border-yellow-400 focus:border-yellow-300"
                   disabled={isSpinning}
                 />
               </div>
@@ -267,24 +327,27 @@ export default function SlotGame({ game }: SlotGameProps) {
                   variant="outline"
                   onClick={() => setBetAmount(game.minBet || "1")}
                   disabled={isSpinning}
+                  className="bg-gradient-to-r from-green-600 to-green-700 text-white border-green-400 hover:from-green-500 hover:to-green-600 shadow-lg"
                 >
-                  最小
+                  🎯 最小
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"  
                   onClick={() => setBetAmount((parseFloat(betAmount) * 2).toString())}
                   disabled={isSpinning}
+                  className="bg-gradient-to-r from-orange-600 to-orange-700 text-white border-orange-400 hover:from-orange-500 hover:to-orange-600 shadow-lg"
                 >
-                  翻倍
+                  ⚡ 翻倍
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setBetAmount(game.maxBet || "100")}
                   disabled={isSpinning}
+                  className="bg-gradient-to-r from-purple-600 to-purple-700 text-white border-purple-400 hover:from-purple-500 hover:to-purple-600 shadow-lg"
                 >
-                  最大
+                  💎 最大
                 </Button>
               </div>
             </div>
@@ -292,9 +355,27 @@ export default function SlotGame({ game }: SlotGameProps) {
             <Button 
               onClick={handleSpin}
               disabled={isSpinning || spinMutation.isPending}
-              className="bg-yellow-500 hover:bg-yellow-600 text-black px-8 py-3 text-lg font-bold border-4 border-yellow-300 shadow-xl"
+              className={`
+                px-8 py-4 text-xl font-bold border-4 shadow-2xl transform transition-all duration-200
+                ${isSpinning 
+                  ? 'bg-gradient-to-r from-gray-500 to-gray-600 border-gray-400 text-gray-200 scale-95' 
+                  : 'bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 border-yellow-300 text-black hover:scale-105 hover:shadow-yellow-400/50 active:scale-95'
+                }
+                ${showWinAnimation ? 'animate-pulse shadow-yellow-400/80' : ''}
+              `}
             >
-              {isSpinning ? "🎰 转动中..." : "🎰 开始转动"}
+              {isSpinning ? (
+                <span className="flex items-center space-x-2">
+                  <span className="animate-spin">🎰</span>
+                  <span>转动中...</span>
+                </span>
+              ) : (
+                <span className="flex items-center space-x-2">
+                  <span>🎰</span>
+                  <span>开始转动</span>
+                  <span>🎰</span>
+                </span>
+              )}
             </Button>
           </div>
         </div>
