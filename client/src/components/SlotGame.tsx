@@ -209,19 +209,53 @@ export default function SlotGame({ game }: SlotGameProps) {
         }
 
         // 判断是图片还是emoji
-        if (symbol.startsWith('/attached_assets/')) {
+        if (symbol.startsWith('attached_assets/')) {
           // 绘制图片符号
           const img = new Image();
+          img.crossOrigin = 'anonymous';
           img.onload = () => {
-            const imgSize = Math.min(reelWidth, reelHeight) * 0.7;
+            const imgSize = Math.min(reelWidth - 10, reelHeight - 10) * 0.9;
             const imgX = x + (reelWidth - imgSize) / 2;
             const imgY = y + (reelHeight - imgSize) / 2;
             
+            // 清除之前的内容
+            ctx.clearRect(x + 2, y + 2, reelWidth - 4, reelHeight - 4);
+            
+            // 重新绘制背景
+            const reelGradient2 = ctx.createLinearGradient(x, y, x, y + reelHeight);
+            reelGradient2.addColorStop(0, reelBgColor);
+            reelGradient2.addColorStop(1, reelBgColor2);
+            ctx.fillStyle = reelGradient2;
+            ctx.fillRect(x + 2, y + 2, reelWidth - 4, reelHeight - 4);
+            
             // 添加图片发光效果
             ctx.shadowColor = gameTheme.symbolStyle.glowColor;
-            ctx.shadowBlur = 10;
-            ctx.drawImage(img, imgX, imgY, imgSize, imgSize);
+            ctx.shadowBlur = 15;
+            
+            // 绘制图片，保持纵横比
+            const aspectRatio = img.width / img.height;
+            let drawWidth = imgSize;
+            let drawHeight = imgSize;
+            
+            if (aspectRatio > 1) {
+              drawHeight = imgSize / aspectRatio;
+            } else {
+              drawWidth = imgSize * aspectRatio;
+            }
+            
+            const drawX = x + (reelWidth - drawWidth) / 2;
+            const drawY = y + (reelHeight - drawHeight) / 2;
+            
+            ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
             ctx.shadowBlur = 0;
+          };
+          img.onerror = () => {
+            // 如果图片加载失败，显示默认emoji
+            ctx.fillStyle = gameTheme.symbolStyle.glowColor;
+            ctx.font = `${gameTheme.symbolStyle.size}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💰', x + reelWidth / 2, y + reelHeight / 2);
           };
           img.src = symbol;
         } else {
@@ -337,7 +371,7 @@ export default function SlotGame({ game }: SlotGameProps) {
               className={`text-xl font-bold mb-2 flex items-center justify-center space-x-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
               style={{ color: gameTheme.background.accent }}
             >
-              {gameTheme.symbols[0].startsWith('/attached_assets/') ? (
+              {gameTheme.symbols[0].startsWith('attached_assets/') ? (
                 <>
                   <img src={gameTheme.symbols[0]} alt="symbol" className="w-8 h-8" />
                   <span>{game.name}</span>
