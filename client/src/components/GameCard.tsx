@@ -13,7 +13,10 @@ export default function GameCard({ game }: GameCardProps) {
   const { toast } = useToast();
 
   const handleGameClick = () => {
+    console.log("Game card clicked, isAuthenticated:", isAuthenticated);
     if (!isAuthenticated) {
+      console.log("User not authenticated, showing toast");
+      alert("请先登录 - 体验游戏前需要先注册登录账号");
       toast({
         title: "请先登录",
         description: "体验游戏前需要先注册登录账号",
@@ -21,6 +24,7 @@ export default function GameCard({ game }: GameCardProps) {
       });
       return;
     }
+    console.log("Opening game:", game.name);
     openGame(game);
   };
 
