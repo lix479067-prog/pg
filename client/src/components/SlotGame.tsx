@@ -191,7 +191,7 @@ export default function SlotGame({ game }: SlotGameProps) {
       >
         {/* 主题化LED显示屏 */}
         <div 
-          className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
+          className="rounded-lg p-2 mb-2 shadow-lg relative overflow-hidden"
           style={{
             background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
             border: '2px solid rgba(255, 215, 0, 0.6)',
@@ -305,11 +305,12 @@ export default function SlotGame({ game }: SlotGameProps) {
                     return (
                       <div 
                         key={rowIndex}
-                        className={`absolute w-full h-1/3 flex items-center justify-center transition-all duration-500 ${
+                        className={`absolute w-full transition-all duration-500 ${
                           isWinning ? 'animate-pulse' : ''
                         }`}
                         style={{
-                          top: `${rowIndex * 33.33}%`,
+                          top: `${rowIndex * 32}%`,
+                          height: '30%',
                           transform: `translateZ(20px)`,
                           background: isWinning 
                             ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
@@ -321,7 +322,11 @@ export default function SlotGame({ game }: SlotGameProps) {
                           boxShadow: isWinning 
                             ? `0 0 20px ${gameTheme.background.accent}80, inset 0 0 10px ${gameTheme.background.accent}20`
                             : `0 2px 8px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,215,0,0.1)`,
-                          backdropFilter: 'blur(0.5px)'
+                          backdropFilter: 'blur(0.5px)',
+                          margin: '1px 0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
                         }}
                       >
                         {/* 符号图片 */}
@@ -336,8 +341,8 @@ export default function SlotGame({ game }: SlotGameProps) {
                               ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
                               : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
                             transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                            width: '90%',
-                            height: '90%',
+                            width: '95%',
+                            height: '95%',
                             objectFit: 'contain',
                             imageRendering: 'crisp-edges'
                           }}
