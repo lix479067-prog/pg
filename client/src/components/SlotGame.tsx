@@ -288,14 +288,15 @@ export default function SlotGame({ game }: SlotGameProps) {
                           transform: `translateZ(20px)`,
                           background: isWinning 
                             ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
-                            : 'transparent',
+                            : 'linear-gradient(135deg, rgba(0,0,0,0.8), rgba(139,0,0,0.3))',
                           border: isWinning 
                             ? `3px solid ${gameTheme.background.accent}` 
-                            : 'none',
+                            : `2px solid ${gameTheme.background.accent}40`,
                           borderRadius: '8px',
                           boxShadow: isWinning 
                             ? `0 0 25px ${gameTheme.background.accent}80, inset 0 0 15px ${gameTheme.background.accent}20`
-                            : `0 4px 15px rgba(0,0,0,0.3)`
+                            : `0 4px 15px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,215,0,0.1)`,
+                          backdropFilter: 'blur(1px)'
                         }}
                       >
                         {/* 符号图片 */}
@@ -307,11 +308,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                           } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
                           style={{
                             filter: isWinning 
-                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1)`
-                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4))`,
+                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
+                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
                             transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                            maxWidth: '90%',
-                            maxHeight: '90%'
+                            width: '85%',
+                            height: '85%',
+                            objectFit: 'contain',
+                            imageRendering: 'crisp-edges'
                           }}
                           onError={(e) => {
                             // 如果图片加载失败，显示默认emoji

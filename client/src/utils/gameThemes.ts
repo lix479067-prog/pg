@@ -25,25 +25,26 @@ export const gameThemes: Record<string, GameTheme> = {
   '财神老虎': {
     name: '财神老虎',
     symbols: [
-      '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp',  // 财神爷
-      '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp',  // 红包书
-      '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp',  // 红包
-      '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png',  // 老虎
-      '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png',  // 财神像
-      '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png',  // 财神跳舞
-      '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png',  // 财神云朵
-      '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp'  // 福袋
+      // 按价值等级排序 - 最高价值符号
+      '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp',  // 财神爷 (最高价值)
+      '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png',  // 财神像 (高价值)
+      '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png',  // 财神跳舞 (高价值)
+      '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png',  // 财神云朵 (中高价值)
+      '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png',  // 老虎 (中价值)
+      '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp',  // 福袋 (中价值)
+      '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp',  // 红包书 (中低价值)
+      '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp'   // 红包 (基础价值)
     ],
     background: {
       primary: 'linear-gradient(135deg, #D4AF37 0%, #FFD700 50%, #FFA500 100%)',
       secondary: 'linear-gradient(45deg, #8B0000 0%, #DC143C 100%)',
       accent: '#FFD700'
     },
-    reelBackground: 'linear-gradient(135deg, #000000 0%, #8B0000 100%)',
+    reelBackground: 'linear-gradient(135deg, #1a1a1a 0%, #2d1b2d 50%, #000000 100%)',
     frameStyle: {
-      border: '6px solid #FFD700',
-      shadow: '0 0 40px rgba(255, 215, 0, 0.8)',
-      glow: '0 0 60px #FFD700, inset 0 0 30px rgba(255, 215, 0, 0.3)'
+      border: '8px solid #FFD700',
+      shadow: '0 0 50px rgba(255, 215, 0, 0.9)',
+      glow: '0 0 80px #FFD700, inset 0 0 40px rgba(255, 215, 0, 0.4), 0 0 120px rgba(255, 140, 0, 0.6)'
     },
     symbolStyle: {
       size: 48,
