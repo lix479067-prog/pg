@@ -315,15 +315,15 @@ export default function SlotGame({ game }: SlotGameProps) {
                           height: '33.33%',
                           transform: `translateZ(20px)`,
                           background: isWinning 
-                            ? `radial-gradient(circle, ${gameTheme.background.accent}40, transparent)`
-                            : 'linear-gradient(135deg, rgba(45,27,45,0.7), rgba(139,69,19,0.4))',
+                            ? `radial-gradient(circle, ${gameTheme.background.accent}60, rgba(255,215,0,0.2))`
+                            : 'linear-gradient(135deg, rgba(139,0,0,0.3), rgba(255,140,0,0.15), rgba(218,165,32,0.1))',
                           border: isWinning 
                             ? `2px solid ${gameTheme.background.accent}` 
-                            : `1px solid ${gameTheme.background.accent}30`,
+                            : `1px solid rgba(255,215,0,0.4)`,
                           borderRadius: '6px',
                           boxShadow: isWinning 
                             ? `0 0 20px ${gameTheme.background.accent}80, inset 0 0 10px ${gameTheme.background.accent}20`
-                            : `0 2px 8px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,215,0,0.1)`,
+                            : `0 2px 8px rgba(139,0,0,0.3), inset 0 0 8px rgba(255,215,0,0.2)`,
                           backdropFilter: 'blur(0.5px)',
                           display: 'flex',
                           alignItems: 'center',
