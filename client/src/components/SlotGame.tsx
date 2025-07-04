@@ -156,7 +156,7 @@ export default function SlotGame({ game }: SlotGameProps) {
   // 3D CSS渲染，无需Canvas逻辑
 
   return (
-    <div className="w-full h-full relative overflow-hidden rounded-lg max-w-lg mx-auto">
+    <div className="w-full h-full relative overflow-hidden">
       {/* 震撼视觉效果 */}
       <ImpressiveEffects 
         isActive={true}
@@ -181,12 +181,11 @@ export default function SlotGame({ game }: SlotGameProps) {
 
       {/* 主题化老虎机框架 */}
       <div 
-        className="relative z-20 rounded-lg p-6 shadow-2xl backdrop-blur-sm"
+        className="relative z-20 h-full flex flex-col p-4 shadow-2xl backdrop-blur-sm"
         style={{
           background: 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
           border: '2px solid rgba(255, 215, 0, 0.4)',
           boxShadow: '0 0 25px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
-          transform: 'perspective(1000px) rotateX(2deg)',
           transformStyle: 'preserve-3d'
         }}
       >
@@ -252,12 +251,13 @@ export default function SlotGame({ game }: SlotGameProps) {
         
         {/* 3D立体老虎机卷轴 */}
         <div 
-          className="relative w-full h-64 sm:h-80 rounded-lg overflow-hidden"
+          className="relative w-full flex-1 rounded-lg overflow-hidden mb-4"
           style={{
             perspective: '1200px',
             border: '2px solid rgba(255, 215, 0, 0.5)',
             boxShadow: '0 0 20px rgba(255, 140, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2)',
-            transform: 'translateZ(5px)'
+            transform: 'translateZ(5px)',
+            minHeight: '60vh'
           }}
         >
           {/* 3D卷轴容器 */}
@@ -336,9 +336,9 @@ export default function SlotGame({ game }: SlotGameProps) {
                               ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
                               : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
                             transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                            width: '85%',
-                            height: '85%',
-                            objectFit: 'contain',
+                            width: '95%',
+                            height: '95%',
+                            objectFit: 'cover',
                             imageRendering: 'crisp-edges'
                           }}
                           onError={(e) => {
@@ -378,7 +378,7 @@ export default function SlotGame({ game }: SlotGameProps) {
 
         {/* Premium Casino Controls */}
         <div 
-          className="rounded-lg p-4 mt-4 shadow-xl relative overflow-hidden"
+          className="rounded-lg p-3 shadow-xl relative overflow-hidden flex-shrink-0"
           style={{
             background: 'linear-gradient(135deg, rgba(139,0,0,0.5) 0%, rgba(220,20,60,0.4) 50%, rgba(139,0,0,0.5) 100%)',
             border: '2px solid rgba(255, 215, 0, 0.5)',
