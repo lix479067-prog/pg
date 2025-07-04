@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
 import GameCanvas from "@/components/GameCanvas";
-import { useGameState } from "@/hooks/useGameState";
+import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 

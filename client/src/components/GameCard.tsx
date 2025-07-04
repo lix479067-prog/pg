@@ -1,5 +1,5 @@
 import { Game } from "@shared/schema";
-import { useGameState } from "@/hooks/useGameState";
+import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
