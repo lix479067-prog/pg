@@ -18,8 +18,8 @@ export interface FishingResult {
 
 class GameService {
   // 特殊符号
-  private readonly WILD_SYMBOL = '💰'; // Wild百搭符号
-  private readonly SCATTER_SYMBOL = '🧧'; // Scatter分散符号
+  private readonly WILD_SYMBOL = '/attached_assets/678ebf33f7eff4490025c32f2c1b6bc2346b4821a61f-YDhdgb_fw1200_1751734326452.png'; // Wild百搭符号
+  private readonly SCATTER_SYMBOL = '/attached_assets/c7ee84bc7821e4c028d9717a30775a93d39cfa364a406-uyugTs_1751734217482.png'; // Scatter分散符号（免费旋转）
   
   // 游戏主题符号映射
   private gameSymbols: Record<string, string[]> = {

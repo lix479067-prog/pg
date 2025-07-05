@@ -357,21 +357,8 @@ export default function SlotGame({ game }: SlotGameProps) {
                           justifyContent: 'center'
                         }}
                       >
-                        {/* 符号显示 - 支持图片和emoji */}
-                        {symbol === '💰' || symbol === '🧧' ? (
-                          <div className={`text-6xl transition-transform duration-300 ${
-                            isWinning ? 'scale-110 winning-symbol' : 'scale-100'
-                          } ${isSpinning ? 'spinning-blur' : ''}`}
-                          style={{
-                            filter: isWinning 
-                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2)`
-                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4))`,
-                            transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                          }}>
-                            {symbol}
-                          </div>
-                        ) : (
-                          <img 
+                        {/* 符号显示 - 支持图片 */}
+                        <img 
                             src={symbol}
                             alt="symbol"
                             className={`w-full h-full object-contain transition-transform duration-300 ${
@@ -396,7 +383,6 @@ export default function SlotGame({ game }: SlotGameProps) {
                               console.log('Image loaded successfully:', symbol);
                             }}
                           />
-                        )}
                       </div>
                     );
                   })}
@@ -432,8 +418,8 @@ export default function SlotGame({ game }: SlotGameProps) {
                 description: (
                   <div className="space-y-2 text-sm">
                     <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
-                    <p>💰 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
-                    <p>🧧 <strong>Scatter分散：</strong>3个以上触发免费旋转</p>
+                    <p>🐯 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
+                    <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
                     <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
                     <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
                     <p>🎰 <strong>赔率倍数：</strong>3个符号（5-20倍）4个符号（10-50倍）5个符号（20-200倍）</p>
