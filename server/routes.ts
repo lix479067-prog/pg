@@ -400,8 +400,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const gameId = parseInt(req.params.id);
       const { payouts } = req.body;
       
-      await storage.setGameSetting(gameId, 'payoutTable', JSON.stringify(payouts));
-      res.json({ message: "赔付表更新成功", payouts });
+      // 获取现有的赔付表
+      const gameSettings = await storage.getGameSettings(gameId);
+      const payoutSetting = gameSettings.find(s => s.setting === 'payoutTable');
+      let existingPayouts = {};
+      
+      if (payoutSetting) {
+        try {
+          existingPayouts = JSON.parse(payoutSetting.value);
+        } catch (e) {
+          console.error('Failed to parse existing payouts:', e);
+        }
+      }
+      
+      // 合并新的赔付数据和现有数据
+      const mergedPayouts = { ...existingPayouts, ...payouts };
+      
+      await storage.setGameSetting(gameId, 'payoutTable', JSON.stringify(mergedPayouts));
+      res.json({ message: "赔付表更新成功", payouts: mergedPayouts });
     } catch (error) {
       res.status(500).json({ message: "更新赔付表失败" });
     }
