@@ -353,26 +353,42 @@ export default function SlotGame({ game }: SlotGameProps) {
                       ? gameResult.reels[reelIndex]?.[rowIndex] 
                       : gameTheme.symbols[Math.floor(Math.random() * gameTheme.symbols.length)];
                     
-                    const isWinning = gameResult?.lines?.includes(rowIndex + 1);
+                    // 检查当前符号位置是否在任何中奖线上
+                    const isWinningPosition = gameResult?.lines?.some(lineNum => {
+                      const paylines = [
+                        [[0,0], [1,0], [2,0], [3,0], [4,0]], // 线1：上线
+                        [[0,1], [1,1], [2,1], [3,1], [4,1]], // 线2：中线
+                        [[0,2], [1,2], [2,2], [3,2], [4,2]], // 线3：下线
+                        [[0,0], [1,1], [2,2], [3,1], [4,0]], // 线4：V形
+                        [[0,2], [1,1], [2,0], [3,1], [4,2]], // 线5：倒V形
+                        [[0,0], [1,1], [2,2], [3,2], [4,2]], // 线6：斜下
+                        [[0,2], [1,1], [2,0], [3,0], [4,0]], // 线7：斜上
+                        [[0,0], [1,0], [2,1], [3,2], [4,2]], // 线8：Z形
+                        [[0,2], [1,2], [2,1], [3,0], [4,0]]  // 线9：倒Z形
+                      ];
+                      
+                      const line = paylines[lineNum - 1];
+                      return line?.some(([r, row]) => r === reelIndex && row === rowIndex);
+                    });
                     
                     return (
                       <div 
                         key={rowIndex}
                         className={`absolute w-full transition-all duration-500 ${
-                          isWinning ? 'animate-pulse' : ''
+                          isWinningPosition ? 'animate-pulse' : ''
                         }`}
                         style={{
                           top: `${rowIndex * 33.33}%`,
                           height: '33.33%',
                           transform: `translateZ(20px)`,
-                          background: isWinning 
+                          background: isWinningPosition 
                             ? `radial-gradient(circle, ${gameTheme.background.accent}60, rgba(255,215,0,0.2))`
                             : 'linear-gradient(135deg, rgba(139,0,0,0.1), rgba(255,140,0,0.08), rgba(218,165,32,0.05))',
-                          border: isWinning 
+                          border: isWinningPosition 
                             ? `2px solid ${gameTheme.background.accent}` 
                             : `1px solid rgba(255,215,0,0.2)`,
                           borderRadius: '6px',
-                          boxShadow: isWinning 
+                          boxShadow: isWinningPosition 
                             ? `0 0 20px ${gameTheme.background.accent}80, inset 0 0 10px ${gameTheme.background.accent}20`
                             : `0 2px 8px rgba(139,0,0,0.15), inset 0 0 8px rgba(255,215,0,0.1)`,
                           backdropFilter: 'blur(0.2px)',
@@ -386,13 +402,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                             src={symbol}
                             alt="symbol"
                             className={`w-full h-full object-contain transition-transform duration-300 ${
-                              isWinning ? 'scale-110 winning-symbol' : 'scale-100'
+                              isWinningPosition ? 'scale-110 winning-symbol' : 'scale-100'
                             } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
                             style={{
-                              filter: isWinning 
+                              filter: isWinningPosition 
                                 ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
                                 : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
-                              transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
+                              transform: `translateZ(10px) ${isWinningPosition ? 'scale(1.1)' : ''}`,
                               width: '95%',
                               height: '95%',
                               objectFit: 'contain',
