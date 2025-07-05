@@ -25,19 +25,10 @@ interface Game {
 
 export default function AdminPage() {
   const [selectedGame, setSelectedGame] = useState<number>(1);
-  const [wildProbability, setWildProbability] = useState(3);
-  const [scatterProbability, setScatterProbability] = useState(2);
-  const [rtp, setRtp] = useState(95);
-  const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({
-    '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,
-    '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': 8,
-    '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': 10,
-    '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': 12,
-    '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': 15,
-    '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15,
-    '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20,
-    '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15
-  });
+  const [wildProbability, setWildProbability] = useState(0);
+  const [scatterProbability, setScatterProbability] = useState(0);
+  const [rtp, setRtp] = useState(0);
+  const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({});
   const [payoutTable, setPayoutTable] = useState<Record<string, Record<number, number>>>({});
   
   const { toast } = useToast();
@@ -62,29 +53,53 @@ export default function AdminPage() {
   // 初始化设置值
   useEffect(() => {
     if (gameSettings) {
-      // 设置RTP
-      setRtp(parseFloat(gameSettings.game.rtp));
+      // 从设置中加载RTP (优先使用设置中的值)
+      const rtpSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'rtp');
+      if (rtpSetting) {
+        setRtp(parseFloat(rtpSetting.value));
+      } else {
+        setRtp(parseFloat(gameSettings.game.rtp));
+      }
       
-      // 解析权重设置
+      // 解析权重设置 - 如果没有则使用默认值
       const weightSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'symbolWeights');
       if (weightSetting) {
         try {
           setSymbolWeights(JSON.parse(weightSetting.value));
         } catch (e) {
           console.error("Failed to parse weights", e);
+          // 设置默认权重
+          setSymbolWeights({
+            '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,
+            '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': 8,
+            '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': 10,
+            '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': 12,
+            '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': 15,
+            '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15,
+            '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20,
+            '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15
+          });
         }
+      } else {
+        // 没有设置时使用默认权重
+        setSymbolWeights({
+          '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,
+          '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': 8,
+          '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': 10,
+          '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': 12,
+          '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': 15,
+          '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15,
+          '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20,
+          '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15
+        });
       }
       
       // 解析特殊符号概率
       const wildSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'wildProbability');
-      if (wildSetting) {
-        setWildProbability(parseFloat(wildSetting.value));
-      }
+      setWildProbability(wildSetting ? parseFloat(wildSetting.value) : 3);
       
       const scatterSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'scatterProbability');
-      if (scatterSetting) {
-        setScatterProbability(parseFloat(scatterSetting.value));
-      }
+      setScatterProbability(scatterSetting ? parseFloat(scatterSetting.value) : 2);
       
       // 解析赔付表
       const payoutSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'payoutTable');
