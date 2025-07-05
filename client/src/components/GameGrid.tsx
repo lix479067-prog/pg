@@ -15,14 +15,14 @@ export default function GameGrid({ category }: GameGridProps) {
     return (
       <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4 lg:gap-6">
         {[...Array(6)].map((_, i) => (
-          <div key={i} className="bg-white border-2 border-casino-red rounded-lg overflow-hidden animate-pulse">
-            <div className="w-full h-32 lg:h-40 bg-gray-200" />
+          <div key={i} className="bg-white/90 border-2 border-amber-400 rounded-lg overflow-hidden animate-pulse">
+            <div className="w-full h-32 lg:h-40 bg-amber-100" />
             <div className="p-3 lg:p-4">
-              <div className="h-4 bg-gray-200 rounded mb-2" />
-              <div className="h-3 bg-gray-200 rounded mb-2" />
+              <div className="h-4 bg-amber-200 rounded mb-2" />
+              <div className="h-3 bg-amber-200 rounded mb-2" />
               <div className="flex justify-between">
-                <div className="h-3 bg-gray-200 rounded w-16" />
-                <div className="h-6 w-6 bg-gray-200 rounded-full" />
+                <div className="h-3 bg-amber-200 rounded w-16" />
+                <div className="h-6 w-6 bg-amber-200 rounded-full" />
               </div>
             </div>
           </div>
@@ -34,8 +34,20 @@ export default function GameGrid({ category }: GameGridProps) {
   if (error) {
     return (
       <div className="text-center py-8">
-        <div className="text-casino-red text-lg font-semibold mb-2">加载游戏失败</div>
-        <p className="text-gray-600">请稍后重试</p>
+        <div 
+          className="text-lg font-bold mb-2"
+          style={{
+            color: '#DC2626',
+            textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+            background: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}
+        >
+          加载游戏失败
+        </div>
+        <p className="text-amber-700 font-medium">请稍后重试</p>
       </div>
     );
   }
@@ -43,8 +55,20 @@ export default function GameGrid({ category }: GameGridProps) {
   if (games.length === 0) {
     return (
       <div className="text-center py-8">
-        <div className="text-gray-500 text-lg font-semibold mb-2">暂无游戏</div>
-        <p className="text-gray-600">更多精彩游戏即将上线</p>
+        <div 
+          className="text-lg font-bold mb-2"
+          style={{
+            color: '#B45309',
+            textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}
+        >
+          暂无游戏
+        </div>
+        <p className="text-amber-700 font-medium">更多精彩游戏即将上线</p>
       </div>
     );
   }
