@@ -209,11 +209,12 @@ export default function Header() {
               <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-button-active text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                    className="golden-hexagon-button golden-button-active text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
                     style={{
                       backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
+                      backgroundSize: '100% 100%',
+                      backgroundPosition: 'center',
+                      borderRadius: '0'
                     }}
                   >
                     登录
@@ -245,11 +246,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[48px]"
                       style={{
                         backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
+                        backgroundSize: '100% 100%',
+                        backgroundPosition: 'center',
+                        borderRadius: '0'
                       }}
                       disabled={loginMutation.isPending}
                     >
@@ -262,7 +264,14 @@ export default function Header() {
               <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-button text-amber-100 hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
+                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
+                    style={{
+                      backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                      backgroundSize: '100% 100%',
+                      backgroundPosition: 'center',
+                      borderRadius: '0',
+                      opacity: 0.8
+                    }}
                   >
                     注册
                   </Button>
@@ -303,11 +312,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[48px]"
                       style={{
                         backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
+                        backgroundSize: '100% 100%',
+                        backgroundPosition: 'center',
+                        borderRadius: '0'
                       }}
                       disabled={registerMutation.isPending}
                     >

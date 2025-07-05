@@ -24,24 +24,27 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
   return (
     <aside className={sidebarClasses}>
       <nav className="p-2 lg:p-4">
-        <div className="space-y-2">
+        <div className="space-y-3">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => onSectionChange(item.id)}
               className={`
-                w-full px-2 py-3 lg:px-3 lg:py-4 rounded text-xs lg:text-sm font-bold 
-                transition-all duration-300 border border-amber-500/50 backdrop-blur-sm
+                w-full px-2 py-4 lg:px-3 lg:py-5 text-xs lg:text-sm font-bold 
+                transition-all duration-300 border-2 backdrop-blur-sm
+                golden-hexagon-button
                 ${currentSection === item.id 
                   ? 'golden-button-active text-white shadow-lg border-amber-400' 
                   : 'golden-button text-amber-100 hover:golden-button-hover hover:border-amber-400 hover:shadow-md hover:text-white'
                 }
               `}
               style={{
-                backgroundImage: currentSection === item.id ? 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)' : 'none',
-                backgroundSize: 'cover',
+                backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
-                backgroundRepeat: 'no-repeat'
+                backgroundRepeat: 'no-repeat',
+                borderRadius: '0',
+                opacity: currentSection === item.id ? 1 : 0.7
               }}
             >
               <div className="flex flex-col items-center space-y-1">

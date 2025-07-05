@@ -272,11 +272,28 @@ body::before {
 }
 
 .golden-button-active {
-  background-size: cover;
+  background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
   border: 2px solid rgba(251, 191, 36, 0.8);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+/* Golden button polygon shape */
+.golden-hexagon-button {
+  clip-path: polygon(8% 0%, 92% 0%, 100% 20%, 95% 80%, 92% 100%, 8% 100%, 5% 80%, 0% 20%);
+  position: relative;
+  margin: 3px 0;
+  min-height: 60px;
+}
+
+.golden-hexagon-button:hover {
+  transform: scale(1.03);
+  opacity: 1 !important;
+}
+
+.golden-hexagon-button:active {
+  transform: scale(0.98);
 }
 
 /* Game canvas styling */
