@@ -123,19 +123,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/auth/logout', isAuthenticated, async (req: any, res) => {
     try {
-      // 清除session
-      if (req.session) {
-        req.session.destroy((err: any) => {
-          if (err) {
-            console.error('Session destroy error:', err);
-          }
-        });
-      }
-      
       // 清除token
       const token = req.headers.authorization?.replace('Bearer ', '');
       if (token) {
         await storage.deleteSession(token);
+      }
+      
+      // 清除session并等待完成
+      if (req.session) {
+        await new Promise<void>((resolve, reject) => {
+          req.session.destroy((err: any) => {
+            if (err) {
+              console.error('Session destroy error:', err);
+              reject(err);
+            } else {
+              resolve();
+            }
+          });
+        });
       }
       
       res.json({ message: "退出成功" });

@@ -96,6 +96,10 @@ export default function Header() {
         title: "退出成功",
         description: "期待您的下次光临！",
       });
+      // 强制刷新页面以确保完全退出
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
     },
   });
 
