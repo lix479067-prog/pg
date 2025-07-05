@@ -54,27 +54,11 @@ export default function BigWinAnimation({ show, amount, betAmount }: BigWinAnima
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ 
+            background: 'radial-gradient(circle at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.95) 100%)',
+            backdropFilter: 'blur(10px)'
+          }}
         >
-          {/* 背景图片 */}
-          <div 
-            className="absolute inset-0"
-            style={{
-              backgroundImage: 'url(/attached_assets/121bf58ff2474c991d1c44d5907f65d1b5381ac81079b-8IDVwS_fw1200_1751745713274.png)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
-            }}
-          />
-          
-          {/* 半透明遮罩层 - 确保文字清晰 */}
-          <div 
-            className="absolute inset-0"
-            style={{
-              background: 'radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%)',
-              backdropFilter: 'blur(2px)'
-            }}
-          />
-          
           {/* 背景金光效果 */}
           <div className="absolute inset-0 overflow-hidden">
             {[...Array(12)].map((_, i) => (
@@ -174,6 +158,42 @@ export default function BigWinAnimation({ show, amount, betAmount }: BigWinAnima
                 style={{
                   background: 'radial-gradient(circle, transparent 30%, rgba(255,215,0,0.3) 50%, transparent 70%)',
                   filter: 'blur(40px)',
+                }}
+              />
+            </motion.div>
+
+            {/* JW TOGEL 图片 - 在中奖文字上方 */}
+            <motion.div
+              initial={{ opacity: 0, y: -50, scale: 0.5 }}
+              animate={{ 
+                opacity: 1, 
+                y: 0, 
+                scale: 1,
+              }}
+              transition={{
+                delay: 0.2,
+                duration: 0.5,
+                type: "spring",
+                damping: 10,
+              }}
+              className="mb-6"
+            >
+              <motion.img 
+                src="/attached_assets/121bf58ff2474c991d1c44d5907f65d1b5381ac81079b-8IDVwS_fw1200_1751745713274.png"
+                alt="JW TOGEL"
+                className="w-64 md:w-80 h-auto"
+                animate={{
+                  scale: [1, 1.05, 1],
+                  filter: [
+                    'drop-shadow(0 0 20px rgba(255,215,0,0.5))',
+                    'drop-shadow(0 0 40px rgba(255,215,0,0.8))',
+                    'drop-shadow(0 0 20px rgba(255,215,0,0.5))'
+                  ]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut"
                 }}
               />
             </motion.div>
