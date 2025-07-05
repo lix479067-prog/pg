@@ -54,11 +54,27 @@ export default function BigWinAnimation({ show, amount, betAmount }: BigWinAnima
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ 
-            background: 'radial-gradient(circle at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.95) 100%)',
-            backdropFilter: 'blur(10px)'
-          }}
         >
+          {/* 背景图片 */}
+          <div 
+            className="absolute inset-0"
+            style={{
+              backgroundImage: 'url(/attached_assets/121bf58ff2474c991d1c44d5907f65d1b5381ac81079b-8IDVwS_fw1200_1751745713274.png)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+          
+          {/* 半透明遮罩层 - 确保文字清晰 */}
+          <div 
+            className="absolute inset-0"
+            style={{
+              background: 'radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%)',
+              backdropFilter: 'blur(2px)'
+            }}
+          />
+          
           {/* 背景金光效果 */}
           <div className="absolute inset-0 overflow-hidden">
             {[...Array(12)].map((_, i) => (
