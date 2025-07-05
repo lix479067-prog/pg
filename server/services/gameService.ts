@@ -115,7 +115,8 @@ class GameService {
           const symbol = isFortuneTiger 
             ? this.getWeightedSymbol(gameSymbols, symbolWeights) 
             : gameSymbols[Math.floor(Math.random() * gameSymbols.length)];
-          reel.push(symbol);
+          // 确保符号路径有斜杠前缀
+          reel.push(symbol.startsWith('/') ? symbol : '/' + symbol);
           wildReel.push(false);
         }
       }
