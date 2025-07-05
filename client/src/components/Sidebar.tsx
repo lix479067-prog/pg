@@ -7,13 +7,13 @@ interface SidebarProps {
 
 export default function Sidebar({ currentSection, onSectionChange, isOpen }: SidebarProps) {
   const navItems = [
-    { id: 'ag', label: 'AG游戏', icon: '🎰' },
-    { id: 'wg', label: 'WG电子捕鱼', icon: '🐟' },
-    { id: 'pg', label: 'PG游戏', icon: '💎' },
-    { id: 'activity', label: '活动', icon: '🎁' },
-    { id: 'coins', label: '充值', icon: '💰' },
-    { id: 'profile', label: '个人中心', icon: '👤' },
-    { id: 'service', label: '网页客服', icon: '💬' },
+    { id: 'ag', label: 'AG游戏' },
+    { id: 'wg', label: 'WG电子捕鱼' },
+    { id: 'pg', label: 'PG游戏' },
+    { id: 'activity', label: '活动' },
+    { id: 'coins', label: '充值' },
+    { id: 'profile', label: '个人中心' },
+    { id: 'service', label: '网页客服' },
   ];
 
   const sidebarClasses = `
@@ -32,7 +32,7 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
               className={`
                 w-full px-3 py-6 lg:px-4 lg:py-7 text-sm lg:text-base font-bold 
                 transition-all duration-300 border-0 backdrop-blur-none
-                golden-hexagon-button
+                golden-hexagon-button flex items-center justify-center
                 ${currentSection === item.id 
                   ? 'golden-button-active text-white shadow-lg' 
                   : 'golden-button text-amber-100 hover:golden-button-hover hover:shadow-md hover:text-white'
@@ -49,10 +49,7 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
                 outline: 'none'
               }}
             >
-              <div className="flex flex-col items-center space-y-1">
-                <span className="text-base lg:text-lg">{item.icon}</span>
-                <span className="text-center leading-tight">{item.label}</span>
-              </div>
+              <span className="text-center leading-tight sidebar-text-shadow">{item.label}</span>
             </button>
           ))}
         </div>
