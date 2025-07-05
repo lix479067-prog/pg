@@ -57,20 +57,19 @@ export default function GameCard({ game }: GameCardProps) {
                 className="text-lg font-bold mb-1"
                 style={{
                   color: '#FBBF24',
-                  textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 12px rgba(251,191,36,0.6)',
-                  background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text'
+                  textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 15px rgba(251,191,36,0.9), 0 0 30px rgba(251,191,36,0.5)',
+                  fontWeight: '900',
+                  letterSpacing: '1px'
                 }}
               >
                 即将开放
               </div>
               <div 
-                className="text-sm font-medium"
+                className="text-sm font-bold"
                 style={{
-                  color: '#FDE68A',
-                  textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+                  color: '#FEF3C7',
+                  textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(254,243,199,0.8)',
+                  fontWeight: '800'
                 }}
               >
                 Coming Soon
@@ -83,12 +82,10 @@ export default function GameCard({ game }: GameCardProps) {
         <h3 
           className="font-bold text-sm md:text-base lg:text-lg mb-1 truncate"
           style={{
-            color: '#B45309',
-            textShadow: '0 1px 2px rgba(0,0,0,0.5), 0 0 8px rgba(245,158,11,0.6)',
-            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
+            color: '#F59E0B',
+            textShadow: '0 1px 3px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.8), 0 0 20px rgba(251,191,36,0.4)',
+            fontWeight: '900',
+            letterSpacing: '0.5px'
           }}
         >
           {game.name}

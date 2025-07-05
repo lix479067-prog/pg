@@ -63,12 +63,10 @@ export default function Home() {
                 <h2 
                   className="text-xl lg:text-2xl font-bold mb-2"
                   style={{
-                    color: '#B45309',
-                    textShadow: '0 2px 4px rgba(0,0,0,0.5), 0 0 12px rgba(245,158,11,0.6)',
-                    background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text'
+                    color: '#F59E0B',
+                    textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 15px rgba(251,191,36,0.9), 0 0 30px rgba(251,191,36,0.4)',
+                    fontWeight: '900',
+                    letterSpacing: '1px'
                   }}
                 >
                   {currentSection === 'pg' && 'PG电子游戏'}
@@ -106,12 +104,10 @@ export default function Home() {
                   <h3 
                     className="text-2xl font-bold mb-4"
                     style={{
-                      color: '#B45309',
-                      textShadow: '0 2px 4px rgba(0,0,0,0.5), 0 0 12px rgba(245,158,11,0.6)',
-                      background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text'
+                      color: '#F59E0B',
+                      textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
+                      fontWeight: '900',
+                      letterSpacing: '1.5px'
                     }}
                   >
                     开发中 尽情期待
@@ -137,12 +133,10 @@ export default function Home() {
                   <h3 
                     className="text-lg font-bold mb-4"
                     style={{
-                      color: '#B45309',
-                      textShadow: '0 2px 4px rgba(0,0,0,0.5), 0 0 12px rgba(245,158,11,0.6)',
-                      background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text'
+                      color: '#F59E0B',
+                      textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 15px rgba(251,191,36,0.9), 0 0 30px rgba(251,191,36,0.4)',
+                      fontWeight: '900',
+                      letterSpacing: '1px'
                     }}
                   >
                     热门活动

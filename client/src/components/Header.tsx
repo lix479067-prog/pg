@@ -152,7 +152,17 @@ export default function Header() {
             <span className="text-yellow-200">⚓</span>
           </div>
           <div className="ml-3 lg:ml-4">
-            <h1 className="text-lg lg:text-2xl font-bold text-amber-700">大富豪电子娱乐城</h1>
+            <h1 
+              className="text-lg lg:text-2xl font-bold"
+              style={{
+                color: '#F59E0B',
+                textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 12px rgba(251,191,36,0.8), 0 0 24px rgba(251,191,36,0.4)',
+                fontWeight: '900',
+                letterSpacing: '0.8px'
+              }}
+            >
+              大富豪电子娱乐城
+            </h1>
           </div>
         </div>
         
@@ -163,8 +173,27 @@ export default function Header() {
           ) : user ? (
             <div className="flex items-center space-x-3">
               <div className="text-right">
-                <div className="font-semibold text-amber-700">{user.username}</div>
-                <div className="text-sm text-amber-600">金币: {user.balance}</div>
+                <div 
+                  className="font-bold"
+                  style={{
+                    color: '#F59E0B',
+                    textShadow: '0 1px 3px rgba(0,0,0,0.8), 0 0 8px rgba(251,191,36,0.7)',
+                    fontWeight: '800',
+                    letterSpacing: '0.3px'
+                  }}
+                >
+                  {user.username}
+                </div>
+                <div 
+                  className="text-sm font-medium"
+                  style={{
+                    color: '#FBBF24',
+                    textShadow: '0 1px 2px rgba(0,0,0,0.7), 0 0 6px rgba(251,191,36,0.6)',
+                    fontWeight: '700'
+                  }}
+                >
+                  金币: {user.balance}
+                </div>
               </div>
               <Button
                 onClick={() => logoutMutation.mutate()}

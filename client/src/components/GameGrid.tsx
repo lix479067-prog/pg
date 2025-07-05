@@ -38,16 +38,23 @@ export default function GameGrid({ category }: GameGridProps) {
           className="text-lg font-bold mb-2"
           style={{
             color: '#DC2626',
-            textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-            background: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
+            textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(220,38,38,0.6)',
+            fontWeight: '900',
+            letterSpacing: '0.5px'
           }}
         >
           加载游戏失败
         </div>
-        <p className="text-amber-700 font-medium">请稍后重试</p>
+        <p 
+          className="font-bold"
+          style={{
+            color: '#F59E0B',
+            textShadow: '0 1px 3px rgba(0,0,0,0.7), 0 0 8px rgba(251,191,36,0.6)',
+            fontWeight: '700'
+          }}
+        >
+          请稍后重试
+        </p>
       </div>
     );
   }
@@ -58,17 +65,24 @@ export default function GameGrid({ category }: GameGridProps) {
         <div 
           className="text-lg font-bold mb-2"
           style={{
-            color: '#B45309',
-            textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
+            color: '#F59E0B',
+            textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 12px rgba(251,191,36,0.8)',
+            fontWeight: '900',
+            letterSpacing: '0.8px'
           }}
         >
           暂无游戏
         </div>
-        <p className="text-amber-700 font-medium">更多精彩游戏即将上线</p>
+        <p 
+          className="font-bold"
+          style={{
+            color: '#FBBF24',
+            textShadow: '0 1px 3px rgba(0,0,0,0.7), 0 0 8px rgba(251,191,36,0.6)',
+            fontWeight: '700'
+          }}
+        >
+          更多精彩游戏即将上线
+        </p>
       </div>
     );
   }
