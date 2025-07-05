@@ -36,6 +36,31 @@ function isAuthenticated(req: any, res: any, next: any) {
   });
 }
 
+// 管理员认证中间件
+function isAdmin(req: any, res: any, next: any) {
+  // Check for session-based admin auth
+  if (req.session && req.session.isAdmin) {
+    req.adminId = req.session.adminId;
+    return next();
+  }
+
+  // Fallback to token-based auth
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) {
+    return res.status(401).json({ message: "管理员未登录" });
+  }
+
+  storage.getSession(token).then(session => {
+    if (!session || !session.isAdmin) {
+      return res.status(401).json({ message: "非管理员权限" });
+    }
+    req.adminId = session.userId;
+    next();
+  }).catch(() => {
+    res.status(401).json({ message: "管理员认证失败" });
+  });
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configure session middleware
   const MemStore = MemoryStore(session);
@@ -159,6 +184,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(400).json({ message: "获取用户信息失败" });
     }
+  });
+
+  // 管理员登录
+  app.post('/api/admin/login', async (req, res) => {
+    const { username, password } = req.body;
+    
+    // 管理员账号验证
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = 'casino888'; // 请修改为您想要的密码
+    
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      return res.status(401).json({ message: '用户名或密码错误' });
+    }
+    
+    // 设置管理员会话
+    req.session.isAdmin = true;
+    req.session.adminId = 1;
+    
+    res.json({ 
+      message: '管理员登录成功',
+      isAdmin: true
+    });
+  });
+
+  // 管理员登出
+  app.post('/api/admin/logout', (req, res) => {
+    if (req.session) {
+      req.session.isAdmin = false;
+      req.session.adminId = null;
+    }
+    res.json({ message: '管理员已登出' });
   });
 
   // Game routes

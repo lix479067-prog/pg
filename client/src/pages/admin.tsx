@@ -32,6 +32,31 @@ export default function AdminPage() {
   const [payoutTable, setPayoutTable] = useState<Record<string, Record<number, number>>>({});
   
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  // 快速登录功能
+  const handleQuickLogin = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'admin123' })
+      });
+      
+      if (response.ok) {
+        toast({ title: "登录成功", description: "管理员已登录" });
+        // 刷新页面以重新加载数据
+        window.location.reload();
+      } else {
+        toast({ title: "登录失败", description: "请检查用户名密码", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "登录错误", description: "网络连接失败", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
 
