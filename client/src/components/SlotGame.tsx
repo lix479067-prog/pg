@@ -9,6 +9,7 @@ import ImpressiveEffects from "@/components/ui/ImpressiveEffects";
 import { playSound, initSounds } from "@/utils/soundEffects";
 import { getGameTheme, getRandomSymbol } from "@/utils/gameThemes";
 import BigWinAnimation from "./BigWinAnimation";
+import { preloadImages, addImageLoadListener } from "@/utils/imageOptimizer";
 
 interface User {
   id: number;
@@ -57,6 +58,7 @@ export default function SlotGame({ game }: SlotGameProps) {
   // 初始化音效系统和增强效果
   useEffect(() => {
     initSounds();
+    preloadImages(); // 预加载关键图片
     console.log('音效系统已初始化');
   }, []);
 
