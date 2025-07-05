@@ -129,6 +129,15 @@ class GameService {
     // 计算倍数
     const multiplier = this.calculateSlotMultiplier(lines, reels, isWild, gameSettings);
     
+    // 调试日志
+    if (multiplier > 0 && multiplier < 1) {
+      console.log('异常低倍数检测:', {
+        lines,
+        multiplier,
+        reels: reels.map(r => r.map(s => s.substring(s.lastIndexOf('/') + 1, s.lastIndexOf('.'))).join(',')).join(' | ')
+      });
+    }
+    
     // Scatter触发免费旋转
     const freeSpins = scatterCount >= 3 ? 10 + (scatterCount - 3) * 5 : 0;
     

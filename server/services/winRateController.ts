@@ -12,6 +12,16 @@ class WinRateController {
     if ('reels' in result) {
       // Slot game
       baseWinAmount = betAmount * result.multiplier;
+      
+      // 调试异常低赔付
+      if (result.multiplier > 0 && result.multiplier < 1) {
+        console.log('警告：检测到异常低倍数', {
+          multiplier: result.multiplier,
+          lines: result.lines,
+          betAmount,
+          baseWinAmount
+        });
+      }
     } else {
       // Fishing game
       baseWinAmount = betAmount * result.totalMultiplier;
