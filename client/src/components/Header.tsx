@@ -209,13 +209,16 @@ export default function Header() {
               <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                    className="golden-hexagon-button golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow"
                     style={{
-                      backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                      backgroundSize: '100% 100%',
+                      backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                      backgroundSize: '120% 120%',
                       backgroundPosition: 'center',
+                      backgroundRepeat: 'no-repeat',
                       borderRadius: '0',
-                      minHeight: '50px'
+                      minHeight: '50px',
+                      border: 'none',
+                      outline: 'none'
                     }}
                   >
                     登录
