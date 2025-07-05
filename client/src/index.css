@@ -13,22 +13,22 @@
   --card-foreground: hsl(20, 14.3%, 4.1%);
   --border: hsl(20, 5.9%, 90%);
   --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(0, 73%, 41%);
-  --primary-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(43, 96%, 58%); /* Golden yellow instead of red */
+  --primary-foreground: hsl(20, 14.3%, 4.1%);
   --secondary: hsl(60, 4.8%, 95.9%);
   --secondary-foreground: hsl(24, 9.8%, 10%);
   --accent: hsl(60, 4.8%, 95.9%);
   --accent-foreground: hsl(24, 9.8%, 10%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
+  --ring: transparent; /* Remove ring color */
   --radius: 0.5rem;
   
   /* Casino themed colors */
-  --casino-red: hsl(0, 73%, 41%);
+  --casino-red: hsl(43, 96%, 58%); /* Changed to golden */
   --casino-orange: hsl(21, 90%, 48%);
   --casino-bg: hsl(0, 40%, 98%);
-  --casino-border: hsl(0, 73%, 41%);
+  --casino-border: hsl(43, 96%, 58%); /* Changed to golden */
   
   /* Golden Ship Background Theme */
   --golden-ship-bg: url('/attached_assets/82392f0cf5baf9187bb2409f36a8e13ea2af37083f22c-k3poD0_fw658webp_1751728495659.webp');
@@ -45,8 +45,8 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(240, 3.7%, 15.9%);
   --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(0, 73%, 41%);
-  --primary-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(43, 96%, 58%); /* Golden yellow instead of red */
+  --primary-foreground: hsl(20, 14.3%, 4.1%);
   --secondary: hsl(240, 3.7%, 15.9%);
   --secondary-foreground: hsl(0, 0%, 98%);
   --accent: hsl(240, 3.7%, 15.9%);
@@ -279,22 +279,32 @@ body::before {
   min-height: 80px;
   border: none !important;
   outline: none !important;
+  box-shadow: none !important;
 }
 
 .golden-hexagon-button:hover {
   transform: scale(1.03);
   opacity: 1 !important;
   border: none !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(251, 191, 36, 0.3) !important;
 }
 
 .golden-hexagon-button:active {
   transform: scale(0.98);
   border: none !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 8px rgba(251, 191, 36, 0.2) !important;
 }
 
 .golden-hexagon-button:focus {
   border: none !important;
   outline: none !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(251, 191, 36, 0.3) !important;
+}
+
+.golden-hexagon-button:focus-visible {
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(251, 191, 36, 0.3) !important;
 }
 
 /* Game canvas styling */
@@ -360,4 +370,27 @@ body::before {
   text-shadow: 0 2px 4px rgba(0,0,0,0.9), 
                0 0 8px rgba(0,0,0,0.7),
                1px 1px 3px rgba(0,0,0,0.95);
+}
+
+/* Override all button borders */
+button.golden-hexagon-button,
+button.golden-hexagon-button:hover,
+button.golden-hexagon-button:focus,
+button.golden-hexagon-button:focus-visible,
+button.golden-hexagon-button:active,
+button.golden-hexagon-button[data-state="open"],
+button.golden-hexagon-button[data-state="closed"] {
+  border: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-offset-color: transparent !important;
+}
+
+/* Remove any ring effects */
+button.golden-hexagon-button:focus,
+button.golden-hexagon-button:focus-visible {
+  --tw-ring-shadow: none !important;
+  --tw-ring-offset-shadow: none !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(251, 191, 36, 0.3) !important;
 }
