@@ -71,7 +71,7 @@ export default function Header() {
       setRegisterForm({ username: "", password: "", confirmPassword: "" });
       toast({
         title: "注册成功",
-        description: `欢迎加入，${data.user.username}！获得1000金币奖励`,
+        description: `欢迎加入，${data.user.username}！开始您的游戏之旅`,
       });
     },
     onError: () => {

@@ -174,20 +174,7 @@ export default function Home() {
 
 
 
-              {/* Promotion Banner for game categories */}
-              {(currentSection === 'pg' || currentSection === 'wg' || currentSection === 'ag') && (
-                <div className="bg-gradient-to-r from-casino-red to-casino-orange rounded-lg p-4 lg:p-6 text-white">
-                  <div className="flex items-center justify-between flex-col lg:flex-row gap-4">
-                    <div>
-                      <h3 className="text-lg lg:text-xl font-bold mb-2">新手专享大礼包</h3>
-                      <p className="text-sm lg:text-base opacity-90">注册即送1000金币，首充更有300%奖励</p>
-                    </div>
-                    <button className="bg-white casino-red px-4 py-2 rounded font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap">
-                      立即领取
-                    </button>
-                  </div>
-                </div>
-              )}
+
             </>
           )}
         </main>
