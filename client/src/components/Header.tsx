@@ -227,7 +227,7 @@ export default function Header() {
                 <DialogContent 
                   className="bg-cover bg-center bg-no-repeat"
                   style={{
-                    backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                    backgroundImage: 'url(/attached_assets/41620a856d1fae7fb67eccf0bdf098dffaa3ffa21879c-sk9ttV_fw1200_1751732035020.png)',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
@@ -299,7 +299,7 @@ export default function Header() {
                 <DialogContent 
                   className="bg-cover bg-center bg-no-repeat"
                   style={{
-                    backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                    backgroundImage: 'url(/attached_assets/41620a856d1fae7fb67eccf0bdf098dffaa3ffa21879c-sk9ttV_fw1200_1751732035020.png)',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
