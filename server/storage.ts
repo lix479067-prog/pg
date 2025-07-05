@@ -294,6 +294,44 @@ export class DatabaseStorage implements IStorage {
         await this.setGameSetting(game.id, 'wildProbability', '3');     // 默认3% Wild概率
         await this.setGameSetting(game.id, 'scatterProbability', '2');  // 默认2% Scatter概率
         await this.setGameSetting(game.id, 'rtp', game.rtp);           // 保存初始RTP到设置中
+        
+        // 初始化赔付表（符号倍数）
+        const payoutTable = {
+          // 财神爷 (最高价值)
+          '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': {
+            3: 50, 4: 200, 5: 500
+          },
+          // 财神像 (高价值)
+          '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': {
+            3: 20, 4: 80, 5: 200
+          },
+          // 财神跳舞 (高价值)
+          '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': {
+            3: 15, 4: 60, 5: 150
+          },
+          // 财神云朵 (中高价值)
+          '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': {
+            3: 10, 4: 40, 5: 100
+          },
+          // 老虎 (中价值)
+          '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': {
+            3: 8, 4: 30, 5: 80
+          },
+          // 福袋 (中价值)
+          '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': {
+            3: 5, 4: 20, 5: 50
+          },
+          // 红包书 (中低价值)
+          '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': {
+            3: 3, 4: 10, 5: 25
+          },
+          // 红包 (基础价值)
+          '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': {
+            3: 2, 4: 5, 5: 10
+          }
+        };
+        
+        await this.setGameSetting(game.id, 'payoutTable', JSON.stringify(payoutTable));
       }
     }
   }
@@ -472,6 +510,44 @@ export class MemStorage implements IStorage {
         await this.setGameSetting(game.id, 'wildProbability', '3');     // 默认3% Wild概率
         await this.setGameSetting(game.id, 'scatterProbability', '2');  // 默认2% Scatter概率
         await this.setGameSetting(game.id, 'rtp', game.rtp);           // 保存初始RTP到设置中
+        
+        // 初始化赔付表（符号倍数）
+        const payoutTable = {
+          // 财神爷 (最高价值)
+          '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': {
+            3: 50, 4: 200, 5: 500
+          },
+          // 财神像 (高价值)
+          '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': {
+            3: 20, 4: 80, 5: 200
+          },
+          // 财神跳舞 (高价值)
+          '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': {
+            3: 15, 4: 60, 5: 150
+          },
+          // 财神云朵 (中高价值)
+          '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': {
+            3: 10, 4: 40, 5: 100
+          },
+          // 老虎 (中价值)
+          '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': {
+            3: 8, 4: 30, 5: 80
+          },
+          // 福袋 (中价值)
+          '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': {
+            3: 5, 4: 20, 5: 50
+          },
+          // 红包书 (中低价值)
+          '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': {
+            3: 3, 4: 10, 5: 25
+          },
+          // 红包 (基础价值)
+          '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': {
+            3: 2, 4: 5, 5: 10
+          }
+        };
+        
+        await this.setGameSetting(game.id, 'payoutTable', JSON.stringify(payoutTable));
       }
     }
   }

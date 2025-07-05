@@ -29,6 +29,7 @@ export default function AdminPage() {
   const [scatterProbability, setScatterProbability] = useState(2);
   const [rtp, setRtp] = useState(95);
   const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({});
+  const [payoutTable, setPayoutTable] = useState<Record<string, Record<number, number>>>({});
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -74,6 +75,16 @@ export default function AdminPage() {
       const scatterSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'scatterProbability');
       if (scatterSetting) {
         setScatterProbability(parseFloat(scatterSetting.value));
+      }
+      
+      // 解析赔付表
+      const payoutSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'payoutTable');
+      if (payoutSetting) {
+        try {
+          setPayoutTable(JSON.parse(payoutSetting.value));
+        } catch (e) {
+          console.error("Failed to parse payout table", e);
+        }
       }
     }
   }, [gameSettings]);
@@ -144,6 +155,27 @@ export default function AdminPage() {
     },
   });
 
+  // 更新赔付表
+  const updatePayoutsMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/admin/games/${selectedGame}/payouts`, { payouts: payoutTable });
+    },
+    onSuccess: () => {
+      toast({
+        title: "赔付表更新成功",
+        description: "新的符号倍数已应用到游戏",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/games/${selectedGame}/settings`] });
+    },
+    onError: () => {
+      toast({
+        title: "更新失败",
+        description: "请稍后重试",
+        variant: "destructive",
+      });
+    },
+  });
+
   // 财神老虎的符号名称映射
   const symbolNames: Record<string, string> = {
     '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': '财神爷',
@@ -203,6 +235,7 @@ export default function AdminPage() {
             <TabsTrigger value="rtp" className="data-[state=active]:bg-yellow-600">RTP设置</TabsTrigger>
             <TabsTrigger value="special" className="data-[state=active]:bg-yellow-600">特殊符号</TabsTrigger>
             <TabsTrigger value="weights" className="data-[state=active]:bg-yellow-600">符号权重</TabsTrigger>
+            <TabsTrigger value="payouts" className="data-[state=active]:bg-yellow-600">符号倍数</TabsTrigger>
           </TabsList>
 
           {/* RTP设置 */}
@@ -350,6 +383,105 @@ export default function AdminPage() {
                     {updateWeightsMutation.isPending ? "更新中..." : "保存权重设置"}
                   </Button>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 符号倍数设置 */}
+          <TabsContent value="payouts">
+            <Card className="bg-black/50 border-yellow-600/30">
+              <CardHeader>
+                <CardTitle className="text-yellow-400">符号倍数（赔付表）</CardTitle>
+                <CardDescription className="text-gray-400">
+                  设置每个符号的3连、4连、5连赔付倍数
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {Object.entries(payoutTable).map(([symbol, payouts]) => (
+                  <div key={symbol} className="border border-yellow-600/30 rounded-lg p-4">
+                    <div className="flex items-center gap-4 mb-4">
+                      <img 
+                        src={symbol} 
+                        alt={symbolNames[symbol] || '符号'} 
+                        className="w-16 h-16 object-contain"
+                      />
+                      <h4 className="text-yellow-300 font-bold text-lg">{symbolNames[symbol] || symbol}</h4>
+                    </div>
+                    
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <Label className="text-yellow-300">3连倍数</Label>
+                        <Input
+                          type="number"
+                          value={payouts[3] || 0}
+                          onChange={(e) => {
+                            const newValue = parseInt(e.target.value) || 0;
+                            setPayoutTable(prev => ({
+                              ...prev,
+                              [symbol]: {
+                                ...prev[symbol],
+                                3: newValue
+                              }
+                            }));
+                          }}
+                          min={0}
+                          max={1000}
+                          className="mt-1 bg-black/50 border-yellow-600/50 text-yellow-300"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label className="text-yellow-300">4连倍数</Label>
+                        <Input
+                          type="number"
+                          value={payouts[4] || 0}
+                          onChange={(e) => {
+                            const newValue = parseInt(e.target.value) || 0;
+                            setPayoutTable(prev => ({
+                              ...prev,
+                              [symbol]: {
+                                ...prev[symbol],
+                                4: newValue
+                              }
+                            }));
+                          }}
+                          min={0}
+                          max={1000}
+                          className="mt-1 bg-black/50 border-yellow-600/50 text-yellow-300"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label className="text-yellow-300">5连倍数</Label>
+                        <Input
+                          type="number"
+                          value={payouts[5] || 0}
+                          onChange={(e) => {
+                            const newValue = parseInt(e.target.value) || 0;
+                            setPayoutTable(prev => ({
+                              ...prev,
+                              [symbol]: {
+                                ...prev[symbol],
+                                5: newValue
+                              }
+                            }));
+                          }}
+                          min={0}
+                          max={1000}
+                          className="mt-1 bg-black/50 border-yellow-600/50 text-yellow-300"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                <Button 
+                  onClick={() => updatePayoutsMutation.mutate()}
+                  disabled={updatePayoutsMutation.isPending}
+                  className="bg-yellow-600 hover:bg-yellow-700 w-full"
+                >
+                  {updatePayoutsMutation.isPending ? "更新中..." : "保存赔付表设置"}
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>
