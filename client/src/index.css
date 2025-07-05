@@ -283,8 +283,8 @@ body::before {
 .golden-hexagon-button {
   clip-path: polygon(8% 0%, 92% 0%, 100% 20%, 95% 80%, 92% 100%, 8% 100%, 5% 80%, 0% 20%);
   position: relative;
-  margin: 3px 0;
-  min-height: 60px;
+  margin: 4px 0;
+  min-height: 80px;
 }
 
 .golden-hexagon-button:hover {

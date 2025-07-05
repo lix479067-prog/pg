@@ -209,12 +209,13 @@ export default function Header() {
               <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button-active text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                    className="golden-hexagon-button golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
                     style={{
-                      backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                      backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                       backgroundSize: '100% 100%',
                       backgroundPosition: 'center',
-                      borderRadius: '0'
+                      borderRadius: '0',
+                      minHeight: '50px'
                     }}
                   >
                     登录
@@ -246,9 +247,9 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[48px]"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[60px]"
                       style={{
-                        backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                        backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                         backgroundSize: '100% 100%',
                         backgroundPosition: 'center',
                         borderRadius: '0'
@@ -264,13 +265,14 @@ export default function Header() {
               <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
+                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
                     style={{
-                      backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                      backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                       backgroundSize: '100% 100%',
                       backgroundPosition: 'center',
                       borderRadius: '0',
-                      opacity: 0.8
+                      opacity: 0.8,
+                      minHeight: '50px'
                     }}
                   >
                     注册
@@ -312,9 +314,9 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[48px]"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[60px]"
                       style={{
-                        backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                        backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                         backgroundSize: '100% 100%',
                         backgroundPosition: 'center',
                         borderRadius: '0'

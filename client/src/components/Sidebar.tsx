@@ -30,7 +30,7 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
               key={item.id}
               onClick={() => onSectionChange(item.id)}
               className={`
-                w-full px-2 py-4 lg:px-3 lg:py-5 text-xs lg:text-sm font-bold 
+                w-full px-3 py-6 lg:px-4 lg:py-7 text-sm lg:text-base font-bold 
                 transition-all duration-300 border-2 backdrop-blur-sm
                 golden-hexagon-button
                 ${currentSection === item.id 
@@ -39,12 +39,12 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
                 }
               `}
               style={{
-                backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                 backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
                 borderRadius: '0',
-                opacity: currentSection === item.id ? 1 : 0.7
+                opacity: currentSection === item.id ? 1 : 0.8
               }}
             >
               <div className="flex flex-col items-center space-y-1">
