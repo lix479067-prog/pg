@@ -250,6 +250,35 @@ body::before {
   }
 }
 
+/* Golden button styles */
+.golden-button {
+  background: linear-gradient(135deg, 
+    rgba(251, 191, 36, 0.3) 0%, 
+    rgba(245, 158, 11, 0.3) 50%, 
+    rgba(217, 119, 6, 0.3) 100%
+  );
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.golden-button-hover {
+  background: linear-gradient(135deg, 
+    rgba(251, 191, 36, 0.5) 0%, 
+    rgba(245, 158, 11, 0.5) 50%, 
+    rgba(217, 119, 6, 0.5) 100%
+  );
+  border: 1px solid rgba(251, 191, 36, 0.7);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.golden-button-active {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 2px solid rgba(251, 191, 36, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
 /* Game canvas styling */
 .game-canvas {
   border: 2px solid var(--casino-red);

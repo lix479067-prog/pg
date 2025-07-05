@@ -144,7 +144,7 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-white/90 backdrop-blur-sm border-b-2 border-amber-500/70 h-20 flex items-center px-4 lg:px-6 shadow-lg">
+    <header className="bg-gradient-to-r from-amber-900/95 to-amber-800/95 backdrop-blur-sm border-b-2 border-amber-500/70 h-20 flex items-center px-4 lg:px-6 shadow-lg">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
         {/* Logo Section */}
         <div className="flex items-center">
@@ -169,7 +169,7 @@ export default function Header() {
         {/* Auth Section */}
         <div className="flex items-center space-x-2 lg:space-x-3">
           {isLoading ? (
-            <div className="text-sm text-gray-600">加载中...</div>
+            <div className="text-sm text-amber-200">加载中...</div>
           ) : user ? (
             <div className="flex items-center space-x-3">
               <div className="text-right">
@@ -208,7 +208,14 @@ export default function Header() {
             <>
               <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-casino-red hover:bg-red-700 text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base">
+                  <Button 
+                    className="golden-button-active text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                    style={{
+                      backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    }}
+                  >
                     登录
                   </Button>
                 </DialogTrigger>
@@ -238,7 +245,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full bg-casino-red hover:bg-red-700"
+                      className="w-full golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                      style={{
+                        backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center'
+                      }}
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? "登录中..." : "登录"}
@@ -250,8 +262,7 @@ export default function Header() {
               <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    variant="outline"
-                    className="border-casino-red casino-red hover:bg-casino-red hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base"
+                    className="golden-button text-amber-100 hover:text-white px-3 py-2 lg:px-4 lg:py-2 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
                   >
                     注册
                   </Button>
@@ -292,7 +303,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full bg-casino-red hover:bg-red-700"
+                      className="w-full golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300"
+                      style={{
+                        backgroundImage: 'url(/attached_assets/85e7cbf8b7b715c9fc21fbea22196a53fd2027ba4fec0-t42pJX_fw658webp_1751730129610.webp)',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center'
+                      }}
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending ? "注册中..." : "注册"}
