@@ -29,21 +29,19 @@ class WinRateController {
       return 0;
     }
 
-    // Apply target RTP as a scaling factor
-    const rtpFactor = targetRtp / 100;
+    // 直接返回原始赔付金额，不做额外的RTP控制
+    // RTP应该通过符号出现概率来控制，而不是减少赔付金额
     let adjustedWinAmount = winAmount;
 
-    // Add some variance while maintaining overall RTP
-    const variance = 0.8 + (Math.random() * 0.4); // 0.8 to 1.2 variance
-    adjustedWinAmount *= variance;
-
-    // Bonus chance for high-value wins
-    if (winAmount >= betAmount * 10 && Math.random() < 0.03) { // 3% chance for jackpot bonus
-      adjustedWinAmount *= (2 + Math.random() * 3); // 2x to 5x multiplier
+    // 保留大奖加成机制
+    if (winAmount >= betAmount * 50 && Math.random() < 0.05) { // 5% chance for big win bonus
+      adjustedWinAmount *= (1.5 + Math.random() * 0.5); // 1.5x to 2x multiplier
     }
 
-    // Apply RTP scaling
-    adjustedWinAmount *= rtpFactor;
+    // 确保最小赔付不低于投注额的50%（如果有中奖）
+    if (adjustedWinAmount > 0 && adjustedWinAmount < betAmount * 0.5) {
+      adjustedWinAmount = betAmount * 0.5;
+    }
 
     return Math.max(0, adjustedWinAmount);
   }
