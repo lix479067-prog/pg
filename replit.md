@@ -82,6 +82,7 @@ Changelog:
 - July 5, 2025. Registration Bonus Removal - Completely removed new user registration bonus (1000 coins), updated both memory storage and database schema to set initial balance to 0.00, removed promotional content from activity center
 - July 5, 2025. Global Transparent Background - Implemented fully transparent sidebar and header backgrounds, integrated golden button graphics across all UI elements, achieved seamless global background penetration throughout entire interface
 - July 5, 2025. Fortune Tiger Game Logic Enhancement - Implemented fixed payout tables with 3/4/5 symbol combinations, added weighted symbol distribution (Fortune God 5%, Tiger 15%, etc.), integrated Wild and Scatter special symbols with free spin mechanics, added 9 paylines (horizontal/diagonal/V-shape/Z-shape), created backend APIs for adjustable RTP and game settings
+- July 5, 2025. Mobile Authentication Fix - Fixed mobile browser authentication issue by adding Authorization header to all API requests alongside cookie-based auth, ensuring both PC and mobile platforms can authenticate properly
 ```
 
 ## User Preferences

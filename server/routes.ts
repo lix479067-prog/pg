@@ -191,7 +191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/games/:id/spin', isAuthenticated, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
-      const { betAmount } = req.body;
+      const { betAmount, useFreeSpins } = req.body;
 
       if (!betAmount || parseFloat(betAmount) <= 0) {
         return res.status(400).json({ message: "投注金额无效" });
@@ -204,7 +204,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "用户或游戏不存在" });
       }
 
-      if (parseFloat(user.balance) < parseFloat(betAmount)) {
+      // 如果不是免费旋转，检查余额
+      if (!useFreeSpins && parseFloat(user.balance) < parseFloat(betAmount)) {
         return res.status(400).json({ message: "余额不足" });
       }
 
@@ -227,7 +228,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Update user balance
-      const newBalance = (parseFloat(user.balance) - parseFloat(betAmount) + winAmount).toFixed(2);
+      // 如果是免费旋转，不扣除投注金额
+      const balanceChange = useFreeSpins ? winAmount : winAmount - parseFloat(betAmount);
+      const newBalance = (parseFloat(user.balance) + balanceChange).toFixed(2);
       await storage.updateUserBalance(req.userId, newBalance);
 
       // Record game round

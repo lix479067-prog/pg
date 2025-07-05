@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import ImpressiveEffects from "@/components/ui/ImpressiveEffects";
 import { playSound, initSounds } from "@/utils/soundEffects";
 import { getGameTheme, getRandomSymbol } from "@/utils/gameThemes";
+import BigWinAnimation from "./BigWinAnimation";
 
 interface User {
   id: number;
@@ -44,6 +45,8 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [freeSpinsCount, setFreeSpinsCount] = useState(0);
   const [scatterCount, setScatterCount] = useState(0);
+  const [showBigWin, setShowBigWin] = useState(false);
+  const [bigWinAmount, setBigWinAmount] = useState(0);
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -66,7 +69,10 @@ export default function SlotGame({ game }: SlotGameProps) {
   // Spin mutation
   const spinMutation = useMutation({
     mutationFn: async (betAmount: string) => {
-      const response = await apiRequest("POST", `/api/games/${game.id}/spin`, { betAmount });
+      const response = await apiRequest("POST", `/api/games/${game.id}/spin`, { 
+        betAmount: parseFloat(betAmount),
+        useFreeSpins: freeSpinsCount > 0 
+      });
       return response.json() as Promise<SpinResponse>;
     },
     onSuccess: (data) => {
@@ -82,6 +88,10 @@ export default function SlotGame({ game }: SlotGameProps) {
       if (data.result.freeSpins && data.result.freeSpins > 0) {
         setFreeSpinsCount(prev => prev + data.result.freeSpins!);
       }
+      // 如果使用了免费旋转，减少次数
+      if (freeSpinsCount > 0) {
+        setFreeSpinsCount(prev => prev - 1);
+      }
       if (data.result.scatterCount) {
         setScatterCount(data.result.scatterCount);
       }
@@ -90,6 +100,11 @@ export default function SlotGame({ game }: SlotGameProps) {
         // 播放中奖音效
         if (data.winAmount >= parseFloat(betAmount) * 10) {
           playSound.slotBigWin();
+          // 触发大奖动画
+          setBigWinAmount(data.winAmount);
+          setShowBigWin(true);
+          // 3秒后关闭大奖动画
+          setTimeout(() => setShowBigWin(false), 3000);
         } else {
           playSound.slotWin();
         }
@@ -179,6 +194,13 @@ export default function SlotGame({ game }: SlotGameProps) {
 
   return (
     <div className="w-full h-full relative overflow-hidden">
+      {/* 大奖动画 */}
+      <BigWinAnimation 
+        show={showBigWin}
+        amount={bigWinAmount}
+        betAmount={parseFloat(betAmount)}
+      />
+      
       {/* 震撼视觉效果 */}
       <ImpressiveEffects 
         isActive={true}
