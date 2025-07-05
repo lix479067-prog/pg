@@ -198,6 +198,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate game result with win rate control
       const result = await gameService.playSlotGame(game, parseFloat(betAmount), gameSettings);
       const winAmount = winRateController.calculateWinAmount(game, parseFloat(betAmount), result);
+      
+      // 调试0.03元问题
+      if (winAmount > 0 && winAmount < 0.5) {
+        console.log('异常低赔付追踪:', {
+          betAmount,
+          multiplier: result.multiplier,
+          lines: result.lines,
+          winAmount,
+          reels: result.reels.map(r => r.map(s => s.substring(s.lastIndexOf('/') + 1, s.lastIndexOf('.'))).join(',')).join(' | ')
+        });
+      }
 
       // Update user balance
       const newBalance = (parseFloat(user.balance) - parseFloat(betAmount) + winAmount).toFixed(2);

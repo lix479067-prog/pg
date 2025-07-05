@@ -291,7 +291,20 @@ class GameService {
       
       // 使用固定赔付表
       if (matchCount >= 3) {
-        totalMultiplier += this.getFixedPayout(actualSymbol, matchCount, gameSettings);
+        const payout = this.getFixedPayout(actualSymbol, matchCount, gameSettings);
+        
+        // 调试：如果赔付倍数异常低，记录详情
+        if (payout > 0 && payout < 1) {
+          console.log('异常低赔付检测 - 符号:', {
+            lineNum,
+            actualSymbol,
+            matchCount,
+            payout,
+            symbols: symbols.map(s => s.substring(s.lastIndexOf('/') + 1))
+          });
+        }
+        
+        totalMultiplier += payout;
       }
     });
 

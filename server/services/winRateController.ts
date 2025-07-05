@@ -48,10 +48,7 @@ class WinRateController {
       adjustedWinAmount *= (1.5 + Math.random() * 0.5); // 1.5x to 2x multiplier
     }
 
-    // 确保最小赔付不低于投注额的50%（如果有中奖）
-    if (adjustedWinAmount > 0 && adjustedWinAmount < betAmount * 0.5) {
-      adjustedWinAmount = betAmount * 0.5;
-    }
+    // 移除最低赔付保障，让赔付完全按照赔付表计算
 
     return Math.max(0, adjustedWinAmount);
   }
