@@ -40,30 +40,16 @@ function isAuthenticated(req: any, res: any, next: any) {
 function isAdmin(req: any, res: any, next: any) {
   // Check for session-based admin auth
   if (req.session && req.session.isAdmin) {
-    req.adminId = req.session.adminId;
     return next();
   }
 
-  // Fallback to token-based auth
+  // Check for admin token in authorization header
   const token = req.headers.authorization?.replace('Bearer ', '');
-  if (!token) {
-    return res.status(401).json({ message: "管理员未登录" });
+  if (token && token.startsWith('admin_') && req.session && req.session.adminToken === token) {
+    return next();
   }
 
-  storage.getSession(token).then(session => {
-    if (!session) {
-      return res.status(401).json({ message: "管理员未登录" });
-    }
-    // Check if this is an admin session (userId = 999)
-    if (session.userId === 999) {
-      req.adminId = session.userId;
-      next();
-    } else {
-      res.status(401).json({ message: "非管理员权限" });
-    }
-  }).catch(() => {
-    res.status(401).json({ message: "管理员认证失败" });
-  });
+  return res.status(401).json({ message: "管理员未登录" });
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
