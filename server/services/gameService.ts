@@ -375,8 +375,7 @@ class GameService {
     // 调试：记录找不到赔付的情况
     if (count >= 3 && payout === 0) {
       console.error('赔付表查找失败:', {
-        originalSymbol: symbol,
-        normalizedSymbol,
+        symbol,
         count,
         symbolExists: !!payouts,
         availableCounts: payouts ? Object.keys(payouts) : [],
