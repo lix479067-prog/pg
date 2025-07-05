@@ -78,6 +78,8 @@ Changelog:
 - June 28, 2025. Database integration - Added PostgreSQL database with full data persistence, user accounts, game history, and session management
 - June 28, 2025. Mobile optimization - Implemented 3-column mobile layout for game cards, removed unnecessary floating menu button, added AG games "Coming Soon" placeholder
 - July 4, 2025. 3D Visual Upgrade - Implemented CSS 3D Transform effects for Fortune Tiger slot machine, integrated 8 professional image assets from user, optimized image rendering and symbol ordering by value hierarchy
+- July 5, 2025. Golden Theme Implementation - Applied golden warship background theme across entire interface, enhanced game components with golden borders and 3D text effects, optimized font clarity for mobile devices
+- July 5, 2025. Registration Bonus Removal - Completely removed new user registration bonus (1000 coins), updated both memory storage and database schema to set initial balance to 0.00, removed promotional content from activity center
 ```
 
 ## User Preferences

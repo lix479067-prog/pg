@@ -129,50 +129,31 @@ export default function Home() {
               )}
 
               {currentSection === 'activity' && (
-                <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-6 shadow-lg shadow-amber-400/30">
+                <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30">
+                  <div className="text-6xl mb-6">🎯</div>
                   <h3 
-                    className="text-lg font-bold mb-4"
+                    className="text-2xl font-bold mb-4"
                     style={{
                       color: '#F59E0B',
-                      textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 15px rgba(251,191,36,0.9), 0 0 30px rgba(251,191,36,0.4)',
+                      textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
                       fontWeight: '900',
-                      letterSpacing: '1px'
+                      letterSpacing: '1.5px'
                     }}
                   >
-                    热门活动
+                    活动中心
                   </h3>
-                  <div className="space-y-4">
-                    <div 
-                      className="rounded-lg p-4 text-white"
-                      style={{
-                        background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                        boxShadow: '0 4px 12px rgba(245,158,11,0.4)'
-                      }}
-                    >
-                      <h4 className="font-bold mb-2" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
-                        新手专享大礼包
-                      </h4>
-                      <p className="text-sm opacity-90" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>
-                        注册即送1000金币，首充更有300%奖励
-                      </p>
-                      <button 
-                        className="mt-3 px-4 py-2 rounded font-bold transition-all duration-300 transform hover:scale-105"
-                        style={{
-                          background: 'white',
-                          color: '#B45309',
-                          textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = '#FEF3C7';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'white';
-                        }}
-                      >
-                        立即领取
-                      </button>
-                    </div>
+                  <p className="text-amber-700 text-lg mb-6 font-medium">
+                    精彩活动即将推出<br/>
+                    敬请期待更多惊喜
+                  </p>
+                  <div 
+                    className="rounded-lg p-4 inline-block"
+                    style={{
+                      background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                      boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+                    }}
+                  >
+                    <span className="text-white font-bold text-shadow">敬请期待</span>
                   </div>
                 </div>
               )}

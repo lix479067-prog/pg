@@ -449,7 +449,7 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id, 
-      balance: "1000.00",
+      balance: "0.00",
       createdAt: new Date()
     };
     this.users.set(id, user);
