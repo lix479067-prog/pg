@@ -86,6 +86,7 @@ Changelog:
 - July 5, 2025. Admin Panel Authentication - Implemented dedicated admin authentication system with login form directly in /admin route, separate isAdmin middleware for all admin API endpoints, persistent session-based authentication with default credentials (admin/casino888), logout functionality, and automatic session checking on page load
 - July 5, 2025. RTP Control Enhancement - Adjusted RTP range to 75%-85% for tighter control over game returns, removed RTP display from player-facing interfaces (GameCanvas), maintained backend RTP functionality for admin control, implemented comprehensive RTP mechanism through symbol weights and payout tables
 - July 5, 2025. Team Report Feature - Added comprehensive team reporting system with recharge_records and credit_history tables for tracking all financial transactions, daily user statistics (win rate, net profit, game counts), real-time report dashboard in admin panel showing user balances/recharges/performance metrics, admin-initiated recharge functionality for testing, complete API endpoints for querying user stats and transaction history
+- July 5, 2025. Balance Management Policy - Confirmed existing users retain their current balances, new users start with ¥0.00 balance, all report calculations verified accurate (win rates, profit/loss, statistics)
 ```
 
 ## User Preferences
