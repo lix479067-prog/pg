@@ -1,0 +1,360 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Slider } from "@/components/ui/slider";
+import { useLocation } from "wouter";
+
+interface GameSetting {
+  id: number;
+  gameId: number;
+  setting: string;
+  value: string;
+}
+
+interface Game {
+  id: number;
+  name: string;
+  rtp: string;
+}
+
+export default function AdminPage() {
+  const [selectedGame, setSelectedGame] = useState<number>(1);
+  const [wildProbability, setWildProbability] = useState(3);
+  const [scatterProbability, setScatterProbability] = useState(2);
+  const [rtp, setRtp] = useState(95);
+  const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({});
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+
+  // 获取游戏列表
+  const { data: games } = useQuery<Game[]>({
+    queryKey: ["/api/games"],
+  });
+
+  // 获取选中游戏的设置
+  const { data: gameSettings } = useQuery<{
+    game: Game;
+    settings: GameSetting[];
+    currentRtp: string;
+  }>({
+    queryKey: [`/api/admin/games/${selectedGame}/settings`],
+    enabled: selectedGame > 0,
+  });
+
+  // 初始化设置值
+  useEffect(() => {
+    if (gameSettings) {
+      // 设置RTP
+      setRtp(parseFloat(gameSettings.game.rtp));
+      
+      // 解析权重设置
+      const weightSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'symbolWeights');
+      if (weightSetting) {
+        try {
+          setSymbolWeights(JSON.parse(weightSetting.value));
+        } catch (e) {
+          console.error("Failed to parse weights", e);
+        }
+      }
+      
+      // 解析特殊符号概率
+      const wildSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'wildProbability');
+      if (wildSetting) {
+        setWildProbability(parseFloat(wildSetting.value));
+      }
+      
+      const scatterSetting = gameSettings.settings.find((s: GameSetting) => s.setting === 'scatterProbability');
+      if (scatterSetting) {
+        setScatterProbability(parseFloat(scatterSetting.value));
+      }
+    }
+  }, [gameSettings]);
+
+  // 更新RTP
+  const updateRtpMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/admin/games/${selectedGame}/rtp`, { rtp });
+    },
+    onSuccess: () => {
+      toast({
+        title: "RTP更新成功",
+        description: `RTP已设置为 ${rtp}%`,
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/games/${selectedGame}/settings`] });
+    },
+    onError: () => {
+      toast({
+        title: "更新失败",
+        description: "请稍后重试",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // 更新特殊符号概率
+  const updateSpecialSymbolsMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/admin/games/${selectedGame}/special-symbols`, { 
+        wildProbability,
+        scatterProbability 
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "特殊符号概率更新成功",
+        description: `Wild: ${wildProbability}%, Scatter: ${scatterProbability}%`,
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/games/${selectedGame}/settings`] });
+    },
+    onError: () => {
+      toast({
+        title: "更新失败",
+        description: "请稍后重试",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // 更新符号权重
+  const updateWeightsMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/admin/games/${selectedGame}/weights`, { weights: symbolWeights });
+    },
+    onSuccess: () => {
+      toast({
+        title: "符号权重更新成功",
+        description: "新的权重已应用到游戏",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/games/${selectedGame}/settings`] });
+    },
+    onError: () => {
+      toast({
+        title: "更新失败",
+        description: "请确保权重总和为100",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // 财神老虎的符号名称映射
+  const symbolNames: Record<string, string> = {
+    '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': '财神爷',
+    '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': '财神像',
+    '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': '财神跳舞',
+    '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': '财神云朵',
+    '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': '老虎',
+    '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': '福袋',
+    '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': '红包书',
+    '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': '红包'
+  };
+
+  return (
+    <div className="min-h-screen p-4"
+      style={{
+        background: 'linear-gradient(135deg, #1a1a2e 0%, #0f0f23 100%)',
+      }}
+    >
+      <div className="max-w-6xl mx-auto">
+        {/* 头部 */}
+        <div className="mb-6 flex justify-between items-center">
+          <h1 className="text-3xl font-bold text-yellow-400">游戏管理后台</h1>
+          <Button 
+            onClick={() => setLocation("/")}
+            className="bg-yellow-600 hover:bg-yellow-700"
+          >
+            返回游戏大厅
+          </Button>
+        </div>
+
+        {/* 游戏选择 */}
+        <Card className="mb-6 bg-black/50 border-yellow-600/30">
+          <CardHeader>
+            <CardTitle className="text-yellow-400">选择游戏</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2">
+              {games?.map((game) => (
+                <Button
+                  key={game.id}
+                  onClick={() => setSelectedGame(game.id)}
+                  variant={selectedGame === game.id ? "default" : "outline"}
+                  className={selectedGame === game.id 
+                    ? "bg-yellow-600 hover:bg-yellow-700" 
+                    : "border-yellow-600/50 text-yellow-400"}
+                >
+                  {game.name}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 设置标签页 */}
+        <Tabs defaultValue="rtp" className="space-y-4">
+          <TabsList className="bg-black/50 border border-yellow-600/30">
+            <TabsTrigger value="rtp" className="data-[state=active]:bg-yellow-600">RTP设置</TabsTrigger>
+            <TabsTrigger value="special" className="data-[state=active]:bg-yellow-600">特殊符号</TabsTrigger>
+            <TabsTrigger value="weights" className="data-[state=active]:bg-yellow-600">符号权重</TabsTrigger>
+          </TabsList>
+
+          {/* RTP设置 */}
+          <TabsContent value="rtp">
+            <Card className="bg-black/50 border-yellow-600/30">
+              <CardHeader>
+                <CardTitle className="text-yellow-400">RTP (玩家回报率)</CardTitle>
+                <CardDescription className="text-gray-400">
+                  设置游戏的理论回报率，建议范围：85% - 99%
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-yellow-300">当前RTP: {rtp}%</Label>
+                  <Slider 
+                    value={[rtp]} 
+                    onValueChange={([value]) => setRtp(value)}
+                    min={85}
+                    max={99}
+                    step={0.1}
+                    className="mt-2"
+                  />
+                  <div className="flex justify-between text-sm text-gray-400 mt-1">
+                    <span>85%</span>
+                    <span>99%</span>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => updateRtpMutation.mutate()}
+                  disabled={updateRtpMutation.isPending}
+                  className="bg-yellow-600 hover:bg-yellow-700"
+                >
+                  {updateRtpMutation.isPending ? "更新中..." : "保存RTP设置"}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 特殊符号设置 */}
+          <TabsContent value="special">
+            <Card className="bg-black/50 border-yellow-600/30">
+              <CardHeader>
+                <CardTitle className="text-yellow-400">特殊符号概率</CardTitle>
+                <CardDescription className="text-gray-400">
+                  调整Wild和Scatter符号的出现概率
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <Label className="text-yellow-300">Wild符号概率: {wildProbability}%</Label>
+                  <Slider 
+                    value={[wildProbability]} 
+                    onValueChange={([value]) => setWildProbability(value)}
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    className="mt-2"
+                  />
+                  <p className="text-sm text-gray-400 mt-1">Wild可以替代任何符号</p>
+                </div>
+                
+                <div>
+                  <Label className="text-yellow-300">Scatter符号概率: {scatterProbability}%</Label>
+                  <Slider 
+                    value={[scatterProbability]} 
+                    onValueChange={([value]) => setScatterProbability(value)}
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    className="mt-2"
+                  />
+                  <p className="text-sm text-gray-400 mt-1">3个Scatter触发免费旋转</p>
+                </div>
+
+                <Button 
+                  onClick={() => updateSpecialSymbolsMutation.mutate()}
+                  disabled={updateSpecialSymbolsMutation.isPending}
+                  className="bg-yellow-600 hover:bg-yellow-700"
+                >
+                  {updateSpecialSymbolsMutation.isPending ? "更新中..." : "保存特殊符号设置"}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 符号权重设置 */}
+          <TabsContent value="weights">
+            <Card className="bg-black/50 border-yellow-600/30">
+              <CardHeader>
+                <CardTitle className="text-yellow-400">符号权重分配</CardTitle>
+                <CardDescription className="text-gray-400">
+                  调整各符号的出现权重（总和必须为100）
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {Object.entries(symbolWeights).map(([symbol, weight]) => (
+                  <div key={symbol} className="flex items-center gap-4">
+                    <img 
+                      src={symbol} 
+                      alt={symbolNames[symbol] || '符号'} 
+                      className="w-12 h-12 object-contain"
+                    />
+                    <div className="flex-1">
+                      <Label className="text-yellow-300">{symbolNames[symbol] || symbol}</Label>
+                      <Input
+                        type="number"
+                        value={weight}
+                        onChange={(e) => {
+                          const newWeight = parseFloat(e.target.value) || 0;
+                          setSymbolWeights(prev => ({
+                            ...prev,
+                            [symbol]: newWeight
+                          }));
+                        }}
+                        min={0}
+                        max={100}
+                        step={1}
+                        className="mt-1 bg-black/50 border-yellow-600/50 text-yellow-300"
+                      />
+                    </div>
+                    <span className="text-yellow-400 w-12">{weight}%</span>
+                  </div>
+                ))}
+                
+                <div className="pt-4 border-t border-yellow-600/30">
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-yellow-300">总计权重：</span>
+                    <span className={`font-bold ${
+                      Object.values(symbolWeights).reduce((a, b) => a + b, 0) === 100 
+                        ? 'text-green-400' 
+                        : 'text-red-400'
+                    }`}>
+                      {Object.values(symbolWeights).reduce((a, b) => a + b, 0)}%
+                    </span>
+                  </div>
+                  
+                  <Button 
+                    onClick={() => updateWeightsMutation.mutate()}
+                    disabled={
+                      updateWeightsMutation.isPending || 
+                      Object.values(symbolWeights).reduce((a, b) => a + b, 0) !== 100
+                    }
+                    className="bg-yellow-600 hover:bg-yellow-700 w-full"
+                  >
+                    {updateWeightsMutation.isPending ? "更新中..." : "保存权重设置"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

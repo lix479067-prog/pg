@@ -370,6 +370,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // 更新特殊符号概率
+  app.post('/api/admin/games/:id/special-symbols', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const { wildProbability, scatterProbability } = req.body;
+      
+      // 验证概率范围
+      if (wildProbability < 0 || wildProbability > 10 || scatterProbability < 0 || scatterProbability > 10) {
+        return res.status(400).json({ message: "概率必须在0%到10%之间" });
+      }
+      
+      await storage.setGameSetting(gameId, 'wildProbability', wildProbability.toString());
+      await storage.setGameSetting(gameId, 'scatterProbability', scatterProbability.toString());
+      
+      res.json({ 
+        message: "特殊符号概率更新成功", 
+        wildProbability,
+        scatterProbability
+      });
+    } catch (error) {
+      res.status(500).json({ message: "更新特殊符号概率失败" });
+    }
+  });
+
   // 更新赔付表
   app.post('/api/admin/games/:id/payouts', isAuthenticated, async (req: any, res) => {
     try {

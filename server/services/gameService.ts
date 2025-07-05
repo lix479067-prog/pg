@@ -77,9 +77,13 @@ class GameService {
     const isFortuneTiger = game.name === '财神老虎';
     const gameSymbols = this.gameSymbols[game.name] || this.gameSymbols['default'];
     
-    // 从数据库设置中获取权重
+    // 从数据库设置中获取权重和特殊符号概率
     let symbolWeights = this.fortuneTigerWeights;
+    let wildProbability = 3; // 默认3%
+    let scatterProbability = 2; // 默认2%
+    
     if (gameSettings && isFortuneTiger) {
+      // 获取符号权重
       const weightSetting = gameSettings.find(s => s.setting === 'symbolWeights');
       if (weightSetting) {
         try {
@@ -87,6 +91,18 @@ class GameService {
         } catch (e) {
           console.error('Failed to parse symbol weights:', e);
         }
+      }
+      
+      // 获取Wild概率
+      const wildSetting = gameSettings.find(s => s.setting === 'wildProbability');
+      if (wildSetting) {
+        wildProbability = parseFloat(wildSetting.value);
+      }
+      
+      // 获取Scatter概率
+      const scatterSetting = gameSettings.find(s => s.setting === 'scatterProbability');
+      if (scatterSetting) {
+        scatterProbability = parseFloat(scatterSetting.value);
       }
     }
     
@@ -103,10 +119,10 @@ class GameService {
         // 特殊符号生成几率
         const rand = Math.random() * 100;
         
-        if (isFortuneTiger && rand < 3) { // 3% Wild符号
+        if (isFortuneTiger && rand < wildProbability) { // Wild符号
           reel.push(this.WILD_SYMBOL);
           wildReel.push(true);
-        } else if (isFortuneTiger && rand < 5) { // 2% Scatter符号
+        } else if (isFortuneTiger && rand < wildProbability + scatterProbability) { // Scatter符号
           reel.push(this.SCATTER_SYMBOL);
           wildReel.push(false);
           scatterCount++;
