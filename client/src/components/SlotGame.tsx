@@ -422,7 +422,17 @@ export default function SlotGame({ game }: SlotGameProps) {
                     <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
                     <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
                     <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
-                    <p>🎰 <strong>赔率倍数：</strong>3个符号（5-20倍）4个符号（10-50倍）5个符号（20-200倍）</p>
+                    <p>💰 <strong>投注1元的赔付金额：</strong></p>
+                    <p className="ml-4 text-xs">
+                      财神爷：3个=50元 | 4个=200元 | 5个=500元<br/>
+                      财神像：3个=20元 | 4个=80元 | 5个=200元<br/>
+                      财神舞：3个=15元 | 4个=60元 | 5个=150元<br/>
+                      财神云：3个=10元 | 4个=40元 | 5个=100元<br/>
+                      老虎：3个=8元 | 4个=30元 | 5个=80元<br/>
+                      福袋：3个=5元 | 4个=20元 | 5个=50元<br/>
+                      红包书：3个=3元 | 4个=10元 | 5个=25元<br/>
+                      红包：3个=2元 | 4个=5元 | 5个=10元
+                    </p>
                   </div>
                 ),
                 duration: 10000,
@@ -590,8 +600,13 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div className="mt-4 p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-4 border-yellow-300 relative z-10">
           <div className="text-center">
             {lastWin > 0 ? (
-              <div className="text-yellow-800 font-bold text-lg">
-                🎰 大奖中出！赢得 {lastWin.toFixed(2)} 金币 💰
+              <div>
+                <div className="text-yellow-800 font-bold text-lg">
+                  🎰 大奖中出！赢得 {lastWin.toFixed(2)} 金币 💰
+                </div>
+                <div className="text-sm text-yellow-700 mt-1">
+                  投注 {betAmount} 元 × {(lastWin / parseFloat(betAmount)).toFixed(0)} 倍 = {lastWin.toFixed(2)} 元
+                </div>
               </div>
             ) : (
               <div className="text-orange-600">
