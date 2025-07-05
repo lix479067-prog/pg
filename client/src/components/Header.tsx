@@ -211,7 +211,7 @@ export default function Header() {
                   <Button 
                     className="golden-hexagon-button golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow"
                     style={{
-                      backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                      backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
                       backgroundSize: '120% 120%',
                       backgroundPosition: 'center',
                       backgroundRepeat: 'no-repeat',
@@ -224,13 +224,21 @@ export default function Header() {
                     登录
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>用户登录</DialogTitle>
-                  </DialogHeader>
+                <DialogContent 
+                  className="bg-cover bg-center bg-no-repeat"
+                  style={{
+                    backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                >
+                  <div className="bg-black/50 backdrop-blur-sm p-6 rounded-lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-white text-center text-lg font-bold">用户登录</DialogTitle>
+                    </DialogHeader>
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <Label htmlFor="login-username">用户名</Label>
+                      <Label htmlFor="login-username" className="text-white font-bold">用户名</Label>
                       <Input
                         id="login-username"
                         value={loginForm.username}
@@ -239,7 +247,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="login-password">密码</Label>
+                      <Label htmlFor="login-password" className="text-white font-bold">密码</Label>
                       <Input
                         id="login-password"
                         type="password"
@@ -250,44 +258,59 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[60px]"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[60px] sidebar-text-shadow"
                       style={{
                         backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                        backgroundSize: '100% 100%',
+                        backgroundSize: '120% 120%',
                         backgroundPosition: 'center',
-                        borderRadius: '0'
+                        backgroundRepeat: 'no-repeat',
+                        borderRadius: '0',
+                        border: 'none',
+                        outline: 'none'
                       }}
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? "登录中..." : "登录"}
                     </Button>
                   </form>
+                  </div>
                 </DialogContent>
               </Dialog>
 
               <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-2 border-amber-500 hover:border-amber-400 transition-all duration-300"
+                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow"
                     style={{
                       backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                      backgroundSize: '100% 100%',
+                      backgroundSize: '120% 120%',
                       backgroundPosition: 'center',
+                      backgroundRepeat: 'no-repeat',
                       borderRadius: '0',
                       opacity: 0.8,
-                      minHeight: '50px'
+                      minHeight: '50px',
+                      border: 'none',
+                      outline: 'none'
                     }}
                   >
                     注册
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>用户注册</DialogTitle>
-                  </DialogHeader>
+                <DialogContent 
+                  className="bg-cover bg-center bg-no-repeat"
+                  style={{
+                    backgroundImage: 'url(/attached_assets/image_1751731681452.png)',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                >
+                  <div className="bg-black/50 backdrop-blur-sm p-6 rounded-lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-white text-center text-lg font-bold">用户注册</DialogTitle>
+                    </DialogHeader>
                   <form onSubmit={handleRegister} className="space-y-4">
                     <div>
-                      <Label htmlFor="register-username">用户名</Label>
+                      <Label htmlFor="register-username" className="text-white font-bold">用户名</Label>
                       <Input
                         id="register-username"
                         value={registerForm.username}
@@ -296,7 +319,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-password">密码</Label>
+                      <Label htmlFor="register-password" className="text-white font-bold">密码</Label>
                       <Input
                         id="register-password"
                         type="password"
@@ -306,7 +329,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-confirm">确认密码</Label>
+                      <Label htmlFor="register-confirm" className="text-white font-bold">确认密码</Label>
                       <Input
                         id="register-confirm"
                         type="password"
@@ -317,18 +340,22 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-2 border-amber-400 hover:border-amber-300 transition-all duration-300 min-h-[60px]"
+                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[60px] sidebar-text-shadow"
                       style={{
                         backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                        backgroundSize: '100% 100%',
+                        backgroundSize: '120% 120%',
                         backgroundPosition: 'center',
-                        borderRadius: '0'
+                        backgroundRepeat: 'no-repeat',
+                        borderRadius: '0',
+                        border: 'none',
+                        outline: 'none'
                       }}
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending ? "注册中..." : "注册"}
                     </Button>
                   </form>
+                  </div>
                 </DialogContent>
               </Dialog>
             </>
