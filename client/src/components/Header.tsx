@@ -144,7 +144,7 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-gradient-to-r from-amber-900/95 to-amber-800/95 backdrop-blur-sm border-b-2 border-amber-500/70 h-20 flex items-center px-4 lg:px-6 shadow-lg">
+    <header className="bg-transparent backdrop-blur-none border-b-2 border-amber-500/30 h-20 flex items-center px-4 lg:px-6 shadow-lg">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
         {/* Logo Section */}
         <div className="flex items-center">

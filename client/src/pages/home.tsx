@@ -50,7 +50,7 @@ export default function Home() {
           onToggle={() => setSidebarOpen(!sidebarOpen)}
         />
         
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="flex-1 p-4 lg:p-6 bg-transparent">
           {currentGame ? (
             <GameCanvas 
               game={currentGame}

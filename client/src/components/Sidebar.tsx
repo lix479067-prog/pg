@@ -17,7 +17,7 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
   ];
 
   const sidebarClasses = `
-    w-32 lg:w-40 bg-gradient-to-b from-amber-900/95 to-amber-800/95 backdrop-blur-sm border-r-2 border-amber-500/70 flex-shrink-0
+    w-32 lg:w-40 bg-transparent backdrop-blur-none border-r-2 border-amber-500/30 flex-shrink-0
     ${isOpen ? 'fixed top-20 left-0 h-full z-40 shadow-2xl lg:relative lg:top-0' : ''}
   `;
 
