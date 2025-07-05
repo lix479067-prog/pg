@@ -29,7 +29,7 @@ export default function AdminPage() {
   const [wildProbability, setWildProbability] = useState(0);
   const [scatterProbability, setScatterProbability] = useState(0);
   const [rtp, setRtp] = useState(0);
-  const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({});
+  const [symbolWeights, setSymbolWeights] = useState<Record<string, number | string>>({});
   const [payoutTable, setPayoutTable] = useState<Record<string, Record<number, number>>>({});
   
   // 登录状态
@@ -40,6 +40,14 @@ export default function AdminPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+
+  // 计算权重总和的辅助函数
+  const calculateTotalWeight = (weights: Record<string, number | string>) => {
+    return Object.values(weights).reduce((sum: number, value) => {
+      const numValue = typeof value === 'string' ? parseFloat(value) || 0 : value;
+      return sum + numValue;
+    }, 0);
+  };
 
   // 检查管理员登录状态
   useEffect(() => {
@@ -220,7 +228,11 @@ export default function AdminPage() {
   // 更新符号权重
   const updateWeightsMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", `/api/admin/games/${selectedGame}/weights`, { weights: symbolWeights });
+      // 转换所有值为数字
+      const numericWeights = Object.fromEntries(
+        Object.entries(symbolWeights).map(([key, value]) => [key, typeof value === 'string' ? parseFloat(value) || 0 : value])
+      );
+      await apiRequest("POST", `/api/admin/games/${selectedGame}/weights`, { weights: numericWeights });
     },
     onSuccess: () => {
       toast({
@@ -504,10 +516,23 @@ export default function AdminPage() {
                     <div className="flex-1">
                       <Label className="text-yellow-300">{symbolNames[symbol] || symbol}</Label>
                       <Input
-                        type="number"
+                        type="text"
                         value={weight}
                         onChange={(e) => {
-                          const newWeight = parseFloat(e.target.value) || 0;
+                          const value = e.target.value;
+                          // 允许输入空值或数字
+                          if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                            const newWeight = value === '' ? '' : value;
+                            setSymbolWeights(prev => ({
+                              ...prev,
+                              [symbol]: newWeight
+                            }));
+                          }
+                        }}
+                        onBlur={(e) => {
+                          // 失焦时转换为数字
+                          const value = e.target.value;
+                          const newWeight = parseFloat(value) || 0;
                           setSymbolWeights(prev => ({
                             ...prev,
                             [symbol]: newWeight
@@ -527,11 +552,11 @@ export default function AdminPage() {
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-yellow-300">总计权重：</span>
                     <span className={`font-bold ${
-                      Object.values(symbolWeights).reduce((a, b) => a + b, 0) === 100 
+                      calculateTotalWeight(symbolWeights) === 100 
                         ? 'text-green-400' 
                         : 'text-red-400'
                     }`}>
-                      {Object.values(symbolWeights).reduce((a, b) => a + b, 0)}%
+                      {calculateTotalWeight(symbolWeights)}%
                     </span>
                   </div>
                   
@@ -539,7 +564,7 @@ export default function AdminPage() {
                     onClick={() => updateWeightsMutation.mutate()}
                     disabled={
                       updateWeightsMutation.isPending || 
-                      Object.values(symbolWeights).reduce((a, b) => a + b, 0) !== 100
+                      calculateTotalWeight(symbolWeights) !== 100
                     }
                     className="bg-yellow-600 hover:bg-yellow-700 w-full"
                   >
@@ -575,17 +600,19 @@ export default function AdminPage() {
                       <div>
                         <Label className="text-yellow-300">3连倍数</Label>
                         <Input
-                          type="number"
-                          value={payouts[3] || 0}
+                          type="text"
+                          value={payouts[3] || ''}
                           onChange={(e) => {
-                            const newValue = parseInt(e.target.value) || 0;
-                            setPayoutTable(prev => ({
-                              ...prev,
-                              [symbol]: {
-                                ...prev[symbol],
-                                3: newValue
-                              }
-                            }));
+                            const value = e.target.value;
+                            if (value === '' || /^\d*$/.test(value)) {
+                              setPayoutTable(prev => ({
+                                ...prev,
+                                [symbol]: {
+                                  ...prev[symbol],
+                                  3: value === '' ? 0 : parseInt(value) || 0
+                                }
+                              }));
+                            }
                           }}
                           min={0}
                           max={1000}
@@ -596,17 +623,19 @@ export default function AdminPage() {
                       <div>
                         <Label className="text-yellow-300">4连倍数</Label>
                         <Input
-                          type="number"
-                          value={payouts[4] || 0}
+                          type="text"
+                          value={payouts[4] || ''}
                           onChange={(e) => {
-                            const newValue = parseInt(e.target.value) || 0;
-                            setPayoutTable(prev => ({
-                              ...prev,
-                              [symbol]: {
-                                ...prev[symbol],
-                                4: newValue
-                              }
-                            }));
+                            const value = e.target.value;
+                            if (value === '' || /^\d*$/.test(value)) {
+                              setPayoutTable(prev => ({
+                                ...prev,
+                                [symbol]: {
+                                  ...prev[symbol],
+                                  4: value === '' ? 0 : parseInt(value) || 0
+                                }
+                              }));
+                            }
                           }}
                           min={0}
                           max={1000}
@@ -617,17 +646,19 @@ export default function AdminPage() {
                       <div>
                         <Label className="text-yellow-300">5连倍数</Label>
                         <Input
-                          type="number"
-                          value={payouts[5] || 0}
+                          type="text"
+                          value={payouts[5] || ''}
                           onChange={(e) => {
-                            const newValue = parseInt(e.target.value) || 0;
-                            setPayoutTable(prev => ({
-                              ...prev,
-                              [symbol]: {
-                                ...prev[symbol],
-                                5: newValue
-                              }
-                            }));
+                            const value = e.target.value;
+                            if (value === '' || /^\d*$/.test(value)) {
+                              setPayoutTable(prev => ({
+                                ...prev,
+                                [symbol]: {
+                                  ...prev[symbol],
+                                  5: value === '' ? 0 : parseInt(value) || 0
+                                }
+                              }));
+                            }
                           }}
                           min={0}
                           max={1000}
