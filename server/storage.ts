@@ -4,6 +4,8 @@ import {
   gameRounds,
   userSessions,
   gameSettings,
+  rechargeRecords,
+  creditHistory,
   type User,
   type InsertUser,
   type Game,
@@ -12,9 +14,11 @@ import {
   type InsertGameRound,
   type UserSession,
   type GameSetting,
+  type RechargeRecord,
+  type CreditHistory,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc, gte, lte, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -42,6 +46,48 @@ export interface IStorage {
   // Game settings
   getGameSettings(gameId: number): Promise<GameSetting[]>;
   setGameSetting(gameId: number, setting: string, value: string): Promise<void>;
+
+  // Recharge operations
+  createRechargeRecord(record: {
+    userId: number;
+    amount: string;
+    paymentMethod?: string;
+    transactionId?: string;
+  }): Promise<RechargeRecord>;
+  getUserRechargeRecords(userId: number): Promise<RechargeRecord[]>;
+  getTotalRecharge(userId: number): Promise<string>;
+
+  // Credit history operations
+  createCreditHistory(record: {
+    userId: number;
+    amount: string;
+    type: string;
+    description?: string;
+    balanceBefore: string;
+    balanceAfter: string;
+    relatedId?: number;
+  }): Promise<CreditHistory>;
+  getUserCreditHistory(userId: number, limit?: number): Promise<CreditHistory[]>;
+
+  // Report operations
+  getUserDailyStats(userId: number, date: Date): Promise<{
+    totalBets: number;
+    totalWins: number;
+    winRate: number;
+    netProfit: string;
+  }>;
+  getAllUsersReport(date?: Date): Promise<Array<{
+    user: User;
+    dailyStats: {
+      totalBets: number;
+      totalWins: number;
+      winRate: number;
+      netProfit: string;
+    };
+    recentCredits: string;
+    totalRecharge: string;
+    recentRecharge: string;
+  }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -334,6 +380,189 @@ export class DatabaseStorage implements IStorage {
         await this.setGameSetting(game.id, 'payoutTable', JSON.stringify(payoutTable));
       }
     }
+  }
+
+  // Recharge operations
+  async createRechargeRecord(record: {
+    userId: number;
+    amount: string;
+    paymentMethod?: string;
+    transactionId?: string;
+  }): Promise<RechargeRecord> {
+    const [recharge] = await db
+      .insert(rechargeRecords)
+      .values({
+        ...record,
+        status: "success",
+        completedAt: new Date(),
+      })
+      .returning();
+    
+    // 同时创建积分历史记录
+    const user = await this.getUser(record.userId);
+    if (user) {
+      const balanceBefore = user.balance;
+      const balanceAfter = (parseFloat(balanceBefore) + parseFloat(record.amount)).toFixed(2);
+      
+      await this.createCreditHistory({
+        userId: record.userId,
+        amount: record.amount,
+        type: "recharge",
+        description: `充值 ${record.amount} 元`,
+        balanceBefore,
+        balanceAfter,
+        relatedId: recharge.id,
+      });
+      
+      await this.updateUserBalance(record.userId, balanceAfter);
+    }
+    
+    return recharge;
+  }
+
+  async getUserRechargeRecords(userId: number): Promise<RechargeRecord[]> {
+    return await db
+      .select()
+      .from(rechargeRecords)
+      .where(eq(rechargeRecords.userId, userId))
+      .orderBy(desc(rechargeRecords.createdAt));
+  }
+
+  async getTotalRecharge(userId: number): Promise<string> {
+    const result = await db
+      .select({
+        total: sql<string>`COALESCE(SUM(${rechargeRecords.amount}), 0)`,
+      })
+      .from(rechargeRecords)
+      .where(and(
+        eq(rechargeRecords.userId, userId),
+        eq(rechargeRecords.status, "success")
+      ));
+    
+    return result[0]?.total || "0.00";
+  }
+
+  // Credit history operations
+  async createCreditHistory(record: {
+    userId: number;
+    amount: string;
+    type: string;
+    description?: string;
+    balanceBefore: string;
+    balanceAfter: string;
+    relatedId?: number;
+  }): Promise<CreditHistory> {
+    const [credit] = await db
+      .insert(creditHistory)
+      .values(record)
+      .returning();
+    return credit;
+  }
+
+  async getUserCreditHistory(userId: number, limit = 50): Promise<CreditHistory[]> {
+    return await db
+      .select()
+      .from(creditHistory)
+      .where(eq(creditHistory.userId, userId))
+      .orderBy(desc(creditHistory.createdAt))
+      .limit(limit);
+  }
+
+  // Report operations
+  async getUserDailyStats(userId: number, date: Date): Promise<{
+    totalBets: number;
+    totalWins: number;
+    winRate: number;
+    netProfit: string;
+  }> {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const rounds = await db
+      .select()
+      .from(gameRounds)
+      .where(and(
+        eq(gameRounds.userId, userId),
+        gte(gameRounds.timestamp, startOfDay),
+        lte(gameRounds.timestamp, endOfDay)
+      ));
+
+    const totalBets = rounds.length;
+    const totalWins = rounds.filter(r => parseFloat(r.winAmount || "0") > 0).length;
+    const winRate = totalBets > 0 ? (totalWins / totalBets) * 100 : 0;
+    
+    const totalBetAmount = rounds.reduce((sum, r) => sum + parseFloat(r.betAmount), 0);
+    const totalWinAmount = rounds.reduce((sum, r) => sum + parseFloat(r.winAmount || "0"), 0);
+    const netProfit = (totalWinAmount - totalBetAmount).toFixed(2);
+
+    return {
+      totalBets,
+      totalWins,
+      winRate: Math.round(winRate * 100) / 100,
+      netProfit,
+    };
+  }
+
+  async getAllUsersReport(date?: Date): Promise<Array<{
+    user: User;
+    dailyStats: {
+      totalBets: number;
+      totalWins: number;
+      winRate: number;
+      netProfit: string;
+    };
+    recentCredits: string;
+    totalRecharge: string;
+    recentRecharge: string;
+  }>> {
+    const targetDate = date || new Date();
+    const allUsers = await db.select().from(users);
+    const reports = [];
+
+    for (const user of allUsers) {
+      const dailyStats = await this.getUserDailyStats(user.id, targetDate);
+      
+      // 获取最近充值（7天内）
+      const sevenDaysAgo = new Date(targetDate);
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      
+      const recentRecharges = await db
+        .select({
+          total: sql<string>`COALESCE(SUM(${rechargeRecords.amount}), 0)`,
+        })
+        .from(rechargeRecords)
+        .where(and(
+          eq(rechargeRecords.userId, user.id),
+          eq(rechargeRecords.status, "success"),
+          gte(rechargeRecords.createdAt, sevenDaysAgo)
+        ));
+      
+      // 获取最近积分变动（7天内）
+      const recentCreditsData = await db
+        .select({
+          total: sql<string>`COALESCE(SUM(${creditHistory.amount}), 0)`,
+        })
+        .from(creditHistory)
+        .where(and(
+          eq(creditHistory.userId, user.id),
+          gte(creditHistory.createdAt, sevenDaysAgo),
+          sql`${creditHistory.amount} > 0`
+        ));
+
+      const totalRecharge = await this.getTotalRecharge(user.id);
+      
+      reports.push({
+        user,
+        dailyStats,
+        recentCredits: recentCreditsData[0]?.total || "0.00",
+        totalRecharge,
+        recentRecharge: recentRecharges[0]?.total || "0.00",
+      });
+    }
+
+    return reports;
   }
 }
 
@@ -668,6 +897,180 @@ export class MemStorage implements IStorage {
       const id = this.currentSettingId++;
       this.gameSettings.set(key, { id, gameId, setting, value });
     }
+  }
+
+  // Recharge operations (Memory implementation)
+  private rechargeRecords: Map<number, RechargeRecord> = new Map();
+  private creditHistories: Map<number, CreditHistory> = new Map();
+  private currentRechargeId: number = 1;
+  private currentCreditId: number = 1;
+
+  async createRechargeRecord(record: {
+    userId: number;
+    amount: string;
+    paymentMethod?: string;
+    transactionId?: string;
+  }): Promise<RechargeRecord> {
+    const id = this.currentRechargeId++;
+    const recharge: RechargeRecord = {
+      id,
+      ...record,
+      status: "success",
+      createdAt: new Date(),
+      completedAt: new Date(),
+    };
+    this.rechargeRecords.set(id, recharge);
+    
+    // 同时创建积分历史记录
+    const user = await this.getUser(record.userId);
+    if (user) {
+      const balanceBefore = user.balance;
+      const balanceAfter = (parseFloat(balanceBefore) + parseFloat(record.amount)).toFixed(2);
+      
+      await this.createCreditHistory({
+        userId: record.userId,
+        amount: record.amount,
+        type: "recharge",
+        description: `充值 ${record.amount} 元`,
+        balanceBefore,
+        balanceAfter,
+        relatedId: id,
+      });
+      
+      await this.updateUserBalance(record.userId, balanceAfter);
+    }
+    
+    return recharge;
+  }
+
+  async getUserRechargeRecords(userId: number): Promise<RechargeRecord[]> {
+    return Array.from(this.rechargeRecords.values())
+      .filter(r => r.userId === userId)
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getTotalRecharge(userId: number): Promise<string> {
+    const records = Array.from(this.rechargeRecords.values())
+      .filter(r => r.userId === userId && r.status === "success");
+    const total = records.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+    return total.toFixed(2);
+  }
+
+  async createCreditHistory(record: {
+    userId: number;
+    amount: string;
+    type: string;
+    description?: string;
+    balanceBefore: string;
+    balanceAfter: string;
+    relatedId?: number;
+  }): Promise<CreditHistory> {
+    const id = this.currentCreditId++;
+    const credit: CreditHistory = {
+      id,
+      ...record,
+      createdAt: new Date(),
+    };
+    this.creditHistories.set(id, credit);
+    return credit;
+  }
+
+  async getUserCreditHistory(userId: number, limit = 50): Promise<CreditHistory[]> {
+    return Array.from(this.creditHistories.values())
+      .filter(c => c.userId === userId)
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0))
+      .slice(0, limit);
+  }
+
+  async getUserDailyStats(userId: number, date: Date): Promise<{
+    totalBets: number;
+    totalWins: number;
+    winRate: number;
+    netProfit: string;
+  }> {
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const rounds = Array.from(this.gameRounds.values())
+      .filter(r => 
+        r.userId === userId &&
+        r.timestamp && 
+        r.timestamp >= startOfDay &&
+        r.timestamp <= endOfDay
+      );
+
+    const totalBets = rounds.length;
+    const totalWins = rounds.filter(r => parseFloat(r.winAmount || "0") > 0).length;
+    const winRate = totalBets > 0 ? (totalWins / totalBets) * 100 : 0;
+    
+    const totalBetAmount = rounds.reduce((sum, r) => sum + parseFloat(r.betAmount), 0);
+    const totalWinAmount = rounds.reduce((sum, r) => sum + parseFloat(r.winAmount || "0"), 0);
+    const netProfit = (totalWinAmount - totalBetAmount).toFixed(2);
+
+    return {
+      totalBets,
+      totalWins,
+      winRate: Math.round(winRate * 100) / 100,
+      netProfit,
+    };
+  }
+
+  async getAllUsersReport(date?: Date): Promise<Array<{
+    user: User;
+    dailyStats: {
+      totalBets: number;
+      totalWins: number;
+      winRate: number;
+      netProfit: string;
+    };
+    recentCredits: string;
+    totalRecharge: string;
+    recentRecharge: string;
+  }>> {
+    const targetDate = date || new Date();
+    const allUsers = Array.from(this.users.values());
+    const reports = [];
+
+    for (const user of allUsers) {
+      const dailyStats = await this.getUserDailyStats(user.id, targetDate);
+      
+      // 获取最近充值（7天内）
+      const sevenDaysAgo = new Date(targetDate);
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      
+      const recentRecharges = Array.from(this.rechargeRecords.values())
+        .filter(r => 
+          r.userId === user.id && 
+          r.status === "success" &&
+          r.createdAt &&
+          r.createdAt >= sevenDaysAgo
+        );
+      const recentRechargeTotal = recentRecharges.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+      
+      // 获取最近积分变动（7天内）
+      const recentCredits = Array.from(this.creditHistories.values())
+        .filter(c => 
+          c.userId === user.id &&
+          c.createdAt &&
+          c.createdAt >= sevenDaysAgo &&
+          parseFloat(c.amount) > 0
+        );
+      const recentCreditTotal = recentCredits.reduce((sum, c) => sum + parseFloat(c.amount), 0);
+
+      const totalRecharge = await this.getTotalRecharge(user.id);
+      
+      reports.push({
+        user,
+        dailyStats,
+        recentCredits: recentCreditTotal.toFixed(2),
+        totalRecharge,
+        recentRecharge: recentRechargeTotal.toFixed(2),
+      });
+    }
+
+    return reports;
   }
 }
 

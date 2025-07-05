@@ -484,6 +484,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 获取团队报表
+  app.get('/api/admin/report', isAdmin, async (req: any, res) => {
+    try {
+      const date = req.query.date ? new Date(req.query.date) : new Date();
+      const report = await storage.getAllUsersReport(date);
+      res.json(report);
+    } catch (error) {
+      console.error('获取团队报表失败:', error);
+      res.status(500).json({ message: "获取团队报表失败" });
+    }
+  });
+
+  // 获取用户每日统计
+  app.get('/api/admin/users/:id/daily-stats', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const date = req.query.date ? new Date(req.query.date) : new Date();
+      const stats = await storage.getUserDailyStats(userId, date);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "获取用户统计失败" });
+    }
+  });
+
+  // 获取用户充值记录
+  app.get('/api/admin/users/:id/recharges', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const records = await storage.getUserRechargeRecords(userId);
+      const total = await storage.getTotalRecharge(userId);
+      res.json({ records, total });
+    } catch (error) {
+      res.status(500).json({ message: "获取充值记录失败" });
+    }
+  });
+
+  // 获取用户积分历史
+  app.get('/api/admin/users/:id/credit-history', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const limit = req.query.limit ? parseInt(req.query.limit) : 50;
+      const history = await storage.getUserCreditHistory(userId, limit);
+      res.json(history);
+    } catch (error) {
+      res.status(500).json({ message: "获取积分历史失败" });
+    }
+  });
+
+  // 模拟充值功能（仅用于测试）
+  app.post('/api/admin/users/:id/recharge', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { amount, paymentMethod = "admin" } = req.body;
+      
+      if (!amount || parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "充值金额必须大于0" });
+      }
+      
+      const recharge = await storage.createRechargeRecord({
+        userId,
+        amount,
+        paymentMethod,
+        transactionId: `ADMIN-${Date.now()}`,
+      });
+      
+      res.json({ message: "充值成功", recharge });
+    } catch (error) {
+      res.status(500).json({ message: "充值失败" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

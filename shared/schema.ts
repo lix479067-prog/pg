@@ -93,3 +93,31 @@ export type GameRound = typeof gameRounds.$inferSelect;
 export type InsertGameRound = z.infer<typeof insertGameRoundSchema>;
 export type UserSession = typeof userSessions.$inferSelect;
 export type GameSetting = typeof gameSettings.$inferSelect;
+
+// 充值记录表
+export const rechargeRecords = pgTable("recharge_records", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  paymentMethod: varchar("payment_method", { length: 50 }), // 支付方式：alipay, wechat, bank等
+  status: varchar("status", { length: 20 }).notNull().default("pending"), // pending, success, failed
+  transactionId: varchar("transaction_id", { length: 100 }), // 外部交易号
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+// 积分变动记录表
+export const creditHistory = pgTable("credit_history", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(), // 正数为增加，负数为减少
+  type: varchar("type", { length: 50 }).notNull(), // recharge, bonus, game_win, game_loss, withdrawal等
+  description: text("description"),
+  balanceBefore: decimal("balance_before", { precision: 10, scale: 2 }).notNull(),
+  balanceAfter: decimal("balance_after", { precision: 10, scale: 2 }).notNull(),
+  relatedId: integer("related_id"), // 关联的记录ID（如gameRoundId, rechargeId等）
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type RechargeRecord = typeof rechargeRecords.$inferSelect;
+export type CreditHistory = typeof creditHistory.$inferSelect;

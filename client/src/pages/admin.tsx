@@ -24,6 +24,177 @@ interface Game {
   rtp: string;
 }
 
+// 团队报表组件
+function TeamReport() {
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // 查询团队报表数据
+  const { data: reportData, isLoading, error } = useQuery({
+    queryKey: ['/api/admin/report', selectedDate],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/admin/report?date=${selectedDate}`);
+      return await res.json();
+    },
+    enabled: !!selectedDate,
+  });
+
+  // 模拟充值
+  const rechargeMutation = useMutation({
+    mutationFn: async ({ userId, amount }: { userId: number; amount: string }) => {
+      await apiRequest("POST", `/api/admin/users/${userId}/recharge`, { amount });
+    },
+    onSuccess: (_, variables) => {
+      toast({
+        title: "充值成功",
+        description: `用户ID ${variables.userId} 充值 ${variables.amount} 元成功`,
+      });
+      // 刷新报表数据
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/report'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "充值失败",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-8 w-8 animate-spin text-yellow-400" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-red-400 text-center py-8">
+        加载报表失败
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* 日期选择器 */}
+      <div className="flex items-center gap-4">
+        <Label htmlFor="date" className="text-yellow-300">选择日期：</Label>
+        <Input
+          id="date"
+          type="date"
+          value={selectedDate}
+          onChange={(e) => setSelectedDate(e.target.value)}
+          className="bg-black/50 border-yellow-600/50 text-yellow-300 w-48"
+        />
+      </div>
+
+      {/* 报表表格 */}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b border-yellow-600/30">
+              <th className="text-left p-3 text-yellow-400">用户ID</th>
+              <th className="text-left p-3 text-yellow-400">用户名</th>
+              <th className="text-right p-3 text-yellow-400">当前余额</th>
+              <th className="text-center p-3 text-yellow-400">今日游戏数</th>
+              <th className="text-center p-3 text-yellow-400">今日获胜数</th>
+              <th className="text-center p-3 text-yellow-400">胜率</th>
+              <th className="text-right p-3 text-yellow-400">今日盈亏</th>
+              <th className="text-right p-3 text-yellow-400">最近充值</th>
+              <th className="text-right p-3 text-yellow-400">总充值</th>
+              <th className="text-center p-3 text-yellow-400">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {reportData?.map((report: any) => (
+              <tr key={report.user.id} className="border-b border-yellow-600/20 hover:bg-yellow-600/10">
+                <td className="p-3 text-gray-300">{report.user.id}</td>
+                <td className="p-3 text-gray-300">{report.user.username}</td>
+                <td className="p-3 text-right text-gray-300">¥{report.user.balance}</td>
+                <td className="p-3 text-center text-gray-300">{report.dailyStats.totalBets}</td>
+                <td className="p-3 text-center text-gray-300">{report.dailyStats.totalWins}</td>
+                <td className="p-3 text-center">
+                  <span className={`font-bold ${
+                    report.dailyStats.winRate > 50 ? 'text-green-400' : 'text-red-400'
+                  }`}>
+                    {report.dailyStats.winRate.toFixed(2)}%
+                  </span>
+                </td>
+                <td className={`p-3 text-right font-bold ${
+                  parseFloat(report.dailyStats.netProfit) >= 0 ? 'text-green-400' : 'text-red-400'
+                }`}>
+                  ¥{report.dailyStats.netProfit}
+                </td>
+                <td className="p-3 text-right text-gray-300">¥{report.recentRecharge}</td>
+                <td className="p-3 text-right text-gray-300">¥{report.totalRecharge}</td>
+                <td className="p-3 text-center">
+                  <Button
+                    size="sm"
+                    className="bg-yellow-600 hover:bg-yellow-700"
+                    onClick={() => {
+                      const amount = prompt(`为用户 ${report.user.username} 充值金额：`);
+                      if (amount && parseFloat(amount) > 0) {
+                        rechargeMutation.mutate({ 
+                          userId: report.user.id, 
+                          amount 
+                        });
+                      }
+                    }}
+                  >
+                    充值
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          {reportData?.length > 0 && (
+            <tfoot>
+              <tr className="border-t-2 border-yellow-600/50 font-bold">
+                <td colSpan={3} className="p-3 text-yellow-400">总计</td>
+                <td className="p-3 text-center text-yellow-400">
+                  {reportData.reduce((sum: number, r: any) => sum + r.dailyStats.totalBets, 0)}
+                </td>
+                <td className="p-3 text-center text-yellow-400">
+                  {reportData.reduce((sum: number, r: any) => sum + r.dailyStats.totalWins, 0)}
+                </td>
+                <td className="p-3 text-center text-yellow-400">
+                  {(
+                    reportData.reduce((sum: number, r: any) => sum + r.dailyStats.totalWins, 0) /
+                    Math.max(reportData.reduce((sum: number, r: any) => sum + r.dailyStats.totalBets, 0), 1) * 100
+                  ).toFixed(2)}%
+                </td>
+                <td className={`p-3 text-right ${
+                  reportData.reduce((sum: number, r: any) => sum + parseFloat(r.dailyStats.netProfit), 0) >= 0
+                    ? 'text-green-400' 
+                    : 'text-red-400'
+                }`}>
+                  ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.dailyStats.netProfit), 0).toFixed(2)}
+                </td>
+                <td className="p-3 text-right text-yellow-400">
+                  ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.recentRecharge), 0).toFixed(2)}
+                </td>
+                <td className="p-3 text-right text-yellow-400">
+                  ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.totalRecharge), 0).toFixed(2)}
+                </td>
+                <td></td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+        {reportData?.length === 0 && (
+          <div className="text-center py-8 text-gray-400">
+            暂无数据
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [selectedGame, setSelectedGame] = useState<number>(1);
   const [wildProbability, setWildProbability] = useState(0);
@@ -411,6 +582,7 @@ export default function AdminPage() {
             <TabsTrigger value="special" className="data-[state=active]:bg-yellow-600">特殊符号</TabsTrigger>
             <TabsTrigger value="weights" className="data-[state=active]:bg-yellow-600">符号权重</TabsTrigger>
             <TabsTrigger value="payouts" className="data-[state=active]:bg-yellow-600">符号倍数</TabsTrigger>
+            <TabsTrigger value="report" className="data-[state=active]:bg-yellow-600">团队报表</TabsTrigger>
           </TabsList>
 
           {/* RTP设置 */}
@@ -676,6 +848,21 @@ export default function AdminPage() {
                 >
                   {updatePayoutsMutation.isPending ? "更新中..." : "保存赔付表设置"}
                 </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 团队报表 */}
+          <TabsContent value="report">
+            <Card className="bg-black/50 border-yellow-600/30">
+              <CardHeader>
+                <CardTitle className="text-yellow-400">团队报表</CardTitle>
+                <CardDescription className="text-gray-400">
+                  查看所有用户的当日统计数据和充值信息
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TeamReport />
               </CardContent>
             </Card>
           </TabsContent>
