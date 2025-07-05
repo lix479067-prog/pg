@@ -51,11 +51,16 @@ function isAdmin(req: any, res: any, next: any) {
   }
 
   storage.getSession(token).then(session => {
-    if (!session || !session.isAdmin) {
-      return res.status(401).json({ message: "非管理员权限" });
+    if (!session) {
+      return res.status(401).json({ message: "管理员未登录" });
     }
-    req.adminId = session.userId;
-    next();
+    // Check if this is an admin session (userId = 999)
+    if (session.userId === 999) {
+      req.adminId = session.userId;
+      next();
+    } else {
+      res.status(401).json({ message: "非管理员权限" });
+    }
   }).catch(() => {
     res.status(401).json({ message: "管理员认证失败" });
   });
@@ -198,13 +203,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(401).json({ message: '用户名或密码错误' });
     }
     
-    // 设置管理员会话
+    // 设置管理员会话（基于session，不使用数据库）
     req.session.isAdmin = true;
-    req.session.adminId = 1;
+    req.session.adminId = 'admin';
+    
+    // 生成一个特殊的管理员令牌用于API调用
+    const adminToken = 'admin_' + generateToken();
+    req.session.adminToken = adminToken;
     
     res.json({ 
       message: '管理员登录成功',
-      isAdmin: true
+      isAdmin: true,
+      token: adminToken // 返回令牌供前端存储
     });
   });
 

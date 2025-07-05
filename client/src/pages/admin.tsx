@@ -68,6 +68,10 @@ export default function AdminPage() {
       const data = await response.json();
       
       if (response.ok) {
+        // 保存管理员令牌
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+        }
         toast({ title: "登录成功", description: "欢迎进入管理后台" });
         setIsAdminLoggedIn(true);
         queryClient.invalidateQueries(); // 刷新所有查询
@@ -347,6 +351,7 @@ export default function AdminPage() {
             <Button
               onClick={async () => {
                 await apiRequest('POST', '/api/admin/logout');
+                localStorage.removeItem('token'); // 清除管理员令牌
                 setIsAdminLoggedIn(false);
                 toast({ title: "已退出", description: "管理员已登出" });
               }}
