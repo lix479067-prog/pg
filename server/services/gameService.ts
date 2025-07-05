@@ -5,6 +5,9 @@ export interface SlotResult {
   lines: number[];
   multiplier: number;
   isBonus: boolean;
+  freeSpins?: number;
+  isWild?: boolean[][];
+  scatterCount?: number;
 }
 
 export interface FishingResult {
@@ -14,6 +17,10 @@ export interface FishingResult {
 }
 
 class GameService {
+  // 特殊符号
+  private readonly WILD_SYMBOL = '💰'; // Wild百搭符号
+  private readonly SCATTER_SYMBOL = '🧧'; // Scatter分散符号
+  
   // 游戏主题符号映射
   private gameSymbols: Record<string, string[]> = {
     '财神老虎': [
@@ -34,41 +41,107 @@ class GameService {
     '埃及法老': ['🏺', '🐪', '🏜️', '🔱', '👁️', '⚱️', '📜', '🗿'],
     'default': ['🍎', '🍊', '🍋', '🍇', '🍒', '🔔', '💎', '7️⃣']
   };
+  
+  // 财神老虎符号权重 (越低越稀有)
+  private fortuneTigerWeights: Record<string, number> = {
+    'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,   // 财神爷 5%
+    'attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png': 8,              // 财神像 8%
+    'attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png': 10,             // 财神跳舞 10%
+    'attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png': 12,             // 财神云朵 12%
+    'attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png': 15,             // 老虎 15%
+    'attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15,  // 福袋 15%
+    'attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20,  // 红包书 20%
+    'attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15   // 红包 15%
+  };
+  
   private fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦀', '🐳', '🐬'];
+  
+  // 根据权重选择符号
+  private getWeightedSymbol(symbols: string[], weights?: Record<string, number>): string {
+    const symbolWeights = weights || this.fortuneTigerWeights;
+    const totalWeight = Object.values(symbolWeights).reduce((sum, weight) => sum + weight, 0);
+    let random = Math.random() * totalWeight;
+    
+    for (const symbol of symbols) {
+      const weight = symbolWeights[symbol] || 10;
+      random -= weight;
+      if (random <= 0) {
+        return symbol;
+      }
+    }
+    
+    return symbols[symbols.length - 1]; // 返回最后一个符号作为默认
+  }
 
-  async playSlotGame(game: Game, betAmount: number): Promise<SlotResult> {
-    // 获取游戏专属符号
+  async playSlotGame(game: Game, betAmount: number, gameSettings?: any[]): Promise<SlotResult> {
+    const isFortuneTiger = game.name === '财神老虎';
     const gameSymbols = this.gameSymbols[game.name] || this.gameSymbols['default'];
+    
+    // 从数据库设置中获取权重
+    let symbolWeights = this.fortuneTigerWeights;
+    if (gameSettings && isFortuneTiger) {
+      const weightSetting = gameSettings.find(s => s.setting === 'symbolWeights');
+      if (weightSetting) {
+        try {
+          symbolWeights = JSON.parse(weightSetting.value);
+        } catch (e) {
+          console.error('Failed to parse symbol weights:', e);
+        }
+      }
+    }
     
     // Generate 5 reels with 3 symbols each
     const reels: string[][] = [];
+    const isWild: boolean[][] = [];
+    let scatterCount = 0;
+    
     for (let i = 0; i < 5; i++) {
       const reel: string[] = [];
+      const wildReel: boolean[] = [];
+      
       for (let j = 0; j < 3; j++) {
-        reel.push(gameSymbols[Math.floor(Math.random() * gameSymbols.length)]);
+        // 特殊符号生成几率
+        const rand = Math.random() * 100;
+        
+        if (isFortuneTiger && rand < 3) { // 3% Wild符号
+          reel.push(this.WILD_SYMBOL);
+          wildReel.push(true);
+        } else if (isFortuneTiger && rand < 5) { // 2% Scatter符号
+          reel.push(this.SCATTER_SYMBOL);
+          wildReel.push(false);
+          scatterCount++;
+        } else {
+          // 使用权重分配选择符号
+          const symbol = isFortuneTiger 
+            ? this.getWeightedSymbol(gameSymbols, symbolWeights) 
+            : gameSymbols[Math.floor(Math.random() * gameSymbols.length)];
+          reel.push(symbol);
+          wildReel.push(false);
+        }
       }
       reels.push(reel);
+      isWild.push(wildReel);
     }
 
-    // Check for winning lines (improved logic)
-    const lines: number[] = [];
+    // 检查中奖线（包括更多赔付线）
+    const lines = this.checkWinningLines(reels, isWild);
     
-    // Check horizontal lines for actual matches
-    for (let row = 0; row < 3; row++) {
-      const lineSymbols = reels.map(reel => reel[row]);
-      if (this.isWinningLine(lineSymbols)) {
-        lines.push(row + 1);
-      }
-    }
-
-    const multiplier = this.calculateSlotMultiplier(lines, reels);
-    const isBonus = lines.length >= 3;
+    // 计算倍数
+    const multiplier = this.calculateSlotMultiplier(lines, reels, isWild, gameSettings);
+    
+    // Scatter触发免费旋转
+    const freeSpins = scatterCount >= 3 ? 10 + (scatterCount - 3) * 5 : 0;
+    
+    const isBonus = lines.length >= 3 || freeSpins > 0;
 
     return {
       reels,
       lines,
       multiplier,
-      isBonus
+      isBonus,
+      freeSpins,
+      isWild,
+      scatterCount
     };
   }
 
@@ -99,70 +172,186 @@ class GameService {
     };
   }
 
-  private isWinningLine(symbols: string[]): boolean {
-    // Check for at least 3 consecutive matching symbols from left to right
-    let consecutiveCount = 1;
-    const firstSymbol = symbols[0];
+  // 检查所有赔付线
+  private checkWinningLines(reels: string[][], isWild: boolean[][]): number[] {
+    const winningLines: number[] = [];
+    const paylines = [
+      // 水平线
+      [[0,0], [1,0], [2,0], [3,0], [4,0]], // 上线 (1)
+      [[0,1], [1,1], [2,1], [3,1], [4,1]], // 中线 (2)
+      [[0,2], [1,2], [2,2], [3,2], [4,2]], // 下线 (3)
+      // V形线
+      [[0,0], [1,1], [2,2], [3,1], [4,0]], // V形 (4)
+      [[0,2], [1,1], [2,0], [3,1], [4,2]], // 倒V形 (5)
+      // 对角线
+      [[0,0], [1,1], [2,2], [3,2], [4,2]], // 斜下 (6)
+      [[0,2], [1,1], [2,0], [3,0], [4,0]], // 斜上 (7)
+      // Z形线
+      [[0,0], [1,0], [2,1], [3,2], [4,2]], // Z形 (8)
+      [[0,2], [1,2], [2,1], [3,0], [4,0]]  // 倒Z形 (9)
+    ];
     
-    for (let i = 1; i < symbols.length; i++) {
-      if (symbols[i] === firstSymbol) {
+    paylines.forEach((line, index) => {
+      const symbols = line.map(([reel, row]) => reels[reel][row]);
+      const wilds = line.map(([reel, row]) => isWild[reel][row]);
+      
+      if (this.isWinningLine(symbols, wilds)) {
+        winningLines.push(index + 1);
+      }
+    });
+    
+    return winningLines;
+  }
+  
+  private isWinningLine(symbols: string[], wilds: boolean[]): boolean {
+    // 忽略Scatter符号，因为它们不参与线路中奖
+    const validSymbols = symbols.filter(s => s !== this.SCATTER_SYMBOL);
+    if (validSymbols.length < 3) return false;
+    
+    // 找到第一个非Wild符号作为匹配目标
+    let targetSymbol = '';
+    for (let i = 0; i < symbols.length; i++) {
+      if (!wilds[i] && symbols[i] !== this.SCATTER_SYMBOL) {
+        targetSymbol = symbols[i];
+        break;
+      }
+    }
+    
+    // 如果全是Wild，则算作最高价值符号
+    if (!targetSymbol) {
+      return true;
+    }
+    
+    // 从左到右检查连续匹配
+    let consecutiveCount = 0;
+    for (let i = 0; i < symbols.length; i++) {
+      if (symbols[i] === targetSymbol || wilds[i]) {
         consecutiveCount++;
       } else {
-        break; // Stop at first non-matching symbol
+        break;
       }
     }
     
     return consecutiveCount >= 3;
   }
 
-  private calculateSlotMultiplier(lines: number[], reels: string[][]): number {
+  private calculateSlotMultiplier(lines: number[], reels: string[][], isWild: boolean[][], gameSettings?: any[]): number {
     if (lines.length === 0) return 0;
     
-    let multiplier = 0;
-    lines.forEach(line => {
-      const lineIndex = line - 1;
-      const symbols = reels.map(reel => reel[lineIndex]);
-      multiplier += this.getSymbolMultiplier(symbols[0]) * this.getMatchCount(symbols);
+    let totalMultiplier = 0;
+    const paylines = [
+      [[0,0], [1,0], [2,0], [3,0], [4,0]], // 上线
+      [[0,1], [1,1], [2,1], [3,1], [4,1]], // 中线
+      [[0,2], [1,2], [2,2], [3,2], [4,2]], // 下线
+      [[0,0], [1,1], [2,2], [3,1], [4,0]], // V形
+      [[0,2], [1,1], [2,0], [3,1], [4,2]], // 倒V形
+      [[0,0], [1,1], [2,2], [3,2], [4,2]], // 斜下
+      [[0,2], [1,1], [2,0], [3,0], [4,0]], // 斜上
+      [[0,0], [1,0], [2,1], [3,2], [4,2]], // Z形
+      [[0,2], [1,2], [2,1], [3,0], [4,0]]  // 倒Z形
+    ];
+    
+    lines.forEach(lineNum => {
+      const line = paylines[lineNum - 1];
+      const symbols = line.map(([reel, row]) => reels[reel][row]);
+      const wilds = line.map(([reel, row]) => isWild[reel][row]);
+      
+      // 找到实际的符号（非Wild）
+      let actualSymbol = '';
+      for (let i = 0; i < symbols.length; i++) {
+        if (!wilds[i] && symbols[i] !== this.SCATTER_SYMBOL) {
+          actualSymbol = symbols[i];
+          break;
+        }
+      }
+      
+      // 如果全是Wild，使用最高价值符号
+      if (!actualSymbol) {
+        actualSymbol = 'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp';
+      }
+      
+      // 计算连续匹配数
+      let matchCount = 0;
+      for (let i = 0; i < symbols.length; i++) {
+        if (symbols[i] === actualSymbol || wilds[i]) {
+          matchCount++;
+        } else {
+          break;
+        }
+      }
+      
+      // 使用固定赔付表
+      if (matchCount >= 3) {
+        totalMultiplier += this.getFixedPayout(actualSymbol, matchCount, gameSettings);
+      }
     });
 
-    return multiplier;
+    return totalMultiplier;
   }
 
-  private getSymbolMultiplier(symbol: string): number {
-    // 财神老虎游戏符号倍数（按价值等级）
-    const fortuneTigerMultipliers: Record<string, number> = {
+  // 固定赔付表 - 根据符号和数量返回倍数
+  private getFixedPayout(symbol: string, count: number, gameSettings?: any[]): number {
+    // 默认财神老虎固定赔付表
+    const defaultPayouts: Record<string, Record<number, number>> = {
       // 财神爷 (最高价值)
-      'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 50,
+      'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': {
+        3: 50, 4: 200, 5: 500
+      },
       // 财神像 (高价值)
-      'attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png': 25,
+      'attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png': {
+        3: 20, 4: 80, 5: 200
+      },
       // 财神跳舞 (高价值)
-      'attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png': 20,
+      'attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png': {
+        3: 15, 4: 60, 5: 150
+      },
       // 财神云朵 (中高价值)
-      'attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png': 15,
+      'attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png': {
+        3: 10, 4: 40, 5: 100
+      },
       // 老虎 (中价值)
-      'attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png': 10,
+      'attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png': {
+        3: 8, 4: 30, 5: 80
+      },
       // 福袋 (中价值)
-      'attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 8,
+      'attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': {
+        3: 5, 4: 20, 5: 50
+      },
       // 红包书 (中低价值)
-      'attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 5,
+      'attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': {
+        3: 3, 4: 10, 5: 25
+      },
       // 红包 (基础价值)
-      'attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 3
+      'attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': {
+        3: 2, 4: 5, 5: 10
+      }
     };
-
-    // 默认游戏符号倍数
-    const defaultMultipliers: Record<string, number> = {
-      '🍎': 2,
-      '🍊': 3,
-      '🍋': 4,
-      '🍇': 5,
-      '🍒': 8,
-      '🔔': 10,
-      '💎': 25,
-      '7️⃣': 50
-    };
-
-    // 优先使用财神老虎的倍数，然后是默认倍数
-    return fortuneTigerMultipliers[symbol] || defaultMultipliers[symbol] || 1;
+    
+    // 尝试从gameSettings获取自定义赔付表
+    let payoutTable = defaultPayouts;
+    if (gameSettings) {
+      const payoutSetting = gameSettings.find(s => s.setting === 'payoutTable');
+      if (payoutSetting) {
+        try {
+          payoutTable = JSON.parse(payoutSetting.value);
+        } catch (e) {
+          console.error('Failed to parse payout table:', e);
+        }
+      }
+    }
+    
+    // 特殊符号赔付
+    if (symbol === this.WILD_SYMBOL) {
+      return payoutTable['attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp'][count] || 0;
+    }
+    
+    const payouts = payoutTable[symbol];
+    return payouts && payouts[count] || 0;
+  }
+  
+  private getSymbolMultiplier(symbol: string): number {
+    // 保留此方法以兼容旧代码，但实际使用getFixedPayout
+    return this.getFixedPayout(symbol, 3);
   }
 
   private getMatchCount(symbols: string[]): number {

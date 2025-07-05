@@ -192,8 +192,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "余额不足" });
       }
 
+      // 获取游戏设置
+      const gameSettings = await storage.getGameSettings(gameId);
+      
       // Generate game result with win rate control
-      const result = await gameService.playSlotGame(game, parseFloat(betAmount));
+      const result = await gameService.playSlotGame(game, parseFloat(betAmount), gameSettings);
       const winAmount = winRateController.calculateWinAmount(game, parseFloat(betAmount), result);
 
       // Update user balance
@@ -273,6 +276,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(rounds);
     } catch (error) {
       res.status(500).json({ message: "获取历史记录失败" });
+    }
+  });
+
+  // 游戏设置管理 API (需要管理员权限)
+  app.get('/api/admin/games/:id/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const settings = await storage.getGameSettings(gameId);
+      
+      // 获取当前游戏信息
+      const game = await storage.getGame(gameId);
+      if (!game) {
+        return res.status(404).json({ message: "游戏不存在" });
+      }
+      
+      res.json({
+        game,
+        settings,
+        currentRtp: game.rtp
+      });
+    } catch (error) {
+      res.status(500).json({ message: "获取游戏设置失败" });
+    }
+  });
+  
+  // 更新游戏RTP
+  app.post('/api/admin/games/:id/rtp', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const { rtp } = req.body;
+      
+      if (rtp < 85 || rtp > 99) {
+        return res.status(400).json({ message: "RTP必须在85%到99%之间" });
+      }
+      
+      // 更新游戏RTP
+      await storage.setGameSetting(gameId, 'rtp', rtp.toString());
+      winRateController.setGameRtp(gameId, rtp);
+      
+      res.json({ message: "RTP更新成功", rtp });
+    } catch (error) {
+      res.status(500).json({ message: "更新RTP失败" });
+    }
+  });
+  
+  // 更新符号权重
+  app.post('/api/admin/games/:id/weights', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const { weights } = req.body;
+      
+      // 验证权重总和
+      const totalWeight = Object.values(weights).reduce((sum: number, w: any) => sum + w, 0);
+      if (totalWeight !== 100) {
+        return res.status(400).json({ message: "权重总和必须等于100" });
+      }
+      
+      await storage.setGameSetting(gameId, 'symbolWeights', JSON.stringify(weights));
+      res.json({ message: "权重更新成功", weights });
+    } catch (error) {
+      res.status(500).json({ message: "更新权重失败" });
+    }
+  });
+  
+  // 更新赔付表
+  app.post('/api/admin/games/:id/payouts', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const { payouts } = req.body;
+      
+      await storage.setGameSetting(gameId, 'payoutTable', JSON.stringify(payouts));
+      res.json({ message: "赔付表更新成功", payouts });
+    } catch (error) {
+      res.status(500).json({ message: "更新赔付表失败" });
     }
   });
 
