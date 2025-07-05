@@ -55,7 +55,9 @@ export interface IStorage {
     transactionId?: string;
   }): Promise<RechargeRecord>;
   getUserRechargeRecords(userId: number): Promise<RechargeRecord[]>;
+  getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]>;
   getTotalRecharge(userId: number): Promise<string>;
+  getTodayRecharge(userId: number): Promise<string>;
 
   // Credit history operations
   createCreditHistory(record: {
@@ -76,7 +78,7 @@ export interface IStorage {
     winRate: number;
     netProfit: string;
   }>;
-  getAllUsersReport(date?: Date): Promise<Array<{
+  getAllUsersReport(date?: Date, username?: string): Promise<Array<{
     user: User;
     dailyStats: {
       totalBets: number;
@@ -87,6 +89,7 @@ export interface IStorage {
     recentCredits: string;
     totalRecharge: string;
     recentRecharge: string;
+    todayRecharge: string;
   }>>;
 }
 
@@ -442,6 +445,40 @@ export class DatabaseStorage implements IStorage {
     return result[0]?.total || "0.00";
   }
 
+  async getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]> {
+    return await db
+      .select()
+      .from(rechargeRecords)
+      .where(and(
+        eq(rechargeRecords.userId, userId),
+        eq(rechargeRecords.status, "success"),
+        gte(rechargeRecords.createdAt, startDate),
+        lte(rechargeRecords.createdAt, endDate)
+      ))
+      .orderBy(desc(rechargeRecords.createdAt));
+  }
+
+  async getTodayRecharge(userId: number): Promise<string> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const result = await db
+      .select({
+        total: sql<string>`COALESCE(SUM(${rechargeRecords.amount}), 0)`,
+      })
+      .from(rechargeRecords)
+      .where(and(
+        eq(rechargeRecords.userId, userId),
+        eq(rechargeRecords.status, "success"),
+        gte(rechargeRecords.createdAt, today),
+        lte(rechargeRecords.createdAt, tomorrow)
+      ));
+    
+    return result[0]?.total || "0.00";
+  }
+
   // Credit history operations
   async createCreditHistory(record: {
     userId: number;
@@ -505,7 +542,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getAllUsersReport(date?: Date): Promise<Array<{
+  async getAllUsersReport(date?: Date, username?: string): Promise<Array<{
     user: User;
     dailyStats: {
       totalBets: number;
@@ -516,9 +553,18 @@ export class DatabaseStorage implements IStorage {
     recentCredits: string;
     totalRecharge: string;
     recentRecharge: string;
+    todayRecharge: string;
   }>> {
     const targetDate = date || new Date();
-    const allUsers = await db.select().from(users);
+    let allUsers = await db.select().from(users);
+    
+    // Filter by username if provided
+    if (username) {
+      allUsers = allUsers.filter(user => 
+        user.username.toLowerCase().includes(username.toLowerCase())
+      );
+    }
+    
     const reports = [];
 
     for (const user of allUsers) {
@@ -552,6 +598,7 @@ export class DatabaseStorage implements IStorage {
         ));
 
       const totalRecharge = await this.getTotalRecharge(user.id);
+      const todayRecharge = await this.getTodayRecharge(user.id);
       
       reports.push({
         user,
@@ -559,6 +606,7 @@ export class DatabaseStorage implements IStorage {
         recentCredits: recentCreditsData[0]?.total || "0.00",
         totalRecharge,
         recentRecharge: recentRecharges[0]?.total || "0.00",
+        todayRecharge,
       });
     }
 
@@ -956,6 +1004,36 @@ export class MemStorage implements IStorage {
     return total.toFixed(2);
   }
 
+  async getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]> {
+    return Array.from(this.rechargeRecords.values())
+      .filter(r => 
+        r.userId === userId && 
+        r.status === "success" &&
+        r.createdAt &&
+        r.createdAt >= startDate &&
+        r.createdAt <= endDate
+      )
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getTodayRecharge(userId: number): Promise<string> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const records = Array.from(this.rechargeRecords.values())
+      .filter(r => 
+        r.userId === userId && 
+        r.status === "success" &&
+        r.createdAt &&
+        r.createdAt >= today &&
+        r.createdAt < tomorrow
+      );
+    const total = records.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+    return total.toFixed(2);
+  }
+
   async createCreditHistory(record: {
     userId: number;
     amount: string;
@@ -1017,7 +1095,7 @@ export class MemStorage implements IStorage {
     };
   }
 
-  async getAllUsersReport(date?: Date): Promise<Array<{
+  async getAllUsersReport(date?: Date, username?: string): Promise<Array<{
     user: User;
     dailyStats: {
       totalBets: number;
@@ -1028,9 +1106,18 @@ export class MemStorage implements IStorage {
     recentCredits: string;
     totalRecharge: string;
     recentRecharge: string;
+    todayRecharge: string;
   }>> {
     const targetDate = date || new Date();
-    const allUsers = Array.from(this.users.values());
+    let allUsers = Array.from(this.users.values());
+    
+    // Filter by username if provided
+    if (username) {
+      allUsers = allUsers.filter(user => 
+        user.username.toLowerCase().includes(username.toLowerCase())
+      );
+    }
+    
     const reports = [];
 
     for (const user of allUsers) {
@@ -1060,6 +1147,7 @@ export class MemStorage implements IStorage {
       const recentCreditTotal = recentCredits.reduce((sum, c) => sum + parseFloat(c.amount), 0);
 
       const totalRecharge = await this.getTotalRecharge(user.id);
+      const todayRecharge = await this.getTodayRecharge(user.id);
       
       reports.push({
         user,
@@ -1067,6 +1155,7 @@ export class MemStorage implements IStorage {
         recentCredits: recentCreditTotal.toFixed(2),
         totalRecharge,
         recentRecharge: recentRechargeTotal.toFixed(2),
+        todayRecharge,
       });
     }
 

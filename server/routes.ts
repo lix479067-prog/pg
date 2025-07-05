@@ -488,11 +488,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/report', isAdmin, async (req: any, res) => {
     try {
       const date = req.query.date ? new Date(req.query.date) : new Date();
-      const report = await storage.getAllUsersReport(date);
+      const username = req.query.username as string;
+      const report = await storage.getAllUsersReport(date, username);
       res.json(report);
     } catch (error) {
       console.error('获取团队报表失败:', error);
       res.status(500).json({ message: "获取团队报表失败" });
+    }
+  });
+
+  // 获取用户充值记录（带日期过滤）
+  app.get('/api/admin/users/:id/recharges-filtered', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const period = req.query.period as string; // '1week', '1month', '6months'
+      
+      // 计算日期范围
+      const endDate = new Date();
+      const startDate = new Date();
+      
+      switch(period) {
+        case '1week':
+          startDate.setDate(startDate.getDate() - 7);
+          break;
+        case '1month':
+          startDate.setMonth(startDate.getMonth() - 1);
+          break;
+        case '6months':
+          startDate.setMonth(startDate.getMonth() - 6);
+          break;
+        default:
+          // 如果没有指定期限，获取所有记录
+          startDate.setFullYear(2000);
+      }
+      
+      const records = await storage.getUserRechargeRecordsByDateRange(userId, startDate, endDate);
+      const total = await storage.getTotalRecharge(userId);
+      const todayRecharge = await storage.getTodayRecharge(userId);
+      
+      res.json({ 
+        records, 
+        total,
+        todayRecharge,
+        periodTotal: records.reduce((sum, r) => sum + parseFloat(r.amount), 0).toFixed(2)
+      });
+    } catch (error) {
+      console.error('获取充值记录失败:', error);
+      res.status(500).json({ message: "获取充值记录失败" });
     }
   });
 

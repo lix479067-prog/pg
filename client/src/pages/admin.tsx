@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 
@@ -27,17 +29,35 @@ interface Game {
 // 团队报表组件
 function TeamReport() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [searchUsername, setSearchUsername] = useState("");
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [showRechargeDetails, setShowRechargeDetails] = useState(false);
+  const [rechargePeriod, setRechargePeriod] = useState("1month");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // 查询团队报表数据
   const { data: reportData, isLoading, error } = useQuery({
-    queryKey: ['/api/admin/report', selectedDate],
+    queryKey: ['/api/admin/report', selectedDate, searchUsername],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/admin/report?date=${selectedDate}`);
+      const params = new URLSearchParams({ date: selectedDate });
+      if (searchUsername) {
+        params.append('username', searchUsername);
+      }
+      const res = await apiRequest("GET", `/api/admin/report?${params.toString()}`);
       return await res.json();
     },
     enabled: !!selectedDate,
+  });
+
+  // 查询充值记录详情
+  const { data: rechargeDetails, isLoading: loadingRechargeDetails } = useQuery({
+    queryKey: ['/api/admin/users/recharges-filtered', selectedUser?.user.id, rechargePeriod],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/admin/users/${selectedUser.user.id}/recharges-filtered?period=${rechargePeriod}`);
+      return await res.json();
+    },
+    enabled: !!selectedUser && showRechargeDetails,
   });
 
   // 模拟充值
@@ -78,18 +98,40 @@ function TeamReport() {
     );
   }
 
+  // 将UTC时间转换为北京时间
+  const formatBeijingTime = (date: Date | string | null) => {
+    if (!date) return '无';
+    const d = new Date(date);
+    // 获取UTC时间戳，然后加8小时
+    const beijingTime = new Date(d.getTime() + (8 * 60 * 60 * 1000));
+    return beijingTime.toISOString().replace('T', ' ').substring(0, 19);
+  };
+
   return (
     <div className="space-y-6">
-      {/* 日期选择器 */}
+      {/* 日期选择器和搜索框 */}
       <div className="flex items-center gap-4">
-        <Label htmlFor="date" className="text-yellow-300">选择日期：</Label>
-        <Input
-          id="date"
-          type="date"
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
-          className="bg-black/50 border-yellow-600/50 text-yellow-300 w-48"
-        />
+        <div className="flex items-center gap-2">
+          <Label htmlFor="date" className="text-yellow-300">选择日期：</Label>
+          <Input
+            id="date"
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            className="bg-black/50 border-yellow-600/50 text-yellow-300 w-48"
+          />
+        </div>
+        <div className="flex-1 flex items-center gap-2">
+          <Label htmlFor="search" className="text-yellow-300">搜索用户：</Label>
+          <Input
+            id="search"
+            type="text"
+            placeholder="输入用户名搜索..."
+            value={searchUsername}
+            onChange={(e) => setSearchUsername(e.target.value)}
+            className="bg-black/50 border-yellow-600/50 text-yellow-300 placeholder:text-gray-500"
+          />
+        </div>
       </div>
 
       {/* 报表表格 */}
@@ -104,7 +146,7 @@ function TeamReport() {
               <th className="text-center p-3 text-yellow-400">今日获胜数</th>
               <th className="text-center p-3 text-yellow-400">胜率</th>
               <th className="text-right p-3 text-yellow-400">今日盈亏</th>
-              <th className="text-right p-3 text-yellow-400">最近充值</th>
+              <th className="text-right p-3 text-yellow-400">今日充值</th>
               <th className="text-right p-3 text-yellow-400">总充值</th>
               <th className="text-center p-3 text-yellow-400">操作</th>
             </tr>
@@ -129,9 +171,19 @@ function TeamReport() {
                 }`}>
                   ¥{report.dailyStats.netProfit}
                 </td>
-                <td className="p-3 text-right text-gray-300">¥{report.recentRecharge}</td>
+                <td className="p-3 text-right text-gray-300">¥{report.todayRecharge || '0.00'}</td>
                 <td className="p-3 text-right text-gray-300">¥{report.totalRecharge}</td>
-                <td className="p-3 text-center">
+                <td className="p-3 text-center space-x-2">
+                  <Button
+                    size="sm"
+                    className="bg-blue-600 hover:bg-blue-700"
+                    onClick={() => {
+                      setSelectedUser(report);
+                      setShowRechargeDetails(true);
+                    }}
+                  >
+                    充值详情
+                  </Button>
                   <Button
                     size="sm"
                     className="bg-yellow-600 hover:bg-yellow-700"
@@ -175,7 +227,7 @@ function TeamReport() {
                   ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.dailyStats.netProfit), 0).toFixed(2)}
                 </td>
                 <td className="p-3 text-right text-yellow-400">
-                  ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.recentRecharge), 0).toFixed(2)}
+                  ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.todayRecharge || '0'), 0).toFixed(2)}
                 </td>
                 <td className="p-3 text-right text-yellow-400">
                   ¥{reportData.reduce((sum: number, r: any) => sum + parseFloat(r.totalRecharge), 0).toFixed(2)}
@@ -191,6 +243,89 @@ function TeamReport() {
           </div>
         )}
       </div>
+
+      {/* 充值详情弹窗 */}
+      <Dialog open={showRechargeDetails} onOpenChange={setShowRechargeDetails}>
+        <DialogContent className="max-w-4xl bg-gray-900 text-gray-100 border-yellow-600/20">
+          <DialogHeader>
+            <DialogTitle className="text-yellow-500">
+              {selectedUser?.user.username} 的充值记录
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex gap-4 items-center">
+              <div>
+                <Label className="text-gray-400">时间范围</Label>
+                <Select value={rechargePeriod} onValueChange={setRechargePeriod}>
+                  <SelectTrigger className="w-32 bg-gray-800 border-yellow-600/20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-gray-800 border-yellow-600/20">
+                    <SelectItem value="1week">最近一周</SelectItem>
+                    <SelectItem value="1month">最近一月</SelectItem>
+                    <SelectItem value="6months">最近六月</SelectItem>
+                    <SelectItem value="all">全部记录</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex-1 text-right space-x-4">
+                <span className="text-gray-400">今日充值：</span>
+                <span className="text-yellow-400 font-bold">¥{rechargeDetails?.todayRecharge || '0.00'}</span>
+                <span className="text-gray-400">总充值：</span>
+                <span className="text-yellow-400 font-bold">¥{rechargeDetails?.total || '0.00'}</span>
+              </div>
+            </div>
+
+            <div className="max-h-[400px] overflow-y-auto">
+              <table className="w-full">
+                <thead className="sticky top-0 bg-gray-900">
+                  <tr className="border-b border-yellow-600/30">
+                    <th className="text-left p-3 text-yellow-400">充值时间</th>
+                    <th className="text-right p-3 text-yellow-400">充值金额</th>
+                    <th className="text-center p-3 text-yellow-400">支付方式</th>
+                    <th className="text-center p-3 text-yellow-400">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingRechargeDetails ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8">
+                        <Loader2 className="h-8 w-8 animate-spin text-yellow-400 mx-auto" />
+                      </td>
+                    </tr>
+                  ) : rechargeDetails?.records?.length > 0 ? (
+                    rechargeDetails.records.map((record: any) => (
+                      <tr key={record.id} className="border-b border-yellow-600/10">
+                        <td className="p-3 text-gray-300">{formatBeijingTime(record.createdAt)}</td>
+                        <td className="p-3 text-right text-gray-300">¥{record.amount}</td>
+                        <td className="p-3 text-center text-gray-300">{record.paymentMethod || '系统'}</td>
+                        <td className="p-3 text-center">
+                          <span className="text-green-400">成功</span>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="text-center py-8 text-gray-500">
+                        暂无充值记录
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+                {rechargeDetails?.records?.length > 0 && (
+                  <tfoot className="border-t-2 border-yellow-600/50">
+                    <tr className="font-bold">
+                      <td className="p-3 text-yellow-400">期间总计</td>
+                      <td className="p-3 text-right text-yellow-400">¥{rechargeDetails?.periodTotal || '0.00'}</td>
+                      <td colSpan={2}></td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
