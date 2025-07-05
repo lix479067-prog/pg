@@ -313,6 +313,9 @@ class GameService {
 
   // 固定赔付表 - 根据符号和数量返回倍数
   private getFixedPayout(symbol: string, count: number, gameSettings?: any[]): number {
+    // 规范化符号路径（移除开头的斜杠）
+    const normalizedSymbol = symbol.startsWith('/') ? symbol.substring(1) : symbol;
+    
     // 默认财神老虎固定赔付表
     const defaultPayouts: Record<string, Record<number, number>> = {
       // 财神爷 (最高价值)
@@ -363,12 +366,26 @@ class GameService {
     }
     
     // 特殊符号赔付
-    if (symbol === this.WILD_SYMBOL) {
+    if (normalizedSymbol === this.WILD_SYMBOL || normalizedSymbol === this.WILD_SYMBOL.substring(1)) {
       return payoutTable['attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp'][count] || 0;
     }
     
-    const payouts = payoutTable[symbol];
-    return payouts && payouts[count] || 0;
+    const payouts = payoutTable[normalizedSymbol];
+    const payout = payouts && payouts[count] || 0;
+    
+    // 调试：记录找不到赔付的情况
+    if (count >= 3 && payout === 0) {
+      console.error('赔付表查找失败:', {
+        originalSymbol: symbol,
+        normalizedSymbol,
+        count,
+        symbolExists: !!payouts,
+        availableCounts: payouts ? Object.keys(payouts) : [],
+        availableSymbols: Object.keys(payoutTable).slice(0, 3) + '...'
+      });
+    }
+    
+    return payout;
   }
   
   private getSymbolMultiplier(symbol: string): number {
