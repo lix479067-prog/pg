@@ -292,7 +292,7 @@ class GameService {
       
       // 如果全是Wild，使用最高价值符号
       if (!actualSymbol) {
-        actualSymbol = 'attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp';
+        actualSymbol = '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp';
       }
       
       // 计算连续匹配数
