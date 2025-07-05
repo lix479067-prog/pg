@@ -217,6 +217,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: '管理员已登出' });
   });
 
+  // 检查管理员状态
+  app.get('/api/admin/check', (req, res) => {
+    if (req.session && req.session.isAdmin) {
+      res.json({ isAdmin: true });
+    } else {
+      res.status(401).json({ message: '未登录' });
+    }
+  });
+
   // Game routes
   app.get('/api/games', async (req, res) => {
     try {
@@ -366,7 +375,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 游戏设置管理 API (需要管理员权限)
-  app.get('/api/admin/games/:id/settings', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/games/:id/settings', isAdmin, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const settings = await storage.getGameSettings(gameId);
@@ -388,7 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // 更新游戏RTP
-  app.post('/api/admin/games/:id/rtp', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/games/:id/rtp', isAdmin, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const { rtp } = req.body;
@@ -408,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // 更新符号权重
-  app.post('/api/admin/games/:id/weights', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/games/:id/weights', isAdmin, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const { weights } = req.body;
@@ -427,7 +436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // 更新特殊符号概率
-  app.post('/api/admin/games/:id/special-symbols', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/games/:id/special-symbols', isAdmin, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const { wildProbability, scatterProbability } = req.body;
@@ -451,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 更新赔付表
-  app.post('/api/admin/games/:id/payouts', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/games/:id/payouts', isAdmin, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);
       const { payouts } = req.body;

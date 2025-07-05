@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { useLocation } from "wouter";
+import { Loader2 } from "lucide-react";
 
 interface GameSetting {
   id: number;
@@ -31,38 +32,67 @@ export default function AdminPage() {
   const [symbolWeights, setSymbolWeights] = useState<Record<string, number>>({});
   const [payoutTable, setPayoutTable] = useState<Record<string, Record<number, number>>>({});
   
+  // 登录状态
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [isLogging, setIsLogging] = useState(false);
+  
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
-
-  // 快速登录功能
-  const handleQuickLogin = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'admin', password: 'admin123' })
-      });
-      
-      if (response.ok) {
-        toast({ title: "登录成功", description: "管理员已登录" });
-        // 刷新页面以重新加载数据
-        window.location.reload();
-      } else {
-        toast({ title: "登录失败", description: "请检查用户名密码", variant: "destructive" });
-      }
-    } catch (error) {
-      toast({ title: "登录错误", description: "网络连接失败", variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
-  };
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+
+  // 检查管理员登录状态
+  useEffect(() => {
+    const checkAdminStatus = async () => {
+      try {
+        const response = await fetch('/api/admin/check', {
+          credentials: 'include'
+        });
+        if (response.ok) {
+          setIsAdminLoggedIn(true);
+        }
+      } catch (error) {
+        console.error('Admin check failed:', error);
+      }
+    };
+    checkAdminStatus();
+  }, []);
+
+  // 管理员登录处理
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLogging(true);
+    
+    try {
+      const response = await apiRequest('POST', '/api/admin/login', loginForm);
+      const data = await response.json();
+      
+      if (response.ok) {
+        toast({ title: "登录成功", description: "欢迎进入管理后台" });
+        setIsAdminLoggedIn(true);
+        queryClient.invalidateQueries(); // 刷新所有查询
+      } else {
+        toast({ 
+          title: "登录失败", 
+          description: data.message || "用户名或密码错误",
+          variant: "destructive" 
+        });
+      }
+    } catch (error) {
+      toast({ 
+        title: "登录错误", 
+        description: "网络连接失败",
+        variant: "destructive" 
+      });
+    } finally {
+      setIsLogging(false);
+    }
+  };
 
   // 获取游戏列表
   const { data: games } = useQuery<Game[]>({
     queryKey: ["/api/games"],
+    enabled: isAdminLoggedIn,
   });
 
   // 获取选中游戏的设置
@@ -72,7 +102,7 @@ export default function AdminPage() {
     currentRtp: string;
   }>({
     queryKey: [`/api/admin/games/${selectedGame}/settings`],
-    enabled: selectedGame > 0,
+    enabled: selectedGame > 0 && isAdminLoggedIn,
   });
 
   // 初始化设置值
@@ -237,6 +267,72 @@ export default function AdminPage() {
     '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': '红包'
   };
 
+  // 登录界面
+  if (!isAdminLoggedIn) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{
+        background: 'linear-gradient(135deg, #1a1a2e 0%, #0f0f23 100%)',
+      }}>
+        <Card className="w-full max-w-md border-yellow-600/20 bg-gray-900/90 backdrop-blur">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-yellow-500">管理员登录</CardTitle>
+            <CardDescription className="text-gray-400">
+              请输入管理员账号密码以访问后台
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username" className="text-gray-200">用户名</Label>
+                <Input
+                  id="username"
+                  value={loginForm.username}
+                  onChange={(e) => setLoginForm({...loginForm, username: e.target.value})}
+                  placeholder="请输入管理员用户名"
+                  className="bg-gray-800 border-gray-700 text-white placeholder-gray-500"
+                  disabled={isLogging}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-gray-200">密码</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={loginForm.password}
+                  onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
+                  placeholder="请输入管理员密码"
+                  className="bg-gray-800 border-gray-700 text-white placeholder-gray-500"
+                  disabled={isLogging}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLogging}
+                className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-black font-bold"
+              >
+                {isLogging ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    登录中...
+                  </>
+                ) : (
+                  "登录"
+                )}
+              </Button>
+              
+              <div className="text-center text-sm text-gray-400">
+                默认账号：admin / 密码：casino888
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // 管理后台主界面
   return (
     <div className="min-h-screen p-4"
       style={{
@@ -247,12 +343,25 @@ export default function AdminPage() {
         {/* 头部 */}
         <div className="mb-6 flex justify-between items-center">
           <h1 className="text-3xl font-bold text-yellow-400">游戏管理后台</h1>
-          <Button 
-            onClick={() => setLocation("/")}
-            className="bg-yellow-600 hover:bg-yellow-700"
-          >
-            返回游戏大厅
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={async () => {
+                await apiRequest('POST', '/api/admin/logout');
+                setIsAdminLoggedIn(false);
+                toast({ title: "已退出", description: "管理员已登出" });
+              }}
+              variant="outline"
+              className="border-red-600 text-red-400 hover:bg-red-600/20"
+            >
+              退出登录
+            </Button>
+            <Button 
+              onClick={() => setLocation("/")}
+              className="bg-yellow-600 hover:bg-yellow-700"
+            >
+              返回游戏大厅
+            </Button>
+          </div>
         </div>
 
         {/* 游戏选择 */}
