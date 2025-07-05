@@ -398,8 +398,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const gameId = parseInt(req.params.id);
       const { rtp } = req.body;
       
-      if (rtp < 85 || rtp > 99) {
-        return res.status(400).json({ message: "RTP必须在85%到99%之间" });
+      if (rtp < 75 || rtp > 85) {
+        return res.status(400).json({ message: "RTP必须在75%到85%之间" });
       }
       
       // 更新游戏RTP

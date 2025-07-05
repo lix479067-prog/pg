@@ -84,6 +84,7 @@ Changelog:
 - July 5, 2025. Fortune Tiger Game Logic Enhancement - Implemented fixed payout tables with 3/4/5 symbol combinations, added weighted symbol distribution (Fortune God 5%, Tiger 15%, etc.), integrated Wild and Scatter special symbols with free spin mechanics, added 9 paylines (horizontal/diagonal/V-shape/Z-shape), created backend APIs for adjustable RTP and game settings
 - July 5, 2025. Mobile Authentication Fix - Fixed mobile browser authentication issue by adding Authorization header to all API requests alongside cookie-based auth, ensuring both PC and mobile platforms can authenticate properly
 - July 5, 2025. Admin Panel Authentication - Implemented dedicated admin authentication system with login form directly in /admin route, separate isAdmin middleware for all admin API endpoints, persistent session-based authentication with default credentials (admin/casino888), logout functionality, and automatic session checking on page load
+- July 5, 2025. RTP Control Enhancement - Adjusted RTP range to 75%-85% for tighter control over game returns, removed RTP display from player-facing interfaces (GameCanvas), maintained backend RTP functionality for admin control, implemented comprehensive RTP mechanism through symbol weights and payout tables
 ```
 
 ## User Preferences

@@ -407,7 +407,7 @@ export default function AdminPage() {
               <CardHeader>
                 <CardTitle className="text-yellow-400">RTP (玩家回报率)</CardTitle>
                 <CardDescription className="text-gray-400">
-                  设置游戏的理论回报率，建议范围：85% - 99%
+                  设置游戏的理论回报率，控制范围：75% - 85%
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -416,14 +416,14 @@ export default function AdminPage() {
                   <Slider 
                     value={[rtp]} 
                     onValueChange={([value]) => setRtp(value)}
-                    min={85}
-                    max={99}
+                    min={75}
+                    max={85}
                     step={0.1}
                     className="mt-2"
                   />
                   <div className="flex justify-between text-sm text-gray-400 mt-1">
+                    <span>75%</span>
                     <span>85%</span>
-                    <span>99%</span>
                   </div>
                 </div>
                 <Button 

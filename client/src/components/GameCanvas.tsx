@@ -17,7 +17,7 @@ export default function GameCanvas({ game, onClose }: GameCanvasProps) {
         <div>
           <h2 className="text-lg font-bold text-yellow-400">{game.name}</h2>
           <p className="text-xs text-yellow-300/80">
-            RTP: {game.rtp}% | 投注: {game.minBet}-{game.maxBet}
+            投注: {game.minBet}-{game.maxBet}
           </p>
         </div>
         <Button 
