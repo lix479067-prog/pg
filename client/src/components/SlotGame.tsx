@@ -20,6 +20,8 @@ interface SlotResult {
   lines: number[];
   multiplier: number;
   isBonus: boolean;
+  freeSpins?: number;
+  scatterCount?: number;
 }
 
 interface SpinResponse {
@@ -40,6 +42,8 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [lastWin, setLastWin] = useState<number>(0);
   const [triggerWinBurst, setTriggerWinBurst] = useState(false);
   const [showWinAnimation, setShowWinAnimation] = useState(false);
+  const [freeSpinsCount, setFreeSpinsCount] = useState(0);
+  const [scatterCount, setScatterCount] = useState(0);
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -73,6 +77,14 @@ export default function SlotGame({ game }: SlotGameProps) {
       queryClient.setQueryData(["/api/auth/me"], (oldData: User | undefined) => 
         oldData ? { ...oldData, balance: data.newBalance } : oldData
       );
+      
+      // 更新免费旋转和Scatter数量
+      if (data.result.freeSpins && data.result.freeSpins > 0) {
+        setFreeSpinsCount(prev => prev + data.result.freeSpins!);
+      }
+      if (data.result.scatterCount) {
+        setScatterCount(data.result.scatterCount);
+      }
 
       if (data.isWin) {
         // 播放中奖音效
@@ -99,6 +111,16 @@ export default function SlotGame({ game }: SlotGameProps) {
           setTriggerWinBurst(false);
           setShowWinAnimation(false);
         }, 3000);
+      }
+      
+      // 免费旋转提示
+      const freeSpins = data.result.freeSpins || 0;
+      if (freeSpins > 0) {
+        toast({
+          title: "🧧 触发免费旋转！",
+          description: `您获得了 ${freeSpins} 次免费旋转！`,
+          duration: 5000,
+        });
       }
     },
     onError: (error: Error) => {
@@ -222,6 +244,11 @@ export default function SlotGame({ game }: SlotGameProps) {
                     }}
                   />
                   <span className="text-2xl font-bold">{game.name}</span>
+                  {freeSpinsCount > 0 && (
+                    <span className="ml-2 px-3 py-1 bg-red-600 rounded-full text-yellow-300 text-sm font-bold animate-pulse">
+                      🧧 {freeSpinsCount} 免费
+                    </span>
+                  )}
                   <img 
                     src={gameTheme.symbols[0]} 
                     alt="财神爷" 
@@ -330,32 +357,46 @@ export default function SlotGame({ game }: SlotGameProps) {
                           justifyContent: 'center'
                         }}
                       >
-                        {/* 符号图片 */}
-                        <img 
-                          src={symbol}
-                          alt="symbol"
-                          className={`w-full h-full object-contain transition-transform duration-300 ${
+                        {/* 符号显示 - 支持图片和emoji */}
+                        {symbol === '💰' || symbol === '🧧' ? (
+                          <div className={`text-6xl transition-transform duration-300 ${
                             isWinning ? 'scale-110 winning-symbol' : 'scale-100'
-                          } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
+                          } ${isSpinning ? 'spinning-blur' : ''}`}
                           style={{
                             filter: isWinning 
-                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
-                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
+                              ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2)`
+                              : `drop-shadow(0 4px 8px rgba(0,0,0,0.4))`,
                             transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
-                            width: '95%',
-                            height: '95%',
-                            objectFit: 'contain',
-                            imageRendering: 'crisp-edges'
-                          }}
-                          onError={(e) => {
-                            // 如果图片加载失败，显示默认emoji
-                            console.error('Image failed to load:', symbol);
-                            e.currentTarget.style.display = 'none';
-                          }}
-                          onLoad={() => {
-                            console.log('Image loaded successfully:', symbol);
-                          }}
-                        />
+                          }}>
+                            {symbol}
+                          </div>
+                        ) : (
+                          <img 
+                            src={symbol}
+                            alt="symbol"
+                            className={`w-full h-full object-contain transition-transform duration-300 ${
+                              isWinning ? 'scale-110 winning-symbol' : 'scale-100'
+                            } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
+                            style={{
+                              filter: isWinning 
+                                ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
+                                : `drop-shadow(0 4px 8px rgba(0,0,0,0.4)) contrast(1.1) saturate(1.05)`,
+                              transform: `translateZ(10px) ${isWinning ? 'scale(1.1)' : ''}`,
+                              width: '95%',
+                              height: '95%',
+                              objectFit: 'contain',
+                              imageRendering: 'crisp-edges'
+                            }}
+                            onError={(e) => {
+                              // 如果图片加载失败，显示默认emoji
+                              console.error('Image failed to load:', symbol);
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            onLoad={() => {
+                              console.log('Image loaded successfully:', symbol);
+                            }}
+                          />
+                        )}
                       </div>
                     );
                   })}
@@ -380,6 +421,36 @@ export default function SlotGame({ game }: SlotGameProps) {
               }}
             />
           )}
+        </div>
+
+        {/* 游戏规则按钮 */}
+        <div className="text-center mb-3">
+          <button
+            onClick={() => {
+              toast({
+                title: "🎰 财神老虎游戏规则",
+                description: (
+                  <div className="space-y-2 text-sm">
+                    <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+                    <p>💰 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
+                    <p>🧧 <strong>Scatter分散：</strong>3个以上触发免费旋转</p>
+                    <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+                    <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
+                    <p>🎰 <strong>赔率倍数：</strong>3个符号（5-20倍）4个符号（10-50倍）5个符号（20-200倍）</p>
+                  </div>
+                ),
+                duration: 10000,
+              });
+            }}
+            className="px-4 py-2 text-yellow-300 text-sm font-medium rounded-lg"
+            style={{
+              background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
+              border: '1px solid rgba(255, 215, 0, 0.5)',
+              boxShadow: '0 0 10px rgba(255, 215, 0, 0.3)'
+            }}
+          >
+            📖 游戏规则说明
+          </button>
         </div>
 
         {/* Premium Casino Controls */}

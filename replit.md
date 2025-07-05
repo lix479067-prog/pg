@@ -81,6 +81,7 @@ Changelog:
 - July 5, 2025. Golden Theme Implementation - Applied golden warship background theme across entire interface, enhanced game components with golden borders and 3D text effects, optimized font clarity for mobile devices
 - July 5, 2025. Registration Bonus Removal - Completely removed new user registration bonus (1000 coins), updated both memory storage and database schema to set initial balance to 0.00, removed promotional content from activity center
 - July 5, 2025. Global Transparent Background - Implemented fully transparent sidebar and header backgrounds, integrated golden button graphics across all UI elements, achieved seamless global background penetration throughout entire interface
+- July 5, 2025. Fortune Tiger Game Logic Enhancement - Implemented fixed payout tables with 3/4/5 symbol combinations, added weighted symbol distribution (Fortune God 5%, Tiger 15%, etc.), integrated Wild and Scatter special symbols with free spin mechanics, added 9 paylines (horizontal/diagonal/V-shape/Z-shape), created backend APIs for adjustable RTP and game settings
 ```
 
 ## User Preferences
