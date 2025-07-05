@@ -232,13 +232,13 @@ export default function Header() {
                     backgroundPosition: 'center'
                   }}
                 >
-                  <div className="bg-black/50 backdrop-blur-sm p-6 rounded-lg">
+                  <div className="bg-black/20 backdrop-blur-none p-6 rounded-lg">
                     <DialogHeader>
                       <DialogTitle className="text-white text-center text-lg font-bold">用户登录</DialogTitle>
                     </DialogHeader>
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <Label htmlFor="login-username" className="text-white font-bold">用户名</Label>
+                      <Label htmlFor="login-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">用户名</Label>
                       <Input
                         id="login-username"
                         value={loginForm.username}
@@ -247,7 +247,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="login-password" className="text-white font-bold">密码</Label>
+                      <Label htmlFor="login-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">密码</Label>
                       <Input
                         id="login-password"
                         type="password"
@@ -304,13 +304,13 @@ export default function Header() {
                     backgroundPosition: 'center'
                   }}
                 >
-                  <div className="bg-black/50 backdrop-blur-sm p-6 rounded-lg">
+                  <div className="bg-black/20 backdrop-blur-none p-6 rounded-lg">
                     <DialogHeader>
                       <DialogTitle className="text-white text-center text-lg font-bold">用户注册</DialogTitle>
                     </DialogHeader>
                   <form onSubmit={handleRegister} className="space-y-4">
                     <div>
-                      <Label htmlFor="register-username" className="text-white font-bold">用户名</Label>
+                      <Label htmlFor="register-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">用户名</Label>
                       <Input
                         id="register-username"
                         value={registerForm.username}
@@ -319,7 +319,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-password" className="text-white font-bold">密码</Label>
+                      <Label htmlFor="register-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">密码</Label>
                       <Input
                         id="register-password"
                         type="password"
@@ -329,7 +329,7 @@ export default function Header() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-confirm" className="text-white font-bold">确认密码</Label>
+                      <Label htmlFor="register-confirm" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">确认密码</Label>
                       <Input
                         id="register-confirm"
                         type="password"
