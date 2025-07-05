@@ -209,14 +209,13 @@ export default function Header() {
               <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow"
+                    className="golden-button-active text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow rounded-lg"
                     style={{
                       backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                      backgroundSize: '120% 120%',
+                      backgroundSize: '100% 100%',
                       backgroundPosition: 'center',
                       backgroundRepeat: 'no-repeat',
-                      borderRadius: '0',
-                      minHeight: '50px',
+                      minHeight: '45px',
                       border: 'none',
                       outline: 'none'
                     }}
@@ -225,7 +224,7 @@ export default function Header() {
                   </Button>
                 </DialogTrigger>
                 <DialogContent 
-                  className="bg-cover bg-center bg-no-repeat"
+                  className="bg-cover bg-center bg-no-repeat sm:max-w-[425px] w-[90vw] max-w-[425px]"
                   style={{
                     backgroundImage: 'url(/attached_assets/41620a856d1fae7fb67eccf0bdf098dffaa3ffa21879c-sk9ttV_fw1200_1751732035020.png)',
                     backgroundSize: 'cover',
@@ -258,13 +257,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[60px] sidebar-text-shadow"
+                      className="w-full golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[50px] sidebar-text-shadow rounded-lg"
                       style={{
                         backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                        backgroundSize: '120% 120%',
+                        backgroundSize: '100% 100%',
                         backgroundPosition: 'center',
                         backgroundRepeat: 'no-repeat',
-                        borderRadius: '0',
                         border: 'none',
                         outline: 'none'
                       }}
@@ -280,15 +278,14 @@ export default function Header() {
               <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    className="golden-hexagon-button golden-button text-amber-100 hover:text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow"
+                    className="golden-button text-amber-100 hover:text-white px-4 py-3 lg:px-5 lg:py-4 text-sm lg:text-base font-bold border-0 transition-all duration-300 sidebar-text-shadow rounded-lg"
                     style={{
                       backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                      backgroundSize: '120% 120%',
+                      backgroundSize: '100% 100%',
                       backgroundPosition: 'center',
                       backgroundRepeat: 'no-repeat',
-                      borderRadius: '0',
                       opacity: 0.8,
-                      minHeight: '50px',
+                      minHeight: '45px',
                       border: 'none',
                       outline: 'none'
                     }}
@@ -297,7 +294,7 @@ export default function Header() {
                   </Button>
                 </DialogTrigger>
                 <DialogContent 
-                  className="bg-cover bg-center bg-no-repeat"
+                  className="bg-cover bg-center bg-no-repeat sm:max-w-[425px] w-[90vw] max-w-[425px]"
                   style={{
                     backgroundImage: 'url(/attached_assets/41620a856d1fae7fb67eccf0bdf098dffaa3ffa21879c-sk9ttV_fw1200_1751732035020.png)',
                     backgroundSize: 'cover',
@@ -340,13 +337,12 @@ export default function Header() {
                     </div>
                     <Button 
                       type="submit" 
-                      className="w-full golden-hexagon-button golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[60px] sidebar-text-shadow"
+                      className="w-full golden-button-active text-white font-bold border-0 transition-all duration-300 min-h-[50px] sidebar-text-shadow rounded-lg"
                       style={{
                         backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
-                        backgroundSize: '120% 120%',
+                        backgroundSize: '100% 100%',
                         backgroundPosition: 'center',
                         backgroundRepeat: 'no-repeat',
-                        borderRadius: '0',
                         border: 'none',
                         outline: 'none'
                       }}
