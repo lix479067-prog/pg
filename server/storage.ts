@@ -274,7 +274,27 @@ export class DatabaseStorage implements IStorage {
     ];
 
     for (const gameData of defaultGames) {
-      await this.createGame(gameData);
+      const game = await this.createGame(gameData);
+      
+      // 为财神老虎初始化符号权重和特殊符号概率
+      if (game.name === "财神老虎") {
+        // 初始化符号权重（总和必须为100）
+        const symbolWeights = {
+          '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,  // 财神爷
+          '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': 8,            // 财神像
+          '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': 10,           // 财神跳舞
+          '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': 12,           // 财神云朵
+          '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': 15,           // 老虎
+          '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15, // 福袋
+          '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20, // 红包书
+          '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15  // 红包
+        };
+        
+        await this.setGameSetting(game.id, 'symbolWeights', JSON.stringify(symbolWeights));
+        await this.setGameSetting(game.id, 'wildProbability', '3');     // 默认3% Wild概率
+        await this.setGameSetting(game.id, 'scatterProbability', '2');  // 默认2% Scatter概率
+        await this.setGameSetting(game.id, 'rtp', game.rtp);           // 保存初始RTP到设置中
+      }
     }
   }
 }
@@ -432,7 +452,27 @@ export class MemStorage implements IStorage {
     ];
 
     for (const gameData of defaultGames) {
-      await this.createGame(gameData);
+      const game = await this.createGame(gameData);
+      
+      // 为财神老虎初始化符号权重和特殊符号概率
+      if (game.name === "财神老虎") {
+        // 初始化符号权重（总和必须为100）
+        const symbolWeights = {
+          '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': 5,  // 财神爷
+          '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_optimized.webp': 8,            // 财神像
+          '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_optimized.webp': 10,           // 财神跳舞
+          '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_optimized.webp': 12,           // 财神云朵
+          '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_optimized.webp': 15,           // 老虎
+          '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': 15, // 福袋
+          '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': 20, // 红包书
+          '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 15  // 红包
+        };
+        
+        await this.setGameSetting(game.id, 'symbolWeights', JSON.stringify(symbolWeights));
+        await this.setGameSetting(game.id, 'wildProbability', '3');     // 默认3% Wild概率
+        await this.setGameSetting(game.id, 'scatterProbability', '2');  // 默认2% Scatter概率
+        await this.setGameSetting(game.id, 'rtp', game.rtp);           // 保存初始RTP到设置中
+      }
     }
   }
 
