@@ -144,15 +144,15 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-white border-b-2 border-casino-red h-20 flex items-center px-4 lg:px-6">
+    <header className="bg-white/90 backdrop-blur-sm border-b-2 border-amber-500/70 h-20 flex items-center px-4 lg:px-6 shadow-lg">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
         {/* Logo Section */}
         <div className="flex items-center">
-          <div className="w-12 h-12 lg:w-16 lg:h-16 bg-casino-red border-2 border-casino-red flex items-center justify-center text-white font-bold text-lg lg:text-xl rounded">
-            <span className="text-yellow-400">💰</span>
+          <div className="w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-amber-500 to-amber-600 border-2 border-amber-400 flex items-center justify-center text-white font-bold text-lg lg:text-xl rounded shadow-lg">
+            <span className="text-yellow-200">⚓</span>
           </div>
           <div className="ml-3 lg:ml-4">
-            <h1 className="text-lg lg:text-2xl font-bold casino-red">大富豪电子娱乐城</h1>
+            <h1 className="text-lg lg:text-2xl font-bold text-amber-700">大富豪电子娱乐城</h1>
           </div>
         </div>
         
@@ -163,13 +163,13 @@ export default function Header() {
           ) : user ? (
             <div className="flex items-center space-x-3">
               <div className="text-right">
-                <div className="font-semibold casino-red">{user.username}</div>
-                <div className="text-sm casino-orange">金币: {user.balance}</div>
+                <div className="font-semibold text-amber-700">{user.username}</div>
+                <div className="text-sm text-amber-600">金币: {user.balance}</div>
               </div>
               <Button
                 onClick={() => logoutMutation.mutate()}
                 variant="outline"
-                className="border-casino-red casino-red hover:bg-casino-red hover:text-white"
+                className="border-amber-500 text-amber-700 hover:bg-amber-500 hover:text-white transition-all duration-300"
                 disabled={logoutMutation.isPending}
               >
                 退出

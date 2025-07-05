@@ -17,8 +17,8 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
   ];
 
   const sidebarClasses = `
-    w-32 lg:w-40 bg-white border-r-2 border-casino-red flex-shrink-0
-    ${isOpen ? 'fixed top-20 left-0 h-full z-40 shadow-lg lg:relative lg:top-0' : ''}
+    w-32 lg:w-40 bg-white/90 backdrop-blur-sm border-r-2 border-amber-500/70 flex-shrink-0
+    ${isOpen ? 'fixed top-20 left-0 h-full z-40 shadow-2xl lg:relative lg:top-0' : ''}
   `;
 
   return (
@@ -31,10 +31,10 @@ export default function Sidebar({ currentSection, onSectionChange, isOpen }: Sid
               onClick={() => onSectionChange(item.id)}
               className={`
                 w-full px-2 py-3 lg:px-3 lg:py-4 rounded text-xs lg:text-sm font-medium 
-                transition-colors border border-casino-red
+                transition-all duration-300 border border-amber-500/50 backdrop-blur-sm
                 ${currentSection === item.id 
-                  ? 'bg-casino-red text-white' 
-                  : 'bg-white casino-red hover:bg-casino-bg'
+                  ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-lg border-amber-400' 
+                  : 'bg-white/80 text-amber-800 hover:bg-amber-50/80 hover:border-amber-400 hover:shadow-md'
                 }
               `}
             >

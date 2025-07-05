@@ -29,6 +29,9 @@
   --casino-orange: hsl(21, 90%, 48%);
   --casino-bg: hsl(0, 40%, 98%);
   --casino-border: hsl(0, 73%, 41%);
+  
+  /* Golden Ship Background Theme */
+  --golden-ship-bg: url('/attached_assets/82392f0cf5baf9187bb2409f36a8e13ea2af37083f22c-k3poD0_fw658webp_1751728495659.webp');
 }
 
 .dark {
@@ -93,6 +96,33 @@
   .bg-casino-bg {
     background-color: var(--casino-bg);
   }
+}
+
+/* Global Golden Ship Background Theme */
+body {
+  background: var(--golden-ship-bg) center center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+}
+
+/* Overlay for better content readability */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, 
+    rgba(0, 0, 0, 0.3) 0%, 
+    rgba(139, 0, 0, 0.1) 30%, 
+    rgba(255, 215, 0, 0.05) 60%, 
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* 3D老虎机动画 */

@@ -39,7 +39,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-casino-bg">
+    <div className="min-h-screen">
       <Header />
       
       <div className="flex">
@@ -147,8 +147,6 @@ export default function Home() {
           )}
         </main>
       </div>
-
-
     </div>
   );
 }
