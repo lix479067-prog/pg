@@ -336,25 +336,48 @@ body::before {
   to { transform: translateY(-200%); }
 }
 
-/* Mahjong flip animation */
-@keyframes mahjong-flip {
+/* Mahjong alternating scroll animations */
+@keyframes mahjong-scroll-up {
   0% { 
-    transform: rotateY(0deg) scale(1);
+    transform: translateY(100%);
+    opacity: 0.8;
+  }
+  10% {
     opacity: 1;
   }
-  50% { 
-    transform: rotateY(90deg) scale(0.8);
-    opacity: 0.3;
+  90% {
+    opacity: 1;
   }
   100% { 
-    transform: rotateY(0deg) scale(1);
-    opacity: 1;
+    transform: translateY(-100%);
+    opacity: 0.8;
   }
 }
 
-/* Classes for mahjong flip animation */
-.mahjong-spinning {
-  animation: mahjong-flip 0.8s ease-in-out;
+@keyframes mahjong-scroll-down {
+  0% { 
+    transform: translateY(-100%);
+    opacity: 0.8;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% { 
+    transform: translateY(100%);
+    opacity: 0.8;
+  }
+}
+
+/* Classes for mahjong scroll animation */
+.mahjong-scroll-up {
+  animation: mahjong-scroll-up 1s ease-in-out;
+}
+
+.mahjong-scroll-down {
+  animation: mahjong-scroll-down 1s ease-in-out;
 }
 
 /* Standard spinning blur effect */

@@ -408,12 +408,14 @@ export default function SlotGame({ game }: SlotGameProps) {
               >
                 {/* 单个卷轴 */}
                 <div 
-                  className={`w-full h-full relative transition-transform duration-1000 ease-out ${
-                    isSpinning ? 'animate-spin-reel' : ''
+                  className={`w-full h-full relative ${
+                    isSpinning && game.name === '麻将糊了' 
+                      ? (reelIndex % 2 === 0 ? 'mahjong-scroll-up' : 'mahjong-scroll-down')
+                      : (isSpinning ? 'animate-spin-reel transition-transform duration-1000 ease-out' : '')
                   }`}
                   style={{
                     transformStyle: 'preserve-3d',
-                    transform: isSpinning 
+                    transform: isSpinning && game.name !== '麻将糊了'
                       ? `rotateX(${Math.random() * 3600 + 1800}deg)` 
                       : 'rotateX(0deg)',
                     background: 'linear-gradient(135deg, rgba(0,0,0,0.2), rgba(255,255,255,0.1))',
@@ -477,7 +479,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                             alt="symbol"
                             className={`w-full h-full object-contain transition-transform duration-300 ${
                               isWinningPosition ? 'scale-110 winning-symbol' : 'scale-100'
-                            } ${isSpinning ? (game.name === '麻将糊了' ? 'mahjong-spinning' : 'spinning-blur') : ''} symbol-3d`}
+                            } ${isSpinning && game.name !== '麻将糊了' ? 'spinning-blur' : ''} symbol-3d`}
                             style={{
                               filter: isWinningPosition 
                                 ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
