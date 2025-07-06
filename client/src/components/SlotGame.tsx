@@ -362,19 +362,6 @@ export default function SlotGame({ game }: SlotGameProps) {
                 <span>{gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}</span>
               )}
             </div>
-            {/* Info button for game rules */}
-            {game.name === '麻将糊了' && (
-              <button
-                onClick={() => setShowRules(true)}
-                className="mb-2 text-yellow-400 hover:text-yellow-500 transition-colors text-sm flex items-center justify-center mx-auto"
-                title="游戏规则"
-              >
-                <svg className="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                </svg>
-                <span>游戏规则</span>
-              </button>
-            )}
             <div className="flex justify-between text-sm">
               <span className="flex items-center" style={{ color: gameTheme.symbolStyle.glowColor }}>
                 💰 余额: {user?.balance || '0.00'}
@@ -627,6 +614,23 @@ export default function SlotGame({ game }: SlotGameProps) {
               </div>
               
               <div className="flex flex-wrap justify-center gap-2">
+                {/* Game Rules Button */}
+                {game.name === '麻将糊了' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowRules(true)}
+                    className="text-white text-xs px-2 py-1"
+                    style={{
+                      background: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)',
+                      border: '1px solid rgba(189, 195, 199, 0.8)',
+                      boxShadow: '0 0 10px rgba(189, 195, 199, 0.3), inset 0 0 5px rgba(189, 195, 199, 0.2)',
+                      transform: 'translateZ(2px)'
+                    }}
+                  >
+                    📖 游戏规则说明
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
