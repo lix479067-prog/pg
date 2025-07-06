@@ -98,6 +98,7 @@ Changelog:
 - July 6, 2025. Dynamic Game Rules System - Implemented automatic game rule generation based on symbol IDs and payout tables, all games now display visual-only rules with symbol icons and payouts (no text descriptions), Wild/Scatter shown in English only, supports future games to auto-generate rules
 - July 6, 2025. Performance Optimization - Completed major performance improvements: converted all Mahjong game PNG images to WebP format (90%+ size reduction, from 1.3MB to 47.2KB), synchronized frontend/backend symbol file paths for consistency, removed filter effects during spinning to eliminate color shifting issue, accelerated Mahjong alternating scroll animation (3s→1.2s) for smoother gameplay
 - July 6, 2025. Animation Optimization - Removed unnecessary animations from header components to save resources: disabled ImpressiveEffects win animations, removed pulse animation from gradient overlays, removed bounce animation from game title when winning, significantly reducing GPU usage during gameplay
+- July 6, 2025. Mahjong Win Notification - Added custom win notification for "麻将糊了" game using golden tiger icon, displaying "麻将糊了！" text when winning, similar to Fortune Tiger's win notification system
 ```
 
 ## User Preferences

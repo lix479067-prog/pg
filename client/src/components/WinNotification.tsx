@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import tigerIcon from '@assets/18842fb5e8032d294073f44fab44a28e3529842c20cb6b-GItLIu_1751814739953.png';
+import mahjongTigerIcon from '@assets/18842fb5e8032d294073f44fab44a28e3529842c20cb6b-GItLIu_1751827628589.png';
 
 interface WinNotificationProps {
   show: boolean;
@@ -18,10 +19,14 @@ export default function WinNotification({ show, amount, gameType }: WinNotificat
     }
   }, [show]);
 
-  if (gameType !== '财神老虎') {
+  if (gameType !== '财神老虎' && gameType !== '麻将糊了') {
     // 其他游戏暂时不显示自定义通知
     return null;
   }
+
+  // 根据游戏类型选择图标和文字
+  const icon = gameType === '财神老虎' ? tigerIcon : mahjongTigerIcon;
+  const winText = gameType === '财神老虎' ? '恭喜中奖！' : '麻将糊了！';
 
   return (
     <AnimatePresence>
@@ -34,17 +39,17 @@ export default function WinNotification({ show, amount, gameType }: WinNotificat
           className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50"
         >
           <div className="flex items-center gap-3 px-6 py-4 rounded-lg backdrop-blur-sm bg-transparent">
-            {/* 老虎图标 */}
+            {/* 游戏图标 */}
             <img 
-              src={tigerIcon} 
-              alt="Tiger" 
+              src={icon} 
+              alt="Game Icon" 
               className="w-16 h-16 object-contain"
             />
             
             {/* 中奖文字 */}
             <div className="text-center">
               <h3 className="text-2xl font-bold text-yellow-400 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                恭喜中奖！
+                {winText}
               </h3>
               <p className="text-xl text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
                 您赢得了 ¥{amount.toFixed(2)}！

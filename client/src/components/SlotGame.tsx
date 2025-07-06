@@ -290,7 +290,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         setTimeout(() => playSound.coinDrop(), 500);
         
         // 根据游戏类型显示不同的中奖通知
-        if (game.name === '财神老虎') {
+        if (game.name === '财神老虎' || game.name === '麻将糊了') {
           // 使用自定义通知
           setWinNotificationAmount(data.winAmount);
           setShowWinNotification(true);
