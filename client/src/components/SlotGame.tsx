@@ -446,9 +446,10 @@ export default function SlotGame({ game }: SlotGameProps) {
           backgroundImage: game.name === '麻将糊了' 
             ? `url(/attached_assets/d7d8cf959f1e6fe7225db46ef80bff9df39a49e555005-1vJVJA_fw658webp_1751823700729.webp)`
             : `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
-          backgroundSize: game.name === '麻将糊了' ? '100% 100%' : 'cover',
+          backgroundSize: game.name === '麻将糊了' ? 'auto 100%' : 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
+          backgroundColor: game.name === '麻将糊了' ? '#1a0000' : 'transparent',
           filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
           transition: 'filter 0.5s ease'
         }}
