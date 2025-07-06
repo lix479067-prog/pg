@@ -445,6 +445,8 @@ export default function SlotGame({ game }: SlotGameProps) {
         style={{
           backgroundImage: game.name === '麻将糊了' 
             ? `url(/attached_assets/77cb0a142c1f2e280bf7fd9b30914f4fe7c12e9e19fd8-xnrDTm_fw658webp_1751824766675.webp)`
+            : game.name === '财神老虎'
+            ? `url(/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png)`
             : `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
@@ -463,10 +465,10 @@ export default function SlotGame({ game }: SlotGameProps) {
       <div 
         className="relative z-20 h-full flex flex-col p-4 shadow-2xl"
         style={{
-          background: game.name === '麻将糊了' 
+          background: (game.name === '麻将糊了' || game.name === '财神老虎')
             ? 'linear-gradient(135deg, rgba(0,0,0,0.05) 0%, rgba(139,0,0,0.02) 50%, rgba(0,0,0,0.08) 100%)'
             : 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
-          backdropFilter: game.name === '麻将糊了' ? 'none' : 'blur(4px)',
+          backdropFilter: (game.name === '麻将糊了' || game.name === '财神老虎') ? 'none' : 'blur(4px)',
           border: '2px solid rgba(255, 215, 0, 0.4)',
           boxShadow: '0 0 25px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
           transformStyle: 'preserve-3d'
