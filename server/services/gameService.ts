@@ -80,7 +80,7 @@ class GameService {
     '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png': 10,  // 發 10% (中高价值)
     '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp': 14,  // 凤凰 14% (中价值)
     '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': 16,  // 東 16% (中价值)
-    '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': 18,  // 南 18% (中低价值)
+    '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': 18,  // 蜀 18% (中低价值)
     '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png': 20,  // 九筒 20% (低价值)
     '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp': 22,  // 八万 22% (低价值)
     '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png': 22   // 二饼 22% (低价值)
@@ -445,7 +445,7 @@ class GameService {
       '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': {
         3: 5, 4: 20, 5: 50
       },
-      // 西 (中低价值)
+      // 蜀 (中低价值)
       '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': {
         3: 3, 4: 10, 5: 25
       },

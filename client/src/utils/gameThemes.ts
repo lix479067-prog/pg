@@ -65,7 +65,7 @@ export const gameThemes: Record<string, GameTheme> = {
       // 中等价值符号
       '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp', // 凤凰
       '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png', // 東
-      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png', // 南
+      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png', // 蜀
       // 低价值符号
       '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png', // 九筒
       '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp', // 八万
