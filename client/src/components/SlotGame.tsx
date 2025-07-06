@@ -541,13 +541,13 @@ export default function SlotGame({ game }: SlotGameProps) {
                         <p>🐲 <strong>特殊符号：</strong></p>
                         <div className="flex items-center gap-2 ml-4">
                           <img src="/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png" 
-                               className="w-8 h-8 object-contain" alt="百搭" />
-                          <span>百搭（Wild）- 可替代除"胜"之外的所有符号</span>
+                               className="w-8 h-8 object-contain" alt="Wild" />
+                          <span>Wild - 可替代除 Scatter 之外的所有符号</span>
                         </div>
                         <div className="flex items-center gap-2 ml-4">
                           <img src="/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp" 
-                               className="w-8 h-8 object-contain" alt="胜" />
-                          <span>胜（Scatter）- 3个=10次免费，4个=15次免费，5个=20次免费</span>
+                               className="w-8 h-8 object-contain" alt="Scatter" />
+                          <span>Scatter - 3个=10次免费，4个=15次免费，5个=20次免费</span>
                         </div>
                       </div>
                       
@@ -898,16 +898,16 @@ export default function SlotGame({ game }: SlotGameProps) {
                 <h4 className="text-yellow-300 font-bold mb-2">🎯 特殊符号</h4>
                 <div className="space-y-2">
                   <div className="flex items-center space-x-3">
-                    <img src="/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png" alt="百搭" className="w-12 h-12" />
+                    <img src="/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png" alt="Wild" className="w-12 h-12" />
                     <div>
-                      <span className="font-bold text-yellow-200">百搭符号（Wild）</span>
-                      <p className="text-sm">可替代除"胜"之外的所有符号，帮助您完成获胜组合</p>
+                      <span className="font-bold text-yellow-200">Wild</span>
+                      <p className="text-sm">可替代除 Scatter 之外的所有符号，帮助您完成获胜组合</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-3">
-                    <img src="/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp" alt="胜" className="w-12 h-12" />
+                    <img src="/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp" alt="Scatter" className="w-12 h-12" />
                     <div>
-                      <span className="font-bold text-yellow-200">免费旋转符号（Scatter）</span>
+                      <span className="font-bold text-yellow-200">Scatter</span>
                       <p className="text-sm">出现3个或以上即可触发免费旋转</p>
                       <p className="text-sm">• 3个符号：10次免费旋转</p>
                       <p className="text-sm">• 4个符号：15次免费旋转</p>
