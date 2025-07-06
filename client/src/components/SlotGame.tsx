@@ -11,7 +11,6 @@ import { getGameTheme, getRandomSymbol } from "@/utils/gameThemes";
 import BigWinAnimation from "./BigWinAnimation";
 import WinNotification from "./WinNotification";
 import { preloadImages, addImageLoadListener } from "@/utils/imageOptimizer";
-import Slot3DDemo from "./Slot3DDemo";
 
 interface User {
   id: number;
@@ -211,7 +210,6 @@ export default function SlotGame({ game }: SlotGameProps) {
   const autoSpinTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [spinKey, setSpinKey] = useState(0); // 用于强制重新渲染卷轴
   const [reelAnimating, setReelAnimating] = useState<boolean[]>([false, false, false, false, false]); // 每个卷轴的动画状态
-  const [showDemo3D, setShowDemo3D] = useState(false); // 控制3D演示
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -927,38 +925,6 @@ export default function SlotGame({ game }: SlotGameProps) {
                 <span>{isAutoSpinning ? '停止自动' : '自动旋转'}</span>
               </span>
             </Button>
-            
-            {/* 3D演示按钮 */}
-            <Button
-              onClick={() => setShowDemo3D(true)}
-              size="default"
-              className="relative"
-              style={{
-                background: 'linear-gradient(135deg, #9333ea 0%, #6b21a8 100%)',
-                border: '2px solid rgba(147, 51, 234, 0.9)',
-                borderRadius: '12px',
-                padding: '10px 20px',
-                fontSize: '16px',
-                fontWeight: 'bold',
-                color: '#fff',
-                textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
-                boxShadow: '0 0 25px rgba(147, 51, 234, 0.6), 0 0 40px rgba(107, 33, 168, 0.4)',
-                transform: 'translateZ(5px)',
-                transition: 'all 0.3s ease',
-              }}
-            >
-              <div 
-                className="absolute inset-0 opacity-20"
-                style={{
-                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
-                  animation: 'sweep 2s linear infinite'
-                }}
-              />
-              <span className="flex items-center justify-center space-x-2 relative z-10">
-                <span>🎮</span>
-                <span>3D 演示</span>
-              </span>
-            </Button>
           </div>
         </div>
       </div>
@@ -1070,31 +1036,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         </div>
       )}
 
-      {/* 3D Demo Modal */}
-      {showDemo3D && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-          <div className="bg-black rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto border-4 border-yellow-500">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-2xl font-bold text-yellow-400">3D 老虎机演示</h3>
-              <button
-                onClick={() => setShowDemo3D(false)}
-                className="text-yellow-400 hover:text-yellow-500"
-              >
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-            
-            <div className="text-white text-center mb-4">
-              <p className="text-lg mb-2">使用 CSS 3D Transform 实现的圆柱形卷轴效果</p>
-              <p className="text-sm text-gray-400">点击下方的旋转按钮查看 3D 效果</p>
-            </div>
-            
-            <Slot3DDemo />
-          </div>
-        </div>
-      )}
+
     </div>
   );
 }

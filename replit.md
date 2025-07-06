@@ -99,6 +99,7 @@ Changelog:
 - July 6, 2025. Performance Optimization - Completed major performance improvements: converted all Mahjong game PNG images to WebP format (90%+ size reduction, from 1.3MB to 47.2KB), synchronized frontend/backend symbol file paths for consistency, removed filter effects during spinning to eliminate color shifting issue, accelerated Mahjong alternating scroll animation (3s→1.2s) for smoother gameplay
 - July 6, 2025. Animation Optimization - Removed unnecessary animations from header components to save resources: disabled ImpressiveEffects win animations, removed pulse animation from gradient overlays, removed bounce animation from game title when winning, significantly reducing GPU usage during gameplay
 - July 6, 2025. Mahjong Win Notification - Added custom win notification for "麻将糊了" game using golden tiger icon, displaying "麻将糊了！" text when winning, similar to Fortune Tiger's win notification system
+- July 6, 2025. 3D Demo Feature - Created CSS 3D cylindrical reel demo component (Slot3DDemo.tsx) showcasing potential visual upgrade using pure CSS transforms, added and then removed 3D demo button per user request, maintaining focus on performance and stability
 ```
 
 ## User Preferences
