@@ -34,7 +34,21 @@ class GameService {
       '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp',  // 红包书 (中低价值)
       '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp'   // 红包 (基础价值)
     ],
-    '麻将糊了': ['🀄', '🀅', '🀆', '一万', '九万', '一条', '九条', '一筒', '九筒', '东风'],
+    '麻将糊了': [
+      // 高价值符号
+      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png', // 胡 - 最高价值
+      '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg', // 雀
+      '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp', // 中
+      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png', // 發
+      // 中等价值符号
+      '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp', // 凤凰
+      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png', // 東
+      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png', // 南
+      // 低价值符号
+      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png', // 九筒
+      '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp', // 八万
+      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png' // 二饼
+    ],
     '甜蜜糖果': ['🍭', '🍬', '🧁', '🍰', '🍩', '🍪', '🍫', '🎂'],
     '黄金凤凰': ['🦅', '🔥', '☀️', '⭐', '💫', '✨', '🌟', '💥'],
     '熊猫财富': ['🐼', '🎋', '🍃', '🌿', '🥢', '🍱', '🍵', '🎎'],
@@ -54,7 +68,36 @@ class GameService {
     '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': 22   // 红包 22% (低价值)
   };
   
+  // 麻将糊了符号权重 (适合75%-85% RTP的权重分配)
+  private mahjongWeights: Record<string, number> = {
+    '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png': 3,   // 胡 3% (最高价值)
+    '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg': 5,   // 雀 5% (高价值)
+    '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp': 8,   // 中 8% (高价值)
+    '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png': 10,  // 發 10% (中高价值)
+    '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp': 14,  // 凤凰 14% (中价值)
+    '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': 16,  // 東 16% (中价值)
+    '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': 18,  // 南 18% (中低价值)
+    '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png': 20,  // 九筒 20% (低价值)
+    '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp': 22,  // 八万 22% (低价值)
+    '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png': 22   // 二饼 22% (低价值)
+  };
+  
   private fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦀', '🐳', '🐬'];
+  
+  // 根据符号判断游戏类型
+  private getGameNameBySymbol(symbols: string[]): string {
+    for (const symbol of symbols) {
+      if (symbol && !symbol.startsWith('/attached_assets/678ebf33') && !symbol.startsWith('/attached_assets/c7ee84bc')) { // 忽略Wild和Scatter
+        if (this.gameSymbols['麻将糊了'].includes(symbol)) {
+          return '麻将糊了';
+        }
+        if (this.gameSymbols['财神老虎'].includes(symbol)) {
+          return '财神老虎';
+        }
+      }
+    }
+    return 'default';
+  }
   
   // 根据权重选择符号
   private getWeightedSymbol(symbols: string[], weights?: Record<string, number>): string {
@@ -75,10 +118,13 @@ class GameService {
 
   async playSlotGame(game: Game, betAmount: number, gameSettings?: any[]): Promise<SlotResult> {
     const isFortuneTiger = game.name === '财神老虎';
+    const isMahjong = game.name === '麻将糊了';
     const gameSymbols = this.gameSymbols[game.name] || this.gameSymbols['default'];
     
     // 从数据库设置中获取权重和特殊符号概率
-    let symbolWeights = this.fortuneTigerWeights;
+    let symbolWeights = isFortuneTiger ? this.fortuneTigerWeights : 
+                       isMahjong ? this.mahjongWeights : 
+                       this.fortuneTigerWeights;
     let wildProbability = 3; // 默认3%
     let scatterProbability = 2; // 默认2%
     
@@ -292,7 +338,13 @@ class GameService {
       
       // 如果全是Wild，使用最高价值符号
       if (!actualSymbol) {
-        actualSymbol = '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp';
+        // 根据游戏类型选择最高价值符号
+        const gameName = this.getGameNameBySymbol(symbols);
+        if (gameName === '麻将糊了') {
+          actualSymbol = '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png'; // 胡
+        } else {
+          actualSymbol = '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp'; // 财神爷
+        }
       }
       
       // 计算连续匹配数
@@ -361,6 +413,48 @@ class GameService {
       },
       // 红包 (基础价值)
       '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': {
+        3: 2, 4: 5, 5: 10
+      },
+      
+      // 麻将糊了符号赔付表
+      // 胡 (最高价值)
+      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png': {
+        3: 50, 4: 200, 5: 500
+      },
+      // 雀 (高价值)
+      '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg': {
+        3: 20, 4: 80, 5: 200
+      },
+      // 中 (高价值)
+      '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp': {
+        3: 15, 4: 60, 5: 150
+      },
+      // 發 (中高价值)
+      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png': {
+        3: 10, 4: 40, 5: 100
+      },
+      // 凤凰 (中价值)
+      '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp': {
+        3: 8, 4: 30, 5: 80
+      },
+      // 東 (中价值)
+      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': {
+        3: 5, 4: 20, 5: 50
+      },
+      // 南 (中低价值)
+      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': {
+        3: 3, 4: 10, 5: 25
+      },
+      // 九筒 (低价值)
+      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png': {
+        3: 2, 4: 5, 5: 10
+      },
+      // 八万 (低价值)
+      '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp': {
+        3: 2, 4: 5, 5: 10
+      },
+      // 二饼 (低价值)
+      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png': {
         3: 2, 4: 5, 5: 10
       }
     };
