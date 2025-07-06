@@ -373,11 +373,11 @@ body::before {
 
 /* Classes for mahjong scroll animation */
 .mahjong-scroll-up {
-  animation: mahjong-scroll-up 1s ease-in-out;
+  animation: mahjong-scroll-up 2.5s ease-in-out;
 }
 
 .mahjong-scroll-down {
-  animation: mahjong-scroll-down 1s ease-in-out;
+  animation: mahjong-scroll-down 2.5s ease-in-out;
 }
 
 /* Standard spinning blur effect */
