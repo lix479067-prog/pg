@@ -554,42 +554,42 @@ export default function SlotGame({ game }: SlotGameProps) {
                       <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
                       
                       <div className="space-y-1">
-                        <p>💰 <strong>投注1金币的赔付金额：</strong></p>
+                        <p>💰 <strong>投注¥1的赔付金额：</strong></p>
                         <div className="ml-4 space-y-1 text-xs">
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=50金币 | 4个=200金币 | 5个=500金币</span>
+                            <span>3个=¥50 | 4个=¥200 | 5个=¥500</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=20金币 | 4个=80金币 | 5个=200金币</span>
+                            <span>3个=¥20 | 4个=¥80 | 5个=¥200</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=15金币 | 4个=60金币 | 5个=150金币</span>
+                            <span>3个=¥15 | 4个=¥60 | 5个=¥150</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=10金币 | 4个=40金币 | 5个=100金币</span>
+                            <span>3个=¥10 | 4个=¥40 | 5个=¥100</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=8金币 | 4个=30金币 | 5个=80金币</span>
+                            <span>3个=¥8 | 4个=¥30 | 5个=¥80</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=5金币 | 4个=20金币 | 5个=50金币</span>
+                            <span>3个=¥5 | 4个=¥20 | 5个=¥50</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>3个=3金币 | 4个=10金币 | 5个=25金币</span>
+                            <span>3个=¥3 | 4个=¥10 | 5个=¥25</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <div className="flex gap-1">
@@ -600,7 +600,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                               <img src="/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png" 
                                    className="w-6 h-6 object-contain" />
                             </div>
-                            <span>3个=2金币 | 4个=5金币 | 5个=10金币</span>
+                            <span>3个=¥2 | 4个=¥5 | 5个=¥10</span>
                           </div>
                         </div>
                       </div>
@@ -620,16 +620,16 @@ export default function SlotGame({ game }: SlotGameProps) {
                       <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
                       <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
                       <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
-                      <p>💰 <strong>投注1金币的赔付金额：</strong></p>
+                      <p>💰 <strong>投注¥1的赔付金额：</strong></p>
                       <p className="ml-4 text-xs">
-                        财神爷：3个=50金币 | 4个=200金币 | 5个=500金币<br/>
-                        财神像：3个=20金币 | 4个=80金币 | 5个=200金币<br/>
-                        财神舞：3个=15金币 | 4个=60金币 | 5个=150金币<br/>
-                        财神云：3个=10金币 | 4个=40金币 | 5个=100金币<br/>
-                        老虎：3个=8金币 | 4个=30金币 | 5个=80金币<br/>
-                        福袋：3个=5金币 | 4个=20金币 | 5个=50金币<br/>
-                        红包书：3个=3金币 | 4个=10金币 | 5个=25金币<br/>
-                        红包：3个=2金币 | 4个=5金币 | 5个=10金币
+                        财神爷：3个=¥50 | 4个=¥200 | 5个=¥500<br/>
+                        财神像：3个=¥20 | 4个=¥80 | 5个=¥200<br/>
+                        财神舞：3个=¥15 | 4个=¥60 | 5个=¥150<br/>
+                        财神云：3个=¥10 | 4个=¥40 | 5个=¥100<br/>
+                        老虎：3个=¥8 | 4个=¥30 | 5个=¥80<br/>
+                        福袋：3个=¥5 | 4个=¥20 | 5个=¥50<br/>
+                        红包书：3个=¥3 | 4个=¥10 | 5个=¥25<br/>
+                        红包：3个=¥2 | 4个=¥5 | 5个=¥10
                       </p>
                     </div>
                   ),
@@ -689,7 +689,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                   transform: 'translateZ(3px)'
                 }}
               >
-                <label className="text-yellow-300 text-sm font-bold">💰 投注金额:</label>
+                <label className="text-yellow-300 text-sm font-bold">💰 投注金额 (¥):</label>
                 <Input
                   type="number"
                   value={betAmount}
