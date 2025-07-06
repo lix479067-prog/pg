@@ -241,7 +241,7 @@ export class DatabaseStorage implements IStorage {
         imageUrl: "https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       },
       {
-        name: "龙之宝藏",
+        name: "麻将糊了",
         type: "slot",
         category: "pg",
         rtp: "97.20",
@@ -655,7 +655,7 @@ export class MemStorage implements IStorage {
         imageUrl: "https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
       },
       {
-        name: "龙之宝藏",
+        name: "麻将糊了",
         type: "slot",
         category: "pg",
         rtp: "97.20",

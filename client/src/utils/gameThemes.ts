@@ -53,9 +53,9 @@ export const gameThemes: Record<string, GameTheme> = {
     }
   },
 
-  // 龙之宝藏主题
-  '龙之宝藏': {
-    name: '龙之宝藏',
+  // 麻将糊了主题
+  '麻将糊了': {
+    name: '麻将糊了',
     symbols: ['🐲', '⚔️', '🛡️', '👑', '💍', '🗡️', '🏰', '🔥'],
     background: {
       primary: 'linear-gradient(135deg, #4B0082 0%, #8B008B 50%, #DC143C 100%)',
