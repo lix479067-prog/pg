@@ -122,14 +122,14 @@ const generateGameRules = (gameName: string) => {
           <p>🐲 <strong>特殊符号：</strong></p>
           {gameConfig.wildSymbol && (
             <div className="flex items-center gap-2 ml-4">
-              <img src={gameConfig.wildSymbol} className="w-8 h-8 object-contain" alt="Wild" />
+              <img src={gameConfig.wildSymbol} className="w-10 h-10 object-contain" alt="Wild" />
               <span>Wild - 可替代除 Scatter 之外的所有符号</span>
             </div>
           )}
           {gameConfig.scatterSymbol && (
             <div className="flex items-center gap-2 ml-4">
-              <img src={gameConfig.scatterSymbol} className="w-8 h-8 object-contain" alt="Scatter" />
-              <span>Scatter - 3个=10次免费，4个=15次免费，5个=20次免费</span>
+              <img src={gameConfig.scatterSymbol} className="w-10 h-10 object-contain" alt="Scatter" />
+              <span>Scatter - 3=10次免费，4=15次免费，5=20次免费</span>
             </div>
           )}
         </div>
@@ -149,13 +149,13 @@ const generateGameRules = (gameName: string) => {
                   <div key={symbol} className="flex items-center gap-2">
                     <div className="flex gap-1">
                       <img src="/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png" 
-                           className="w-6 h-6 object-contain" />
+                           className="w-8 h-8 object-contain" />
                       <img src="/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp" 
-                           className="w-6 h-6 object-contain" />
+                           className="w-8 h-8 object-contain" />
                       <img src="/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png" 
-                           className="w-6 h-6 object-contain" />
+                           className="w-8 h-8 object-contain" />
                     </div>
-                    <span>3个=¥{payout[3]} | 4个=¥{payout[4]} | 5个=¥{payout[5]}</span>
+                    <span>3=¥{payout[3]} | 4=¥{payout[4]} | 5=¥{payout[5]}</span>
                   </div>
                 );
               }
@@ -167,11 +167,11 @@ const generateGameRules = (gameName: string) => {
                 <div key={symbol} className="flex items-center gap-2">
                   <div className="flex gap-1">
                     <img src="/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png" 
-                         className="w-6 h-6 object-contain" />
+                         className="w-8 h-8 object-contain" />
                     <img src="/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp" 
-                         className="w-6 h-6 object-contain" />
+                         className="w-8 h-8 object-contain" />
                   </div>
-                  <span>3个=¥2 | 4个=¥5 | 5个=¥10</span>
+                  <span>3=¥2 | 4=¥5 | 5=¥10</span>
                 </div>
               );
             }
@@ -180,8 +180,8 @@ const generateGameRules = (gameName: string) => {
             }
             return (
               <div key={symbol} className="flex items-center gap-2">
-                <img src={symbol} className="w-6 h-6 object-contain" />
-                <span>3个=¥{payout[3]} | 4个=¥{payout[4]} | 5个=¥{payout[5]}</span>
+                <img src={symbol} className="w-8 h-8 object-contain" />
+                <span>3=¥{payout[3]} | 4=¥{payout[4]} | 5=¥{payout[5]}</span>
               </div>
             );
           })}
