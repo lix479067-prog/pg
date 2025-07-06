@@ -477,7 +477,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                             alt="symbol"
                             className={`w-full h-full object-contain transition-transform duration-300 ${
                               isWinningPosition ? 'scale-110 winning-symbol' : 'scale-100'
-                            } ${isSpinning ? 'spinning-blur' : ''} symbol-3d`}
+                            } ${isSpinning ? (game.name === '麻将糊了' ? 'mahjong-spinning' : 'spinning-blur') : ''} symbol-3d`}
                             style={{
                               filter: isWinningPosition 
                                 ? `drop-shadow(0 0 15px ${gameTheme.background.accent}) brightness(1.2) contrast(1.1) saturate(1.2)`
