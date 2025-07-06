@@ -72,20 +72,20 @@ export const gameThemes: Record<string, GameTheme> = {
       '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png' // 二饼
     ],
     background: {
-      primary: 'linear-gradient(135deg, #4B0082 0%, #8B008B 50%, #DC143C 100%)',
-      secondary: 'linear-gradient(45deg, #000000 0%, #4B0082 100%)',
-      accent: '#8B008B'
+      primary: 'linear-gradient(135deg, #B8860B 0%, #FFD700 50%, #FFA500 100%)',
+      secondary: 'linear-gradient(45deg, #000000 0%, #B8860B 100%)',
+      accent: '#FFD700'
     },
     reelBackground: 'linear-gradient(135deg, #000000 0%, #2F2F4F 100%)',
     frameStyle: {
-      border: '6px solid #8B008B',
-      shadow: '0 0 40px rgba(139, 0, 139, 0.8)',
-      glow: '0 0 60px #8B008B, inset 0 0 30px rgba(139, 0, 139, 0.3)'
+      border: '6px solid #FFD700',
+      shadow: '0 0 40px rgba(255, 215, 0, 0.8)',
+      glow: '0 0 60px #FFD700, inset 0 0 30px rgba(255, 215, 0, 0.3)'
     },
     symbolStyle: {
       size: 46,
-      shadowColor: '#4B0082',
-      glowColor: '#8B008B'
+      shadowColor: '#B8860B',
+      glowColor: '#FFD700'
     }
   },
 
