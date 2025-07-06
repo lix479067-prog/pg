@@ -559,37 +559,37 @@ export default function SlotGame({ game }: SlotGameProps) {
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>胡字：3个=50元 | 4个=200元 | 5个=500元</span>
+                            <span>3个=50元 | 4个=200元 | 5个=500元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg" 
                                  className="w-6 h-6 object-contain" />
-                            <span>雀牌：3个=20元 | 4个=80元 | 5个=200元</span>
+                            <span>3个=20元 | 4个=80元 | 5个=200元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp" 
                                  className="w-6 h-6 object-contain" />
-                            <span>中牌：3个=15元 | 4个=60元 | 5个=150元</span>
+                            <span>3个=15元 | 4个=60元 | 5个=150元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>發牌：3个=10元 | 4个=40元 | 5个=100元</span>
+                            <span>3个=10元 | 4个=40元 | 5个=100元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp" 
                                  className="w-6 h-6 object-contain" />
-                            <span>凤凰：3个=8元 | 4个=30元 | 5个=80元</span>
+                            <span>3个=8元 | 4个=30元 | 5个=80元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>東牌：3个=5元 | 4个=20元 | 5个=50元</span>
+                            <span>3个=5元 | 4个=20元 | 5个=50元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <img src="/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png" 
                                  className="w-6 h-6 object-contain" />
-                            <span>蜀字：3个=3元 | 4个=10元 | 5个=25元</span>
+                            <span>3个=3元 | 4个=10元 | 5个=25元</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <div className="flex gap-1">
@@ -600,7 +600,7 @@ export default function SlotGame({ game }: SlotGameProps) {
                               <img src="/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png" 
                                    className="w-6 h-6 object-contain" />
                             </div>
-                            <span>数字牌（筒/万/饼）：3个=2元 | 4个=5元 | 5个=10元</span>
+                            <span>3个=2元 | 4个=5元 | 5个=10元</span>
                           </div>
                         </div>
                       </div>
