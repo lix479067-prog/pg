@@ -1,30 +1,30 @@
-import { createContext, useContext, useState, ReactNode } from "react";
-import { Game } from "@shared/schema";
+import { createContext, ReactNode, useContext, useState } from "react";
 
+// Simplified context for external game integration
 interface GameContextType {
-  currentGame: Game | null;
-  openGame: (game: Game) => void;
+  currentGameId: string | null;
+  openGame: (gameId: string) => void;
   closeGame: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [currentGame, setCurrentGame] = useState<Game | null>(null);
+  const [currentGameId, setCurrentGameId] = useState<string | null>(null);
 
-  const openGame = (game: Game) => {
-    console.log("Opening game in GameContext:", game.name);
-    setCurrentGame(game);
-    console.log("Current game set to:", game);
+  const openGame = (gameId: string) => {
+    console.log("Opening external game:", gameId);
+    setCurrentGameId(gameId);
+    // Future: This will trigger iframe loading or redirect to external game
   };
 
   const closeGame = () => {
-    console.log("Closing game in GameContext");
-    setCurrentGame(null);
+    console.log("Closing game");
+    setCurrentGameId(null);
   };
 
   return (
-    <GameContext.Provider value={{ currentGame, openGame, closeGame }}>
+    <GameContext.Provider value={{ currentGameId, openGame, closeGame }}>
       {children}
     </GameContext.Provider>
   );
@@ -32,7 +32,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
 export function useGameState() {
   const context = useContext(GameContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useGameState must be used within a GameProvider");
   }
   return context;

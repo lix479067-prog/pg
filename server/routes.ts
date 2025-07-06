@@ -3,10 +3,19 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
-import { insertUserSchema, insertGameRoundSchema } from "@shared/schema";
-import { gameService } from "./services/gameService";
-import { winRateController } from "./services/winRateController";
+import { insertUserSchema } from "@shared/schema";
 import crypto from "crypto";
+
+// 扩展session类型
+declare module 'express-session' {
+  interface SessionData {
+    userId?: number;
+    token?: string;
+    isAdmin?: boolean;
+    adminId?: string | null;
+    adminToken?: string;
+  }
+}
 
 function generateToken(): string {
   return crypto.randomBytes(32).toString('hex');
@@ -222,267 +231,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Game routes
-  app.get('/api/games', async (req, res) => {
+  // User credit history
+  app.get('/api/user/credit-history', isAuthenticated, async (req: any, res) => {
     try {
-      const category = req.query.category as string;
-      const games = category 
-        ? await storage.getGamesByCategory(category)
-        : await storage.getAllGames();
-      res.json(games);
-    } catch (error) {
-      res.status(500).json({ message: "获取游戏列表失败" });
-    }
-  });
-
-  app.get('/api/games/:id', async (req, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const game = await storage.getGame(gameId);
-      if (!game) {
-        return res.status(404).json({ message: "游戏不存在" });
-      }
-      res.json(game);
-    } catch (error) {
-      res.status(500).json({ message: "获取游戏失败" });
-    }
-  });
-
-  // Game play routes
-  app.post('/api/games/:id/spin', isAuthenticated, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { betAmount, useFreeSpins } = req.body;
-
-      if (!betAmount || parseFloat(betAmount) <= 0) {
-        return res.status(400).json({ message: "投注金额无效" });
-      }
-
-      const user = await storage.getUser(req.userId);
-      const game = await storage.getGame(gameId);
-
-      if (!user || !game) {
-        return res.status(404).json({ message: "用户或游戏不存在" });
-      }
-
-      // 如果不是免费旋转，检查余额
-      if (!useFreeSpins && parseFloat(user.balance) < parseFloat(betAmount)) {
-        return res.status(400).json({ message: "余额不足" });
-      }
-
-      // 获取游戏设置
-      const gameSettings = await storage.getGameSettings(gameId);
-      
-      // Generate game result with win rate control
-      const result = await gameService.playSlotGame(game, parseFloat(betAmount), gameSettings);
-      const winAmount = winRateController.calculateWinAmount(game, parseFloat(betAmount), result);
-      
-      // 调试0.03元问题
-      if (winAmount > 0 && winAmount < 0.5) {
-        console.log('异常低赔付追踪:', {
-          betAmount,
-          multiplier: result.multiplier,
-          lines: result.lines,
-          winAmount,
-          reels: result.reels.map(r => r.map(s => s.substring(s.lastIndexOf('/') + 1, s.lastIndexOf('.'))).join(',')).join(' | ')
-        });
-      }
-
-      // Update user balance
-      // 如果是免费旋转，不扣除投注金额
-      const balanceChange = useFreeSpins ? winAmount : winAmount - parseFloat(betAmount);
-      const newBalance = (parseFloat(user.balance) + balanceChange).toFixed(2);
-      await storage.updateUserBalance(req.userId, newBalance);
-
-      // Record game round
-      await storage.createGameRound({
-        userId: req.userId,
-        gameId,
-        betAmount,
-        winAmount: winAmount.toFixed(2),
-        result: JSON.stringify(result)
-      });
-
-      res.json({
-        result,
-        winAmount,
-        newBalance,
-        isWin: winAmount > 0
-      });
-    } catch (error) {
-      console.error('Spin error:', error);
-      res.status(500).json({ message: "游戏错误" });
-    }
-  });
-
-  app.post('/api/games/:id/fish', isAuthenticated, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { betAmount, targetFish } = req.body;
-
-      const user = await storage.getUser(req.userId);
-      const game = await storage.getGame(gameId);
-
-      if (!user || !game) {
-        return res.status(404).json({ message: "用户或游戏不存在" });
-      }
-
-      if (parseFloat(user.balance) < parseFloat(betAmount)) {
-        return res.status(400).json({ message: "余额不足" });
-      }
-
-      // Generate fishing game result
-      const result = await gameService.playFishingGame(game, parseFloat(betAmount), targetFish);
-      const winAmount = winRateController.calculateWinAmount(game, parseFloat(betAmount), result);
-
-      // Update user balance
-      const newBalance = (parseFloat(user.balance) - parseFloat(betAmount) + winAmount).toFixed(2);
-      await storage.updateUserBalance(req.userId, newBalance);
-
-      // Record game round
-      await storage.createGameRound({
-        userId: req.userId,
-        gameId,
-        betAmount,
-        winAmount: winAmount.toFixed(2),
-        result: JSON.stringify(result)
-      });
-
-      res.json({
-        result,
-        winAmount,
-        newBalance,
-        isWin: winAmount > 0
-      });
-    } catch (error) {
-      console.error('Fish game error:', error);
-      res.status(500).json({ message: "游戏错误" });
-    }
-  });
-
-  // User history
-  app.get('/api/user/history', isAuthenticated, async (req: any, res) => {
-    try {
-      const rounds = await storage.getUserGameRounds(req.userId, 20);
-      res.json(rounds);
+      const history = await storage.getUserCreditHistory(req.userId, 20);
+      res.json(history);
     } catch (error) {
       res.status(500).json({ message: "获取历史记录失败" });
     }
   });
 
-  // 游戏设置管理 API (需要管理员权限)
-  app.get('/api/admin/games/:id/settings', isAdmin, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const settings = await storage.getGameSettings(gameId);
-      
-      // 获取当前游戏信息
-      const game = await storage.getGame(gameId);
-      if (!game) {
-        return res.status(404).json({ message: "游戏不存在" });
-      }
-      
-      res.json({
-        game,
-        settings,
-        currentRtp: game.rtp
-      });
-    } catch (error) {
-      res.status(500).json({ message: "获取游戏设置失败" });
-    }
-  });
-  
-  // 更新游戏RTP
-  app.post('/api/admin/games/:id/rtp', isAdmin, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { rtp } = req.body;
-      
-      if (rtp < 75 || rtp > 85) {
-        return res.status(400).json({ message: "RTP必须在75%到85%之间" });
-      }
-      
-      // 更新游戏RTP
-      await storage.setGameSetting(gameId, 'rtp', rtp.toString());
-      winRateController.setGameRtp(gameId, rtp);
-      
-      res.json({ message: "RTP更新成功", rtp });
-    } catch (error) {
-      res.status(500).json({ message: "更新RTP失败" });
-    }
-  });
-  
-  // 更新符号权重
-  app.post('/api/admin/games/:id/weights', isAdmin, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { weights } = req.body;
-      
-      // 验证权重总和
-      const totalWeight = Object.values(weights).reduce((sum: number, w: any) => sum + w, 0);
-      if (totalWeight !== 100) {
-        return res.status(400).json({ message: "权重总和必须等于100" });
-      }
-      
-      await storage.setGameSetting(gameId, 'symbolWeights', JSON.stringify(weights));
-      res.json({ message: "权重更新成功", weights });
-    } catch (error) {
-      res.status(500).json({ message: "更新权重失败" });
-    }
-  });
-  
-  // 更新特殊符号概率
-  app.post('/api/admin/games/:id/special-symbols', isAdmin, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { wildProbability, scatterProbability } = req.body;
-      
-      // 验证概率范围
-      if (wildProbability < 0 || wildProbability > 10 || scatterProbability < 0 || scatterProbability > 10) {
-        return res.status(400).json({ message: "概率必须在0%到10%之间" });
-      }
-      
-      await storage.setGameSetting(gameId, 'wildProbability', wildProbability.toString());
-      await storage.setGameSetting(gameId, 'scatterProbability', scatterProbability.toString());
-      
-      res.json({ 
-        message: "特殊符号概率更新成功", 
-        wildProbability,
-        scatterProbability
-      });
-    } catch (error) {
-      res.status(500).json({ message: "更新特殊符号概率失败" });
-    }
-  });
 
-  // 更新赔付表
-  app.post('/api/admin/games/:id/payouts', isAdmin, async (req: any, res) => {
-    try {
-      const gameId = parseInt(req.params.id);
-      const { payouts } = req.body;
-      
-      // 获取现有的赔付表
-      const gameSettings = await storage.getGameSettings(gameId);
-      const payoutSetting = gameSettings.find(s => s.setting === 'payoutTable');
-      let existingPayouts = {};
-      
-      if (payoutSetting) {
-        try {
-          existingPayouts = JSON.parse(payoutSetting.value);
-        } catch (e) {
-          console.error('Failed to parse existing payouts:', e);
-        }
-      }
-      
-      // 合并新的赔付数据和现有数据
-      const mergedPayouts = { ...existingPayouts, ...payouts };
-      
-      await storage.setGameSetting(gameId, 'payoutTable', JSON.stringify(mergedPayouts));
-      res.json({ message: "赔付表更新成功", payouts: mergedPayouts });
-    } catch (error) {
-      res.status(500).json({ message: "更新赔付表失败" });
-    }
-  });
 
   // 获取团队报表
   app.get('/api/admin/report', isAdmin, async (req: any, res) => {
@@ -538,17 +297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 获取用户每日统计
-  app.get('/api/admin/users/:id/daily-stats', isAdmin, async (req: any, res) => {
-    try {
-      const userId = parseInt(req.params.id);
-      const date = req.query.date ? new Date(req.query.date) : new Date();
-      const stats = await storage.getUserDailyStats(userId, date);
-      res.json(stats);
-    } catch (error) {
-      res.status(500).json({ message: "获取用户统计失败" });
-    }
-  });
+
 
   // 获取用户充值记录
   app.get('/api/admin/users/:id/recharges', isAdmin, async (req: any, res) => {

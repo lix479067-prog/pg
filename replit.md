@@ -70,6 +70,14 @@ The application is configured for Replit deployment with:
 
 The Vite configuration includes Replit-specific plugins for development and the Express server is set up to serve the built React application in production.
 
+## Current Status
+
+The application is transitioning from internal game development to external PG game API integration. All internal game code has been removed in preparation for implementing:
+- External game iframe embedding
+- API webhook callbacks for game data
+- SSO authentication for external games
+- Unified reporting for external game transactions
+
 ## Changelog
 
 ```
@@ -100,6 +108,7 @@ Changelog:
 - July 6, 2025. Animation Optimization - Removed unnecessary animations from header components to save resources: disabled ImpressiveEffects win animations, removed pulse animation from gradient overlays, removed bounce animation from game title when winning, significantly reducing GPU usage during gameplay
 - July 6, 2025. Mahjong Win Notification - Added custom win notification for "麻将糊了" game using golden tiger icon, displaying "麻将糊了！" text when winning, similar to Fortune Tiger's win notification system
 - July 6, 2025. 3D Demo Feature - Created CSS 3D cylindrical reel demo component (Slot3DDemo.tsx) showcasing potential visual upgrade using pure CSS transforms, added and then removed 3D demo button per user request, maintaining focus on performance and stability
+- July 6, 2025. Major Architecture Shift - Complete pivot from internal game development to external PG game API integration, removed all internal game code including SlotGame, GameCanvas, game services, and game-related APIs, updated GameContext for external game integration, prepared platform for iframe embedding and webhook callbacks
 ```
 
 ## User Preferences

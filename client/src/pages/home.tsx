@@ -2,7 +2,7 @@ import { useState } from "react";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
-import GameCanvas from "@/components/GameCanvas";
+
 import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -10,12 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 export default function Home() {
   const [currentSection, setCurrentSection] = useState("pg");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { currentGame, closeGame } = useGameState();
+  const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
 
   // Debug current game state
-  console.log("Home component - currentGame:", currentGame?.name || "null");
+  console.log("Home component - currentGameId:", currentGameId || "null");
 
   const handleSectionChange = (section: string) => {
     console.log("Section change requested:", section, "isAuthenticated:", isAuthenticated);
@@ -51,14 +51,8 @@ export default function Home() {
         />
         
         <main className="flex-1 p-4 lg:p-6 bg-transparent">
-          {currentGame ? (
-            <GameCanvas 
-              game={currentGame}
-              onClose={closeGame}
-            />
-          ) : (
-            <>
-              {/* Section Header */}
+          <>
+            {/* Section Header */}
               <div className="mb-6">
                 <h2 
                   className="text-xl lg:text-2xl font-bold mb-2"
@@ -176,7 +170,6 @@ export default function Home() {
 
 
             </>
-          )}
         </main>
       </div>
     </div>
