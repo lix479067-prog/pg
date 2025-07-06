@@ -92,6 +92,7 @@ Changelog:
 - July 6, 2025. Mahjong Game Alternating Scroll Animation - Updated "麻将糊了" game to use alternating vertical scroll animation (odd columns scroll up, even columns scroll down), keeping same 5x3 grid structure as other games but with unique visual effect, added CSS @keyframes mahjong-scroll-up/down animations with translateY transform and opacity transitions, maintained consistent game mechanics and multipliers for fairness
 - July 6, 2025. Currency Display Standardization - Changed all currency displays from "元" to "金币" across the entire application, including game rules, win notifications, and bet displays, ensuring consistent virtual currency terminology throughout the platform
 - July 6, 2025. Currency Symbol Update - Changed all currency displays from "金币" (coins) to ¥ symbol across all game rules, win notifications, and betting interfaces for cleaner, more professional appearance
+- July 6, 2025. Dynamic Game Rules System - Implemented automatic game rule generation based on symbol IDs and payout tables, all games now display visual-only rules with symbol icons and payouts (no text descriptions), Wild/Scatter shown in English only, supports future games to auto-generate rules
 ```
 
 ## User Preferences

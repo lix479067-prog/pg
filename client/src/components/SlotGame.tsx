@@ -38,6 +38,160 @@ interface SlotGameProps {
   game: Game;
 }
 
+// 动态生成游戏规则的辅助函数
+const generateGameRules = (gameName: string) => {
+  // 游戏符号和赔付表映射
+  const gamePayouts: Record<string, { symbols: string[], payouts: Record<string, Record<number, number>>, wildSymbol?: string, scatterSymbol?: string, hasAlternatingAnimation?: boolean }> = {
+    '财神老虎': {
+      symbols: [
+        '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png',
+        '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png',
+        '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png',
+        '/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp',
+        '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp',
+        '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp',
+        '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp',
+        '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png',
+        '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp'
+      ],
+      payouts: {
+        '/attached_assets/1430901ef48ecccaf8d197c92cc82788b0cb6a83b97c7-wZYgtW_1751595121287.png': { 3: 50, 4: 200, 5: 500 },
+        '/attached_assets/486007d7ae24a2c3bce1e0c2606d480c07957b1293b73-HmkKnN_1751595121287.png': { 3: 20, 4: 80, 5: 200 },
+        '/attached_assets/923b719898b8d523cfb277aff5f4c231c9ced199a27ef-R4nxPn_1751595121286.png': { 3: 15, 4: 60, 5: 150 },
+        '/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp': { 3: 10, 4: 40, 5: 100 },
+        '/attached_assets/884c1206831d654a9307c911d8f01ff512fb0315a2b4f-md1SEY_fw658webp_1751595144085.webp': { 3: 8, 4: 30, 5: 80 },
+        '/attached_assets/7f7a71538bc2ed5a8909539b02908b927f623bb7397b8-XmKD2Q_fw658webp_1751595110105.webp': { 3: 5, 4: 20, 5: 50 },
+        '/attached_assets/2b5d24bac2598a6ec13c93d24d444c7d6f8cfd89a74a7-4H5NkW_fw658webp_1751595110105.webp': { 3: 3, 4: 10, 5: 25 },
+        '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png': { 3: 2, 4: 5, 5: 10 },
+        '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp': { 3: 2, 4: 5, 5: 10 }
+      },
+      wildSymbol: '/attached_assets/678ebf33f7eff4490025c32f2c1b6bc2346b4821a61f-YDhdgb_fw1200_1751734326452.png',
+      scatterSymbol: '/attached_assets/c7ee84bc7821e4c028d9717a30775a93d39cfa364a406-uyugTs_1751734217482.png'
+    },
+    '麻将糊了': {
+      symbols: [
+        '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png',
+        '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg',
+        '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp',
+        '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png',
+        '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp',
+        '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png',
+        '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png',
+        '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png',
+        '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp',
+        '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png'
+      ],
+      payouts: {
+        '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png': { 3: 50, 4: 200, 5: 500 },
+        '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg': { 3: 20, 4: 80, 5: 200 },
+        '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp': { 3: 15, 4: 60, 5: 150 },
+        '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png': { 3: 10, 4: 40, 5: 100 },
+        '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp': { 3: 8, 4: 30, 5: 80 },
+        '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': { 3: 5, 4: 20, 5: 50 },
+        '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': { 3: 3, 4: 10, 5: 25 },
+        '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png': { 3: 2, 4: 5, 5: 10 },
+        '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp': { 3: 2, 4: 5, 5: 10 },
+        '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png': { 3: 2, 4: 5, 5: 10 }
+      },
+      wildSymbol: '/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png',
+      scatterSymbol: '/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp',
+      hasAlternatingAnimation: true
+    }
+  };
+
+  // 获取游戏配置
+  const gameConfig = gamePayouts[gameName];
+  
+  if (!gameConfig) {
+    // 默认规则
+    return (
+      <div className="space-y-2 text-sm">
+        <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+        <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+        <p>💰 <strong>基础赔付：</strong>根据符号价值和连线数量计算</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 text-sm">
+      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+      
+      {(gameConfig.wildSymbol || gameConfig.scatterSymbol) && (
+        <div className="space-y-1">
+          <p>🐲 <strong>特殊符号：</strong></p>
+          {gameConfig.wildSymbol && (
+            <div className="flex items-center gap-2 ml-4">
+              <img src={gameConfig.wildSymbol} className="w-8 h-8 object-contain" alt="Wild" />
+              <span>Wild - 可替代除 Scatter 之外的所有符号</span>
+            </div>
+          )}
+          {gameConfig.scatterSymbol && (
+            <div className="flex items-center gap-2 ml-4">
+              <img src={gameConfig.scatterSymbol} className="w-8 h-8 object-contain" alt="Scatter" />
+              <span>Scatter - 3个=10次免费，4个=15次免费，5个=20次免费</span>
+            </div>
+          )}
+        </div>
+      )}
+      
+      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+      
+      <div className="space-y-1">
+        <p>💰 <strong>投注¥1的赔付金额：</strong></p>
+        <div className="ml-4 space-y-1 text-xs">
+          {gameConfig.symbols.filter(symbol => gameConfig.payouts[symbol]).map((symbol, index) => {
+            const payout = gameConfig.payouts[symbol];
+            // 对于最后三个符号且是同样的赔付，合并显示
+            if (gameName === '麻将糊了' && index >= gameConfig.symbols.length - 3 && payout[3] === 2) {
+              if (index === gameConfig.symbols.length - 3) {
+                return (
+                  <div key={symbol} className="flex items-center gap-2">
+                    <div className="flex gap-1">
+                      <img src="/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png" 
+                           className="w-6 h-6 object-contain" />
+                      <img src="/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp" 
+                           className="w-6 h-6 object-contain" />
+                      <img src="/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png" 
+                           className="w-6 h-6 object-contain" />
+                    </div>
+                    <span>3个=¥{payout[3]} | 4个=¥{payout[4]} | 5个=¥{payout[5]}</span>
+                  </div>
+                );
+              }
+              return null; // 跳过后面两个
+            }
+            // 财神老虎最后两个符号合并显示
+            if (gameName === '财神老虎' && symbol === '/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png') {
+              return (
+                <div key={symbol} className="flex items-center gap-2">
+                  <div className="flex gap-1">
+                    <img src="/attached_assets/c2a813eea080fb823740305bf146feff95bc6b4289f58-TyjENT_1751595110106.png" 
+                         className="w-6 h-6 object-contain" />
+                    <img src="/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp" 
+                         className="w-6 h-6 object-contain" />
+                  </div>
+                  <span>3个=¥2 | 4个=¥5 | 5个=¥10</span>
+                </div>
+              );
+            }
+            if (gameName === '财神老虎' && symbol === '/attached_assets/6529274c16c79e04f07ad17df7946a4fe150d54f13b59-lk6GCU_fw658webp_1751595110106.webp') {
+              return null; // 跳过红包，已经在上面合并显示了
+            }
+            return (
+              <div key={symbol} className="flex items-center gap-2">
+                <img src={symbol} className="w-6 h-6 object-contain" />
+                <span>3个=¥{payout[3]} | 4个=¥{payout[4]} | 5个=¥{payout[5]}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {gameConfig.hasAlternatingAnimation && <p>🎮 <strong>特色：</strong>独特交替滚动动画（奇数列向上，偶数列向下）</p>}
+    </div>
+  );
+};
+
 export default function SlotGame({ game }: SlotGameProps) {
   const [betAmount, setBetAmount] = useState(game.minBet || "1.00");
   const [isSpinning, setIsSpinning] = useState(false);
@@ -530,124 +684,13 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div className="text-center mb-3">
           <button
             onClick={() => {
-              if (game.name === '麻将糊了') {
-                toast({
-                  title: "🀄 麻将糊了游戏规则",
-                  description: (
-                    <div className="space-y-3 text-sm">
-                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
-                      
-                      <div className="space-y-1">
-                        <p>🐲 <strong>特殊符号：</strong></p>
-                        <div className="flex items-center gap-2 ml-4">
-                          <img src="/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png" 
-                               className="w-8 h-8 object-contain" alt="Wild" />
-                          <span>Wild - 可替代除 Scatter 之外的所有符号</span>
-                        </div>
-                        <div className="flex items-center gap-2 ml-4">
-                          <img src="/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp" 
-                               className="w-8 h-8 object-contain" alt="Scatter" />
-                          <span>Scatter - 3个=10次免费，4个=15次免费，5个=20次免费</span>
-                        </div>
-                      </div>
-                      
-                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
-                      
-                      <div className="space-y-1">
-                        <p>💰 <strong>投注¥1的赔付金额：</strong></p>
-                        <div className="ml-4 space-y-1 text-xs">
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥50 | 4个=¥200 | 5个=¥500</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥20 | 4个=¥80 | 5个=¥200</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥15 | 4个=¥60 | 5个=¥150</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥10 | 4个=¥40 | 5个=¥100</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥8 | 4个=¥30 | 5个=¥80</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥5 | 4个=¥20 | 5个=¥50</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <img src="/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png" 
-                                 className="w-6 h-6 object-contain" />
-                            <span>3个=¥3 | 4个=¥10 | 5个=¥25</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="flex gap-1">
-                              <img src="/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png" 
-                                   className="w-6 h-6 object-contain" />
-                              <img src="/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp" 
-                                   className="w-6 h-6 object-contain" />
-                              <img src="/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png" 
-                                   className="w-6 h-6 object-contain" />
-                            </div>
-                            <span>3个=¥2 | 4个=¥5 | 5个=¥10</span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <p>🎮 <strong>特色：</strong>独特交替滚动动画（奇数列向上，偶数列向下）</p>
-                    </div>
-                  ),
-                  duration: 15000,
-                });
-              } else if (game.name === '财神老虎') {
-                toast({
-                  title: "🎰 财神老虎游戏规则",
-                  description: (
-                    <div className="space-y-2 text-sm">
-                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
-                      <p>🐯 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
-                      <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
-                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
-                      <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
-                      <p>💰 <strong>投注¥1的赔付金额：</strong></p>
-                      <p className="ml-4 text-xs">
-                        财神爷：3个=¥50 | 4个=¥200 | 5个=¥500<br/>
-                        财神像：3个=¥20 | 4个=¥80 | 5个=¥200<br/>
-                        财神舞：3个=¥15 | 4个=¥60 | 5个=¥150<br/>
-                        财神云：3个=¥10 | 4个=¥40 | 5个=¥100<br/>
-                        老虎：3个=¥8 | 4个=¥30 | 5个=¥80<br/>
-                        福袋：3个=¥5 | 4个=¥20 | 5个=¥50<br/>
-                        红包书：3个=¥3 | 4个=¥10 | 5个=¥25<br/>
-                        红包：3个=¥2 | 4个=¥5 | 5个=¥10
-                      </p>
-                    </div>
-                  ),
-                  duration: 10000,
-                });
-              } else {
-                toast({
-                  title: `🎰 ${game.name}游戏规则`,
-                  description: (
-                    <div className="space-y-2 text-sm">
-                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
-                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
-                      <p>💰 <strong>基础赔付：</strong>根据符号价值和连线数量计算</p>
-                    </div>
-                  ),
-                  duration: 10000,
-                });
-              }
+              const rules = generateGameRules(game.name);
+              const gameIcon = game.name === '麻将糊了' ? '🀄' : '🎰';
+              toast({
+                title: `${gameIcon} ${game.name}游戏规则`,
+                description: rules,
+                duration: game.name === '麻将糊了' ? 15000 : 10000,
+              });
             }}
             className="px-4 py-2 text-yellow-300 text-sm font-medium rounded-lg"
             style={{
