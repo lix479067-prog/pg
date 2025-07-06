@@ -50,6 +50,11 @@ export default function BigWinAnimation({ show, amount, betAmount, gameType = 'd
              isMegaWin ? "财神降临" :
              isSuperWin ? "金虎献瑞" : "恭喜发财";
     }
+    if (gameType === '麻将糊了') {
+      return isEpicWin ? "龙王降临" : 
+             isMegaWin ? "麻将王者" :
+             isSuperWin ? "糊了大奖" : "恭喜糊了";
+    }
     // 默认文字
     return isEpicWin ? "史诗大奖" : 
            isMegaWin ? "超级大奖" :
@@ -174,7 +179,7 @@ export default function BigWinAnimation({ show, amount, betAmount, gameType = 'd
               />
             </motion.div>
 
-            {/* JW TOGEL 图片 - 在中奖文字上方 */}
+            {/* 游戏专属图片 - 在中奖文字上方 */}
             <motion.div
               initial={{ opacity: 0, y: -50, scale: 0.5 }}
               animate={{ 
@@ -191,8 +196,11 @@ export default function BigWinAnimation({ show, amount, betAmount, gameType = 'd
               className="mb-6"
             >
               <motion.img 
-                src="/attached_assets/121bf58ff2474c991d1c44d5907f65d1b5381ac81079b-8IDVwS_fw1200_1751745713274.png"
-                alt="JW TOGEL"
+                src={gameType === '麻将糊了' ? 
+                  "/attached_assets/b0411eadc00cbaa40e521e465dcac49a0b53a596b0977-Jndfpv_fw1200_1751827328553.png" :
+                  "/attached_assets/121bf58ff2474c991d1c44d5907f65d1b5381ac81079b-8IDVwS_fw1200_1751745713274.png"
+                }
+                alt={gameType === '麻将糊了' ? "MAHJONG WAYS" : "JW TOGEL"}
                 className="w-64 md:w-80 h-auto"
                 animate={{
                   scale: [1, 1.05, 1],
