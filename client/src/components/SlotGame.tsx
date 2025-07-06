@@ -530,30 +530,67 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div className="text-center mb-3">
           <button
             onClick={() => {
-              toast({
-                title: "🎰 财神老虎游戏规则",
-                description: (
-                  <div className="space-y-2 text-sm">
-                    <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
-                    <p>🐯 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
-                    <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
-                    <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
-                    <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
-                    <p>💰 <strong>投注1元的赔付金额：</strong></p>
-                    <p className="ml-4 text-xs">
-                      财神爷：3个=50元 | 4个=200元 | 5个=500元<br/>
-                      财神像：3个=20元 | 4个=80元 | 5个=200元<br/>
-                      财神舞：3个=15元 | 4个=60元 | 5个=150元<br/>
-                      财神云：3个=10元 | 4个=40元 | 5个=100元<br/>
-                      老虎：3个=8元 | 4个=30元 | 5个=80元<br/>
-                      福袋：3个=5元 | 4个=20元 | 5个=50元<br/>
-                      红包书：3个=3元 | 4个=10元 | 5个=25元<br/>
-                      红包：3个=2元 | 4个=5元 | 5个=10元
-                    </p>
-                  </div>
-                ),
-                duration: 10000,
-              });
+              if (game.name === '麻将糊了') {
+                toast({
+                  title: "🀄 麻将糊了游戏规则",
+                  description: (
+                    <div className="space-y-2 text-sm">
+                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+                      <p>🐲 <strong>百搭符号（Wild）：</strong>可替代除"胜"之外的所有符号</p>
+                      <p>🏆 <strong>胜符号（Scatter）：</strong>3个=10次免费，4个=15次免费，5个=20次免费</p>
+                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+                      <p>💎 <strong>符号价值：</strong>胡 → 雀 → 中/發 → 風牌 → 数字牌</p>
+                      <p>💰 <strong>投注1元的赔付金额：</strong></p>
+                      <p className="ml-4 text-xs">
+                        胡字：3个=50元 | 4个=200元 | 5个=500元<br/>
+                        雀牌：3个=20元 | 4个=60元 | 5个=150元<br/>
+                        中/發：3个=15元 | 4个=40元 | 5个=100元<br/>
+                        風牌（東南西北）：3个=8元 | 4个=20元 | 5个=50元<br/>
+                        数字牌（筒/万/饼）：3个=3元 | 4个=8元 | 5个=20元
+                      </p>
+                      <p>🎮 <strong>特色：</strong>独特交替滚动动画（奇数列向上，偶数列向下）</p>
+                    </div>
+                  ),
+                  duration: 10000,
+                });
+              } else if (game.name === '财神老虎') {
+                toast({
+                  title: "🎰 财神老虎游戏规则",
+                  description: (
+                    <div className="space-y-2 text-sm">
+                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+                      <p>🐯 <strong>Wild百搭：</strong>可替代任何符号，帮助形成获胜组合</p>
+                      <p>🎰 <strong>Scatter分散（免费旋转）：</strong>3个以上触发免费旋转</p>
+                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+                      <p>💎 <strong>符号价值：</strong>财神爷 → 老虎 → 金元宝 → 红包 → 金币 → 铜钱</p>
+                      <p>💰 <strong>投注1元的赔付金额：</strong></p>
+                      <p className="ml-4 text-xs">
+                        财神爷：3个=50元 | 4个=200元 | 5个=500元<br/>
+                        财神像：3个=20元 | 4个=80元 | 5个=200元<br/>
+                        财神舞：3个=15元 | 4个=60元 | 5个=150元<br/>
+                        财神云：3个=10元 | 4个=40元 | 5个=100元<br/>
+                        老虎：3个=8元 | 4个=30元 | 5个=80元<br/>
+                        福袋：3个=5元 | 4个=20元 | 5个=50元<br/>
+                        红包书：3个=3元 | 4个=10元 | 5个=25元<br/>
+                        红包：3个=2元 | 4个=5元 | 5个=10元
+                      </p>
+                    </div>
+                  ),
+                  duration: 10000,
+                });
+              } else {
+                toast({
+                  title: `🎰 ${game.name}游戏规则`,
+                  description: (
+                    <div className="space-y-2 text-sm">
+                      <p>📌 <strong>赔付线：</strong>9条（3条横线 + 2条对角线 + 2条V形 + 2条Z形）</p>
+                      <p>🎯 <strong>连线规则：</strong>3/4/5个相同符号连线即可获胜</p>
+                      <p>💰 <strong>基础赔付：</strong>根据符号价值和连线数量计算</p>
+                    </div>
+                  ),
+                  duration: 10000,
+                });
+              }
             }}
             className="px-4 py-2 text-yellow-300 text-sm font-medium rounded-lg"
             style={{
@@ -614,23 +651,6 @@ export default function SlotGame({ game }: SlotGameProps) {
               </div>
               
               <div className="flex flex-wrap justify-center gap-2">
-                {/* Game Rules Button */}
-                {game.name === '麻将糊了' && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowRules(true)}
-                    className="text-white text-xs px-2 py-1"
-                    style={{
-                      background: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)',
-                      border: '1px solid rgba(189, 195, 199, 0.8)',
-                      boxShadow: '0 0 10px rgba(189, 195, 199, 0.3), inset 0 0 5px rgba(189, 195, 199, 0.2)',
-                      transform: 'translateZ(2px)'
-                    }}
-                  >
-                    📖 游戏规则说明
-                  </Button>
-                )}
                 <Button
                   size="sm"
                   variant="outline"
