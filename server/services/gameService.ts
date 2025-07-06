@@ -445,7 +445,7 @@ class GameService {
       '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': {
         3: 5, 4: 20, 5: 50
       },
-      // 南 (中低价值)
+      // 西 (中低价值)
       '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': {
         3: 3, 4: 10, 5: 25
       },
