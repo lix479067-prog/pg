@@ -208,6 +208,7 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [winNotificationAmount, setWinNotificationAmount] = useState(0);
   const [isAutoSpinning, setIsAutoSpinning] = useState(false);
   const autoSpinTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [spinKey, setSpinKey] = useState(0); // 用于强制重新渲染卷轴
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -391,6 +392,7 @@ export default function SlotGame({ game }: SlotGameProps) {
     }
 
     setIsSpinning(true);
+    setSpinKey(prev => prev + 1); // 增加spinKey以强制重新渲染
     spinMutation.mutate(betAmount);
   };
   
@@ -577,6 +579,7 @@ export default function SlotGame({ game }: SlotGameProps) {
               >
                 {/* 单个卷轴 */}
                 <div 
+                  key={`reel-${reelIndex}-${spinKey}`} // 添加key以强制重新渲染
                   className={`w-full h-full relative ${
                     isSpinning && game.name === '麻将糊了' 
                       ? (reelIndex % 2 === 0 ? 'mahjong-scroll-up' : 'mahjong-scroll-down')
