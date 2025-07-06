@@ -40,18 +40,18 @@ class GameService {
     ],
     '麻将糊了': [
       // 高价值符号
-      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png', // 胡 - 最高价值
+      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_optimized.webp', // 胡 - 最高价值（优化后）
       '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg', // 雀
       '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp', // 中
-      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png', // 發
+      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_optimized.webp', // 發（优化后）
       // 中等价值符号
       '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp', // 凤凰
-      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png', // 東
-      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png', // 南
+      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_optimized.webp', // 東（优化后）
+      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_optimized.webp', // 蜀（优化后）
       // 低价值符号
-      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png', // 九筒
+      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_optimized.webp', // 九筒（优化后）
       '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp', // 八万
-      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png' // 二饼
+      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_optimized.webp' // 二饼（优化后）
     ],
     '甜蜜糖果': ['🍭', '🍬', '🧁', '🍰', '🍩', '🍪', '🍫', '🎂'],
     '黄金凤凰': ['🦅', '🔥', '☀️', '⭐', '💫', '✨', '🌟', '💥'],
@@ -74,16 +74,16 @@ class GameService {
   
   // 麻将糊了符号权重 (适合75%-85% RTP的权重分配)
   private mahjongWeights: Record<string, number> = {
-    '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png': 3,   // 胡 3% (最高价值)
+    '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_optimized.webp': 3,   // 胡 3% (最高价值)
     '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg': 5,   // 雀 5% (高价值)
     '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp': 8,   // 中 8% (高价值)
-    '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png': 10,  // 發 10% (中高价值)
+    '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_optimized.webp': 10,  // 發 10% (中高价值)
     '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp': 14,  // 凤凰 14% (中价值)
-    '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png': 16,  // 東 16% (中价值)
-    '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png': 18,  // 蜀 18% (中低价值)
-    '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png': 20,  // 九筒 20% (低价值)
+    '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_optimized.webp': 16,  // 東 16% (中价值)
+    '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_optimized.webp': 18,  // 蜀 18% (中低价值)
+    '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_optimized.webp': 20,  // 九筒 20% (低价值)
     '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp': 22,  // 八万 22% (低价值)
-    '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png': 22   // 二饼 22% (低价值)
+    '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_optimized.webp': 22   // 二饼 22% (低价值)
   };
   
   private fishTypes = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦀', '🐳', '🐬'];

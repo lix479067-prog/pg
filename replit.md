@@ -96,6 +96,7 @@ Changelog:
 - July 6, 2025. Currency Display Standardization - Changed all currency displays from "元" to "金币" across the entire application, including game rules, win notifications, and bet displays, ensuring consistent virtual currency terminology throughout the platform
 - July 6, 2025. Currency Symbol Update - Changed all currency displays from "金币" (coins) to ¥ symbol across all game rules, win notifications, and betting interfaces for cleaner, more professional appearance
 - July 6, 2025. Dynamic Game Rules System - Implemented automatic game rule generation based on symbol IDs and payout tables, all games now display visual-only rules with symbol icons and payouts (no text descriptions), Wild/Scatter shown in English only, supports future games to auto-generate rules
+- July 6, 2025. Performance Optimization - Completed major performance improvements: converted all Mahjong game PNG images to WebP format (90%+ size reduction, from 1.3MB to 47.2KB), synchronized frontend/backend symbol file paths for consistency, removed filter effects during spinning to eliminate color shifting issue, accelerated Mahjong alternating scroll animation (3s→1.2s) for smoother gameplay
 ```
 
 ## User Preferences
