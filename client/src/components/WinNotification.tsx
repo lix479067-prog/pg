@@ -47,7 +47,7 @@ export default function WinNotification({ show, amount, gameType }: WinNotificat
                 恭喜中奖！
               </h3>
               <p className="text-xl text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                您赢得了 ¥{amount.toFixed(2)} 金币！
+                您赢得了 {amount.toFixed(2)} 金币！
               </p>
             </div>
           </div>

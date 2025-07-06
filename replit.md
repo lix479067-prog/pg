@@ -90,6 +90,7 @@ Changelog:
 - July 6, 2025. Game-Specific Big Win Animations - Implemented architecture to support custom big win animations per game type, added gameType parameter to BigWinAnimation component, created themed text for Fortune Tiger game ("财神降临", "虎虎生威", etc.), prepared foundation for future game-specific animations with unique symbols and UI elements
 - July 6, 2025. Auto-Spin Feature - Added auto-spin functionality to all PG slot games with pause/resume capability, automatic balance checking to stop when insufficient funds, 2-second delay between spins, custom blue/red button styling with animation effects, seamless integration with existing spin logic and error handling
 - July 6, 2025. Mahjong Game Alternating Scroll Animation - Updated "麻将糊了" game to use alternating vertical scroll animation (odd columns scroll up, even columns scroll down), keeping same 5x3 grid structure as other games but with unique visual effect, added CSS @keyframes mahjong-scroll-up/down animations with translateY transform and opacity transitions, maintained consistent game mechanics and multipliers for fairness
+- July 6, 2025. Currency Display Standardization - Changed all currency displays from "元" to "金币" across the entire application, including game rules, win notifications, and bet displays, ensuring consistent virtual currency terminology throughout the platform
 ```
 
 ## User Preferences
