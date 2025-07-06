@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack casino gaming application built with React, Express, and TypeScript. The application features slot games and fishing games with a Chinese-language interface, user authentication, and a comprehensive game management system. It uses a modern tech stack with shadcn/ui components for the frontend and Drizzle ORM for database operations.
+This is a full-stack gaming platform built with React, Express, and TypeScript, designed to integrate external PG electronic games via API connections. The platform features a Chinese-language interface optimized for mobile devices, user authentication, and comprehensive reporting capabilities. It uses a modern tech stack with shadcn/ui components for the frontend and Drizzle ORM for database operations.
 
 ## System Architecture
 
@@ -72,11 +72,18 @@ The Vite configuration includes Replit-specific plugins for development and the 
 
 ## Current Status
 
-The application is transitioning from internal game development to external PG game API integration. All internal game code has been removed in preparation for implementing:
-- External game iframe embedding
-- API webhook callbacks for game data
-- SSO authentication for external games
-- Unified reporting for external game transactions
+The platform has been fully cleaned of internal game code and is ready for external game API integration. The platform currently maintains:
+- User authentication and balance management system
+- Team reporting functionality for admin panel
+- Database structure for user accounts and transaction records
+- Placeholder UI for PG and WG game categories
+
+Next steps for integration:
+- Select external game provider (PG or other)
+- Implement iframe embedding for external games
+- Set up webhook callbacks for game data synchronization
+- Configure SSO authentication for seamless game access
+- Integrate real-time balance updates and transaction recording
 
 ## Changelog
 
@@ -109,6 +116,7 @@ Changelog:
 - July 6, 2025. Mahjong Win Notification - Added custom win notification for "麻将糊了" game using golden tiger icon, displaying "麻将糊了！" text when winning, similar to Fortune Tiger's win notification system
 - July 6, 2025. 3D Demo Feature - Created CSS 3D cylindrical reel demo component (Slot3DDemo.tsx) showcasing potential visual upgrade using pure CSS transforms, added and then removed 3D demo button per user request, maintaining focus on performance and stability
 - July 6, 2025. Major Architecture Shift - Complete pivot from internal game development to external PG game API integration, removed all internal game code including SlotGame, GameCanvas, game services, and game-related APIs, updated GameContext for external game integration, prepared platform for iframe embedding and webhook callbacks
+- July 6, 2025. Complete Game Code Cleanup - Removed all remaining game components (FishingGame, BigWinAnimation, WinNotification, game utilities), cleaned up admin panel to retain only team reporting functionality, removed game-related database queries, platform now fully prepared for external game provider integration
 ```
 
 ## User Preferences
