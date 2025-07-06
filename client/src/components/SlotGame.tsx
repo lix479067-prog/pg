@@ -444,7 +444,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         className="absolute inset-0"
         style={{
           backgroundImage: game.name === '麻将糊了' 
-            ? `url(/attached_assets/d7d8cf959f1e6fe7225db46ef80bff9df39a49e555005-1vJVJA_fw658webp_1751823700729.webp)`
+            ? `url(/attached_assets/77cb0a142c1f2e280bf7fd9b30914f4fe7c12e9e19fd8-xnrDTm_fw658webp_1751824766675.webp)`
             : `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
