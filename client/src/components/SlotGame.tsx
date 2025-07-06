@@ -470,8 +470,8 @@ export default function SlotGame({ game }: SlotGameProps) {
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
-          transition: 'filter 0.5s ease',
+          filter: 'brightness(1.0)',
+          transition: 'none',
           imageRendering: '-webkit-optimize-contrast',
           WebkitBackfaceVisibility: 'hidden',
           transform: 'translateZ(0)'
