@@ -441,15 +441,14 @@ export default function SlotGame({ game }: SlotGameProps) {
       
       {/* 主题化动态背景 */}
       <div 
-        className="absolute inset-0 opacity-95"
+        className="absolute inset-0"
         style={{
           backgroundImage: game.name === '麻将糊了' 
             ? `url(/attached_assets/d7d8cf959f1e6fe7225db46ef80bff9df39a49e555005-1vJVJA_fw658webp_1751823700729.webp)`
             : `url(/attached_assets/b967e6aaf502dae20ec248b74e2cee41aa633fe621deb-ShFsxZ_fw658webp_1751621454051.webp)`,
-          backgroundSize: game.name === '麻将糊了' ? 'auto 100%' : 'cover',
+          backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          backgroundColor: game.name === '麻将糊了' ? '#1a0000' : 'transparent',
           filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
           transition: 'filter 0.5s ease'
         }}
@@ -459,9 +458,12 @@ export default function SlotGame({ game }: SlotGameProps) {
 
       {/* 主题化老虎机框架 */}
       <div 
-        className="relative z-20 h-full flex flex-col p-4 shadow-2xl backdrop-blur-sm"
+        className="relative z-20 h-full flex flex-col p-4 shadow-2xl"
         style={{
-          background: 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
+          background: game.name === '麻将糊了' 
+            ? 'linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(139,0,0,0.05) 50%, rgba(0,0,0,0.15) 100%)'
+            : 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
+          backdropFilter: game.name === '麻将糊了' ? 'blur(2px)' : 'blur(4px)',
           border: '2px solid rgba(255, 215, 0, 0.4)',
           boxShadow: '0 0 25px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
           transformStyle: 'preserve-3d'
