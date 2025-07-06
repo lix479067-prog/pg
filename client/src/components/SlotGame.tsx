@@ -9,6 +9,7 @@ import ImpressiveEffects from "@/components/ui/ImpressiveEffects";
 import { playSound, initSounds } from "@/utils/soundEffects";
 import { getGameTheme, getRandomSymbol } from "@/utils/gameThemes";
 import BigWinAnimation from "./BigWinAnimation";
+import WinNotification from "./WinNotification";
 import { preloadImages, addImageLoadListener } from "@/utils/imageOptimizer";
 
 interface User {
@@ -48,6 +49,8 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [scatterCount, setScatterCount] = useState(0);
   const [showBigWin, setShowBigWin] = useState(false);
   const [bigWinAmount, setBigWinAmount] = useState(0);
+  const [showWinNotification, setShowWinNotification] = useState(false);
+  const [winNotificationAmount, setWinNotificationAmount] = useState(0);
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -118,10 +121,19 @@ export default function SlotGame({ game }: SlotGameProps) {
         // 播放金币掉落音效
         setTimeout(() => playSound.coinDrop(), 500);
         
-        toast({
-          title: "🎰 恭喜中奖！",
-          description: `您赢得了 ${data.winAmount.toFixed(2)} 金币！`,
-        });
+        // 根据游戏类型显示不同的中奖通知
+        if (game.name === '财神老虎') {
+          // 使用自定义通知
+          setWinNotificationAmount(data.winAmount);
+          setShowWinNotification(true);
+          setTimeout(() => setShowWinNotification(false), 3000);
+        } else {
+          // 其他游戏使用toast
+          toast({
+            title: "🎰 恭喜中奖！",
+            description: `您赢得了 ${data.winAmount.toFixed(2)} 金币！`,
+          });
+        }
         
         // 重置动画状态
         setTimeout(() => {
@@ -201,6 +213,13 @@ export default function SlotGame({ game }: SlotGameProps) {
         show={showBigWin}
         amount={bigWinAmount}
         betAmount={parseFloat(betAmount)}
+        gameType={game.name}
+      />
+      
+      {/* 财神老虎专属中奖通知 */}
+      <WinNotification
+        show={showWinNotification}
+        amount={winNotificationAmount}
         gameType={game.name}
       />
       
