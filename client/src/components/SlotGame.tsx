@@ -48,6 +48,7 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [freeSpinsCount, setFreeSpinsCount] = useState(0);
   const [scatterCount, setScatterCount] = useState(0);
   const [showBigWin, setShowBigWin] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [bigWinAmount, setBigWinAmount] = useState(0);
   const [showWinNotification, setShowWinNotification] = useState(false);
   const [winNotificationAmount, setWinNotificationAmount] = useState(0);
@@ -361,6 +362,19 @@ export default function SlotGame({ game }: SlotGameProps) {
                 <span>{gameTheme.symbols[0]} {game.name} {gameTheme.symbols[0]}</span>
               )}
             </div>
+            {/* Info button for game rules */}
+            {game.name === '麻将糊了' && (
+              <button
+                onClick={() => setShowRules(true)}
+                className="mb-2 text-yellow-400 hover:text-yellow-500 transition-colors text-sm flex items-center justify-center mx-auto"
+                title="游戏规则"
+              >
+                <svg className="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+                <span>游戏规则</span>
+              </button>
+            )}
             <div className="flex justify-between text-sm">
               <span className="flex items-center" style={{ color: gameTheme.symbolStyle.glowColor }}>
                 💰 余额: {user?.balance || '0.00'}
@@ -773,6 +787,86 @@ export default function SlotGame({ game }: SlotGameProps) {
                 🎊 触发特殊奖励模式！🎊
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Game Rules Modal for 麻将糊了 */}
+      {showRules && game.name === '麻将糊了' && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-gradient-to-br from-purple-900 to-red-900 rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto border-4 border-yellow-500">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-2xl font-bold text-yellow-400">麻将糊了 - 游戏规则</h3>
+              <button
+                onClick={() => setShowRules(false)}
+                className="text-yellow-400 hover:text-yellow-500"
+              >
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="text-white space-y-4">
+              <div>
+                <h4 className="text-yellow-300 font-bold mb-2">🎰 游戏说明</h4>
+                <p>麻将糊了是一款5x3老虎机游戏，采用独特的交替滚动动画效果，让您体验传统麻将与现代老虎机的完美结合。</p>
+              </div>
+
+              <div>
+                <h4 className="text-yellow-300 font-bold mb-2">🎯 特殊符号</h4>
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-3">
+                    <img src="/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png" alt="百搭" className="w-12 h-12" />
+                    <div>
+                      <span className="font-bold text-yellow-200">百搭符号（Wild）</span>
+                      <p className="text-sm">可替代除"胜"之外的所有符号，帮助您完成获胜组合</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <img src="/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp" alt="胜" className="w-12 h-12" />
+                    <div>
+                      <span className="font-bold text-yellow-200">免费旋转符号（Scatter）</span>
+                      <p className="text-sm">出现3个或以上即可触发免费旋转</p>
+                      <p className="text-sm">• 3个符号：10次免费旋转</p>
+                      <p className="text-sm">• 4个符号：15次免费旋转</p>
+                      <p className="text-sm">• 5个符号：20次免费旋转</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-yellow-300 font-bold mb-2">💰 赔付表</h4>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <p className="font-bold text-yellow-200">高价值符号：</p>
+                    <p>• 胡字 - 最高500倍</p>
+                    <p>• 雀牌 - 最高150倍</p>
+                    <p>• 中/發 - 最高100倍</p>
+                  </div>
+                  <div>
+                    <p className="font-bold text-yellow-200">中低价值符号：</p>
+                    <p>• 风牌（東南西北） - 最高50倍</p>
+                    <p>• 数字牌（筒/万/饼） - 最高20倍</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-yellow-300 font-bold mb-2">🎲 游戏特色</h4>
+                <ul className="list-disc list-inside space-y-1 text-sm">
+                  <li>独特的交替滚动动画（奇数列向上，偶数列向下）</li>
+                  <li>9条赔付线，包括水平、对角线、V形和Z形</li>
+                  <li>支持自动旋转功能</li>
+                  <li>RTP（玩家回报率）：75%-85%</li>
+                </ul>
+              </div>
+
+              <div className="mt-4 p-3 bg-yellow-900/30 rounded">
+                <p className="text-yellow-300 text-sm text-center">祝您麻将糊了，财运亨通！</p>
+              </div>
+            </div>
           </div>
         </div>
       )}

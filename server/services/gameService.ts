@@ -21,6 +21,10 @@ class GameService {
   private readonly WILD_SYMBOL = '/attached_assets/678ebf33f7eff4490025c32f2c1b6bc2346b4821a61f-YDhdgb_fw1200_1751734326452.png'; // Wild百搭符号
   private readonly SCATTER_SYMBOL = '/attached_assets/c7ee84bc7821e4c028d9717a30775a93d39cfa364a406-uyugTs_1751734217482.png'; // Scatter分散符号（免费旋转）
   
+  // 麻将糊了特殊符号
+  private readonly MAHJONG_WILD_SYMBOL = '/attached_assets/9b9f028e578c3d6df3cfbb2008cee4604812222f6feab-oEg6ti_fw1200_1751820335413.png'; // 麻将百搭符号
+  private readonly MAHJONG_SCATTER_SYMBOL = '/attached_assets/7005607b76517e7590037e9a903928639b6eb3149e4a-NnRxMt_fw658webp_1751820311191.webp'; // 麻将免费旋转符号（胜）
+  
   // 游戏主题符号映射
   private gameSymbols: Record<string, string[]> = {
     '财神老虎': [
@@ -165,16 +169,16 @@ class GameService {
         // 特殊符号生成几率
         const rand = Math.random() * 100;
         
-        if (isFortuneTiger && rand < wildProbability) { // Wild符号
-          reel.push(this.WILD_SYMBOL);
+        if ((isFortuneTiger || isMahjong) && rand < wildProbability) { // Wild符号
+          reel.push(isMahjong ? this.MAHJONG_WILD_SYMBOL : this.WILD_SYMBOL);
           wildReel.push(true);
-        } else if (isFortuneTiger && rand < wildProbability + scatterProbability) { // Scatter符号
-          reel.push(this.SCATTER_SYMBOL);
+        } else if ((isFortuneTiger || isMahjong) && rand < wildProbability + scatterProbability) { // Scatter符号
+          reel.push(isMahjong ? this.MAHJONG_SCATTER_SYMBOL : this.SCATTER_SYMBOL);
           wildReel.push(false);
           scatterCount++;
         } else {
           // 使用权重分配选择符号
-          const symbol = isFortuneTiger 
+          const symbol = (isFortuneTiger || isMahjong)
             ? this.getWeightedSymbol(gameSymbols, symbolWeights) 
             : gameSymbols[Math.floor(Math.random() * gameSymbols.length)];
           reel.push(symbol);
