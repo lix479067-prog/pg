@@ -372,11 +372,19 @@ body::before {
 }
 
 /* Classes for mahjong scroll animation */
-.mahjong-scroll-up {
+.mahjong-scroll-up.reel-stopping {
+  animation: none !important;
+}
+
+.mahjong-scroll-up:not(.reel-stopping) {
   animation: mahjong-scroll-up 3s linear infinite;
 }
 
-.mahjong-scroll-down {
+.mahjong-scroll-down.reel-stopping {
+  animation: none !important;
+}
+
+.mahjong-scroll-down:not(.reel-stopping) {
   animation: mahjong-scroll-down 3s linear infinite;
 }
 
@@ -390,14 +398,12 @@ body::before {
   }
 }
 
-.continuous-scroll {
-  animation: continuous-scroll 2.5s linear infinite;
+.continuous-scroll.reel-stopping {
+  animation: none !important;
 }
 
-/* 停止动画时的过渡 */
-.reel-stopping {
-  animation-play-state: paused !important;
-  transition: transform 0.5s ease-out;
+.continuous-scroll:not(.reel-stopping) {
+  animation: continuous-scroll 2.5s linear infinite;
 }
 
 /* Standard spinning blur effect */
