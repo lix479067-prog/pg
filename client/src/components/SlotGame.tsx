@@ -451,11 +451,11 @@ export default function SlotGame({ game }: SlotGameProps) {
         gameType={game.name}
       />
       
-      {/* 震撼视觉效果 */}
+      {/* 震撼视觉效果 - 禁用中奖动画以节省资源 */}
       <ImpressiveEffects 
         isActive={true}
         gameType="slot"
-        winAnimation={showWinAnimation}
+        winAnimation={false}
       />
       
       {/* 主题化动态背景 */}
@@ -508,12 +508,12 @@ export default function SlotGame({ game }: SlotGameProps) {
           }}
         >
           <div 
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
             style={{ background: `linear-gradient(90deg, transparent, ${gameTheme.background.accent}20, transparent)` }}
           ></div>
           <div className="text-center relative z-10">
             <div 
-              className={`text-xl font-bold mb-2 flex items-center justify-center space-x-2 ${showWinAnimation ? 'animate-bounce' : ''}`}
+              className="text-xl font-bold mb-2 flex items-center justify-center space-x-2"
               style={{ color: gameTheme.background.accent }}
             >
               {gameTheme.symbols[0].startsWith('/attached_assets/') ? (
