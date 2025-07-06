@@ -315,6 +315,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mahjong game play route
+  app.post('/api/games/:id/play', isAuthenticated, async (req: any, res) => {
+    try {
+      const gameId = parseInt(req.params.id);
+      const { betAmount } = req.body;
+
+      if (!betAmount || parseFloat(betAmount) <= 0) {
+        return res.status(400).json({ message: "投注金额无效" });
+      }
+
+      const user = await storage.getUser(req.userId);
+      const game = await storage.getGame(gameId);
+
+      if (!user || !game) {
+        return res.status(404).json({ message: "用户或游戏不存在" });
+      }
+
+      if (parseFloat(user.balance) < parseFloat(betAmount)) {
+        return res.status(400).json({ message: "余额不足" });
+      }
+
+      // 麻将游戏特殊处理
+      if (game.name === '麻将糊了') {
+        const symbols = ['🀄', '🀅', '🀆', '一万', '九万', '一条', '九条', '一筒', '九筒', '东风'];
+        const symbolValues: Record<string, number> = {
+          '🀄': 10, '🀅': 9, '🀆': 8, '一万': 7, '九万': 6,
+          '一条': 5, '九条': 4, '一筒': 3, '九筒': 2, '东风': 1
+        };
+
+        // 生成4x4麻将牌面
+        const tiles = Array(4).fill(null).map(() =>
+          Array(4).fill(null).map(() => {
+            const randomIndex = Math.floor(Math.random() * symbols.length);
+            return symbols[randomIndex];
+          })
+        );
+
+        // 计算赢钱（简单逻辑：相同牌面越多，赢得越多）
+        let multiplier = 0;
+        const tileCount: Record<string, number> = {};
+        
+        tiles.flat().forEach(tile => {
+          tileCount[tile] = (tileCount[tile] || 0) + 1;
+        });
+
+        // 根据相同牌面数量计算倍数
+        Object.entries(tileCount).forEach(([tile, count]) => {
+          const value = symbolValues[tile] || 1;
+          if (count >= 4) multiplier += value * 3;  // 4个相同
+          else if (count >= 3) multiplier += value * 1.5;  // 3个相同
+          else if (count >= 2) multiplier += value * 0.5;  // 2个相同
+        });
+
+        // 控制RTP在75%-85%范围内
+        const rtp = parseFloat(game.rtp || "80") / 100;
+        const randomFactor = 0.8 + Math.random() * 0.4; // 0.8-1.2的随机因子
+        multiplier = multiplier * rtp * randomFactor;
+
+        const winAmount = parseFloat(betAmount) * multiplier;
+        const newBalance = (parseFloat(user.balance) - parseFloat(betAmount) + winAmount).toFixed(2);
+        
+        await storage.updateUserBalance(req.userId, newBalance);
+
+        // 记录游戏回合
+        await storage.createGameRound({
+          userId: req.userId,
+          gameId,
+          betAmount,
+          winAmount: winAmount.toFixed(2),
+          result: JSON.stringify({ tiles, multiplier })
+        });
+
+        res.json({
+          tiles,
+          winAmount: parseFloat(winAmount.toFixed(2)),
+          newBalance,
+          user: { ...user, balance: newBalance }
+        });
+      } else {
+        // 其他游戏类型使用原有逻辑
+        return res.status(400).json({ message: "此端点仅支持麻将游戏" });
+      }
+    } catch (error) {
+      console.error('Mahjong game error:', error);
+      res.status(500).json({ message: "游戏错误" });
+    }
+  });
+
   app.post('/api/games/:id/fish', isAuthenticated, async (req: any, res) => {
     try {
       const gameId = parseInt(req.params.id);

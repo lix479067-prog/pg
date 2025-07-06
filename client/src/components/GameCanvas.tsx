@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Game } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import SlotGame from "./SlotGame";
+import MahjongSlotGame from "./MahjongSlotGame";
 import FishingGame from "./FishingGame";
 
 interface GameCanvasProps {
@@ -32,7 +33,9 @@ export default function GameCanvas({ game, onClose }: GameCanvasProps) {
 
       {/* Game Content - 全屏内容区 */}
       <div className="flex-1 overflow-hidden">
-        {game.type === 'slot' ? (
+        {game.name === '麻将糊了' ? (
+          <MahjongSlotGame game={game} />
+        ) : game.type === 'slot' ? (
           <SlotGame game={game} />
         ) : game.type === 'fishing' ? (
           <FishingGame game={game} />
