@@ -209,6 +209,8 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [isAutoSpinning, setIsAutoSpinning] = useState(false);
   const autoSpinTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [spinKey, setSpinKey] = useState(0); // 用于强制重新渲染卷轴
+  const [isSlotRunning, setIsSlotRunning] = useState(true); // 老虎机是否在运行（持续滚动）
+  const [stoppingReels, setStoppingReels] = useState<boolean[]>([false, false, false, false, false]); // 每个卷轴的停止状态
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -336,22 +338,37 @@ export default function SlotGame({ game }: SlotGameProps) {
       });
     },
     onSettled: () => {
-      setIsSpinning(false);
+      // 逐个停止卷轴，创建老虎机效果
+      [0, 1, 2, 3, 4].forEach((reelIndex) => {
+        setTimeout(() => {
+          setStoppingReels(prev => {
+            const newStoppingReels = [...prev];
+            newStoppingReels[reelIndex] = true;
+            return newStoppingReels;
+          });
+        }, reelIndex * 200); // 每个卷轴间隔200ms停止
+      });
       
-      // 如果自动旋转开启，安排下一次旋转
-      if (isAutoSpinning && user && parseFloat(user.balance) >= parseFloat(betAmount)) {
-        autoSpinTimeoutRef.current = setTimeout(() => {
-          handleSpin();
-        }, 2000); // 2秒后进行下一次旋转
-      } else if (isAutoSpinning && user && parseFloat(user.balance) < parseFloat(betAmount)) {
-        // 余额不足，停止自动旋转
-        setIsAutoSpinning(false);
-        toast({
-          title: "自动旋转停止",
-          description: "余额不足，自动旋转已停止",
-          variant: "destructive",
-        });
-      }
+      // 所有卷轴停止后
+      setTimeout(() => {
+        setIsSpinning(false);
+        setIsSlotRunning(true); // 恢复持续滚动
+        
+        // 如果自动旋转开启，安排下一次旋转
+        if (isAutoSpinning && user && parseFloat(user.balance) >= parseFloat(betAmount)) {
+          autoSpinTimeoutRef.current = setTimeout(() => {
+            handleSpin();
+          }, 2000); // 2秒后进行下一次旋转
+        } else if (isAutoSpinning && user && parseFloat(user.balance) < parseFloat(betAmount)) {
+          // 余额不足，停止自动旋转
+          setIsAutoSpinning(false);
+          toast({
+            title: "自动旋转停止",
+            description: "余额不足，自动旋转已停止",
+            variant: "destructive",
+          });
+        }
+      }, 1200); // 等待所有卷轴停止
     },
   });
 
@@ -392,7 +409,8 @@ export default function SlotGame({ game }: SlotGameProps) {
     }
 
     setIsSpinning(true);
-    setSpinKey(prev => prev + 1); // 增加spinKey以强制重新渲染
+    setIsSlotRunning(false); // 停止持续滚动
+    setStoppingReels([false, false, false, false, false]); // 重置停止状态
     spinMutation.mutate(betAmount);
   };
   
@@ -579,12 +597,11 @@ export default function SlotGame({ game }: SlotGameProps) {
               >
                 {/* 单个卷轴 */}
                 <div 
-                  key={`reel-${reelIndex}-${spinKey}`} // 添加key以强制重新渲染
                   className={`w-full h-full relative ${
-                    isSpinning && game.name === '麻将糊了' 
+                    game.name === '麻将糊了' 
                       ? (reelIndex % 2 === 0 ? 'mahjong-scroll-up' : 'mahjong-scroll-down')
-                      : (isSpinning ? 'animate-spin-reel transition-transform duration-1000 ease-out' : '')
-                  }`}
+                      : 'continuous-scroll'
+                  } ${!isSlotRunning || stoppingReels[reelIndex] ? 'reel-stopping' : ''}`}
                   style={{
                     transformStyle: 'preserve-3d',
                     transform: isSpinning && game.name !== '麻将糊了'
@@ -647,7 +664,11 @@ export default function SlotGame({ game }: SlotGameProps) {
                       >
                         {/* 符号显示 - 支持图片 */}
                         <img 
-                            src={symbol}
+                            src={
+                              gameResult && stoppingReels[reelIndex] 
+                                ? gameResult.reels[reelIndex][rowIndex] 
+                                : symbol
+                            }
                             alt="symbol"
                             className={`w-full h-full object-contain transition-transform duration-300 ${
                               isWinningPosition ? 'scale-110 winning-symbol' : 'scale-100'

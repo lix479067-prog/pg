@@ -373,11 +373,31 @@ body::before {
 
 /* Classes for mahjong scroll animation */
 .mahjong-scroll-up {
-  animation: mahjong-scroll-up 2.5s ease-in-out;
+  animation: mahjong-scroll-up 3s linear infinite;
 }
 
 .mahjong-scroll-down {
-  animation: mahjong-scroll-down 2.5s ease-in-out;
+  animation: mahjong-scroll-down 3s linear infinite;
+}
+
+/* 通用持续滚动动画 */
+@keyframes continuous-scroll {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+.continuous-scroll {
+  animation: continuous-scroll 2.5s linear infinite;
+}
+
+/* 停止动画时的过渡 */
+.reel-stopping {
+  animation-play-state: paused !important;
+  transition: transform 0.5s ease-out;
 }
 
 /* Standard spinning blur effect */
