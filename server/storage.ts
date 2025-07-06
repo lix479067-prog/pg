@@ -248,7 +248,7 @@ export class DatabaseStorage implements IStorage {
         minBet: "1.00",
         maxBet: "200.00",
         isActive: true,
-        imageUrl: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+        imageUrl: "/attached_assets/013a1127118963089319b1b747d4c870be9dcc02cd124-2ucPkQ_fw1200_1751816093410.png"
       },
       {
         name: "甜蜜糖果",
@@ -662,7 +662,7 @@ export class MemStorage implements IStorage {
         minBet: "1.00",
         maxBet: "200.00",
         isActive: true,
-        imageUrl: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=240"
+        imageUrl: "/attached_assets/013a1127118963089319b1b747d4c870be9dcc02cd124-2ucPkQ_fw1200_1751816093410.png"
       },
       {
         name: "甜蜜糖果",
