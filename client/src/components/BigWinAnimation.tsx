@@ -5,9 +5,10 @@ interface BigWinAnimationProps {
   show: boolean;
   amount: number;
   betAmount: number;
+  gameType?: string; // 游戏类型，用于定制不同游戏的动画
 }
 
-export default function BigWinAnimation({ show, amount, betAmount }: BigWinAnimationProps) {
+export default function BigWinAnimation({ show, amount, betAmount, gameType = 'default' }: BigWinAnimationProps) {
   const [displayAmount, setDisplayAmount] = useState(0);
   const multiplier = amount / betAmount;
   
@@ -42,9 +43,20 @@ export default function BigWinAnimation({ show, amount, betAmount }: BigWinAnima
 
   if (!show) return null;
 
-  const winText = isEpicWin ? "史诗大奖" : 
-                  isMegaWin ? "超级大奖" :
-                  isSuperWin ? "巨额大奖" : "恭喜中奖";
+  // 根据游戏类型定制文字
+  const getWinText = () => {
+    if (gameType === '财神老虎') {
+      return isEpicWin ? "虎虎生威" : 
+             isMegaWin ? "财神降临" :
+             isSuperWin ? "金虎献瑞" : "恭喜发财";
+    }
+    // 默认文字
+    return isEpicWin ? "史诗大奖" : 
+           isMegaWin ? "超级大奖" :
+           isSuperWin ? "巨额大奖" : "恭喜中奖";
+  };
+
+  const winText = getWinText();
 
   return (
     <AnimatePresence>

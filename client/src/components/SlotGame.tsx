@@ -201,6 +201,7 @@ export default function SlotGame({ game }: SlotGameProps) {
         show={showBigWin}
         amount={bigWinAmount}
         betAmount={parseFloat(betAmount)}
+        gameType={game.name}
       />
       
       {/* 震撼视觉效果 */}
