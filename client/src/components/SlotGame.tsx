@@ -51,6 +51,8 @@ export default function SlotGame({ game }: SlotGameProps) {
   const [bigWinAmount, setBigWinAmount] = useState(0);
   const [showWinNotification, setShowWinNotification] = useState(false);
   const [winNotificationAmount, setWinNotificationAmount] = useState(0);
+  const [isAutoSpinning, setIsAutoSpinning] = useState(false);
+  const autoSpinTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // 移除Canvas，使用3D CSS
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -70,6 +72,15 @@ export default function SlotGame({ game }: SlotGameProps) {
     queryKey: ["/api/auth/me"],
     retry: false,
   });
+  
+  // 清理自动旋转定时器
+  useEffect(() => {
+    return () => {
+      if (autoSpinTimeoutRef.current) {
+        clearTimeout(autoSpinTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Spin mutation
   const spinMutation = useMutation({
@@ -153,6 +164,15 @@ export default function SlotGame({ game }: SlotGameProps) {
       }
     },
     onError: (error: Error) => {
+      // 如果余额不足，停止自动旋转
+      if (error.message.includes("余额不足")) {
+        setIsAutoSpinning(false);
+        if (autoSpinTimeoutRef.current) {
+          clearTimeout(autoSpinTimeoutRef.current);
+          autoSpinTimeoutRef.current = null;
+        }
+      }
+      
       toast({
         title: "游戏错误",
         description: error.message.includes("余额不足") ? "余额不足，请充值后再试" : "游戏出现错误，请稍后重试",
@@ -161,6 +181,21 @@ export default function SlotGame({ game }: SlotGameProps) {
     },
     onSettled: () => {
       setIsSpinning(false);
+      
+      // 如果自动旋转开启，安排下一次旋转
+      if (isAutoSpinning && user && parseFloat(user.balance) >= parseFloat(betAmount)) {
+        autoSpinTimeoutRef.current = setTimeout(() => {
+          handleSpin();
+        }, 2000); // 2秒后进行下一次旋转
+      } else if (isAutoSpinning && user && parseFloat(user.balance) < parseFloat(betAmount)) {
+        // 余额不足，停止自动旋转
+        setIsAutoSpinning(false);
+        toast({
+          title: "自动旋转停止",
+          description: "余额不足，自动旋转已停止",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -202,6 +237,25 @@ export default function SlotGame({ game }: SlotGameProps) {
 
     setIsSpinning(true);
     spinMutation.mutate(betAmount);
+  };
+  
+  // 切换自动旋转
+  const toggleAutoSpin = () => {
+    if (isAutoSpinning) {
+      // 停止自动旋转
+      setIsAutoSpinning(false);
+      if (autoSpinTimeoutRef.current) {
+        clearTimeout(autoSpinTimeoutRef.current);
+        autoSpinTimeoutRef.current = null;
+      }
+    } else {
+      // 开始自动旋转
+      setIsAutoSpinning(true);
+      // 立即开始第一次旋转
+      if (!isSpinning) {
+        handleSpin();
+      }
+    }
   };
 
   // 3D CSS渲染，无需Canvas逻辑
@@ -650,6 +704,45 @@ export default function SlotGame({ game }: SlotGameProps) {
                   <span>🎰</span>
                 </span>
               )}
+            </Button>
+            
+            {/* 自动旋转按钮 */}
+            <Button
+              onClick={() => {
+                playSound.buttonClick();
+                toggleAutoSpin();
+              }}
+              disabled={isSpinning && !isAutoSpinning}
+              className="relative overflow-hidden mt-2 w-full max-w-xs"
+              style={{
+                background: isAutoSpinning 
+                  ? 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)' 
+                  : 'linear-gradient(135deg, #3498db 0%, #2980b9 100%)',
+                border: '2px solid rgba(52, 152, 219, 0.9)',
+                borderRadius: '12px',
+                padding: '10px 20px',
+                fontSize: '16px',
+                fontWeight: 'bold',
+                color: '#fff',
+                textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
+                boxShadow: isAutoSpinning 
+                  ? '0 0 25px rgba(231, 76, 60, 0.6), 0 0 40px rgba(192, 57, 43, 0.4)' 
+                  : '0 0 25px rgba(52, 152, 219, 0.6), 0 0 40px rgba(41, 128, 185, 0.4)',
+                transform: 'translateZ(5px)',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div 
+                className="absolute inset-0 opacity-20"
+                style={{
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+                  animation: isAutoSpinning ? 'sweep 1s linear infinite' : 'none'
+                }}
+              />
+              <span className="flex items-center justify-center space-x-2 relative z-10">
+                <span>{isAutoSpinning ? '⏸️' : '🔄'}</span>
+                <span>{isAutoSpinning ? '停止自动' : '自动旋转'}</span>
+              </span>
             </Button>
           </div>
         </div>

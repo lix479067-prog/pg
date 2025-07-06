@@ -88,6 +88,7 @@ Changelog:
 - July 5, 2025. Team Report Feature - Added comprehensive team reporting system with recharge_records and credit_history tables for tracking all financial transactions, daily user statistics (win rate, net profit, game counts), real-time report dashboard in admin panel showing user balances/recharges/performance metrics, admin-initiated recharge functionality for testing, complete API endpoints for querying user stats and transaction history
 - July 5, 2025. Balance Management Policy - Confirmed existing users retain their current balances, new users start with ¥0.00 balance, all report calculations verified accurate (win rates, profit/loss, statistics)
 - July 6, 2025. Game-Specific Big Win Animations - Implemented architecture to support custom big win animations per game type, added gameType parameter to BigWinAnimation component, created themed text for Fortune Tiger game ("财神降临", "虎虎生威", etc.), prepared foundation for future game-specific animations with unique symbols and UI elements
+- July 6, 2025. Auto-Spin Feature - Added auto-spin functionality to all PG slot games with pause/resume capability, automatic balance checking to stop when insufficient funds, 2-second delay between spins, custom blue/red button styling with animation effects, seamless integration with existing spin logic and error handling
 ```
 
 ## User Preferences
