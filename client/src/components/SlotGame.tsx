@@ -450,7 +450,10 @@ export default function SlotGame({ game }: SlotGameProps) {
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
           filter: isSpinning ? 'hue-rotate(20deg) brightness(1.2)' : 'brightness(1.0)',
-          transition: 'filter 0.5s ease'
+          transition: 'filter 0.5s ease',
+          imageRendering: '-webkit-optimize-contrast',
+          WebkitBackfaceVisibility: 'hidden',
+          transform: 'translateZ(0)'
         }}
       />
       
@@ -461,9 +464,9 @@ export default function SlotGame({ game }: SlotGameProps) {
         className="relative z-20 h-full flex flex-col p-4 shadow-2xl"
         style={{
           background: game.name === '麻将糊了' 
-            ? 'linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(139,0,0,0.05) 50%, rgba(0,0,0,0.15) 100%)'
+            ? 'linear-gradient(135deg, rgba(0,0,0,0.05) 0%, rgba(139,0,0,0.02) 50%, rgba(0,0,0,0.08) 100%)'
             : 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(139,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)',
-          backdropFilter: game.name === '麻将糊了' ? 'blur(2px)' : 'blur(4px)',
+          backdropFilter: game.name === '麻将糊了' ? 'none' : 'blur(4px)',
           border: '2px solid rgba(255, 215, 0, 0.4)',
           boxShadow: '0 0 25px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
           transformStyle: 'preserve-3d'
@@ -473,11 +476,13 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div 
           className="rounded-lg p-4 mb-4 shadow-lg relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
+            background: game.name === '麻将糊了' 
+              ? 'linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(26,26,26,0.15) 100%)'
+              : 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
             border: '2px solid rgba(255, 215, 0, 0.6)',
             boxShadow: '0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.1)',
             transform: 'translateZ(10px)',
-            backdropFilter: 'blur(1px)',
+            backdropFilter: game.name === '麻将糊了' ? 'none' : 'blur(1px)',
             minHeight: '100px'
           }}
         >
@@ -551,7 +556,9 @@ export default function SlotGame({ game }: SlotGameProps) {
           <div 
             className="w-full h-full grid grid-cols-5 gap-2 p-4"
             style={{
-              background: 'linear-gradient(135deg, rgba(26,26,26,0.6) 0%, rgba(45,27,45,0.4) 50%, rgba(0,0,0,0.6) 100%)',
+              background: game.name === '麻将糊了' 
+                ? 'linear-gradient(135deg, rgba(26,26,26,0.15) 0%, rgba(45,27,45,0.1) 50%, rgba(0,0,0,0.15) 100%)'
+                : 'linear-gradient(135deg, rgba(26,26,26,0.6) 0%, rgba(45,27,45,0.4) 50%, rgba(0,0,0,0.6) 100%)',
               transformStyle: 'preserve-3d',
               backdropFilter: 'blur(0.5px)'
             }}
@@ -699,7 +706,9 @@ export default function SlotGame({ game }: SlotGameProps) {
             }}
             className="px-4 py-2 text-yellow-300 text-sm font-medium rounded-lg"
             style={{
-              background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
+              background: game.name === '麻将糊了' 
+                ? 'linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(26,26,26,0.15) 100%)'
+                : 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(26,26,26,0.6) 100%)',
               border: '1px solid rgba(255, 215, 0, 0.5)',
               boxShadow: '0 0 10px rgba(255, 215, 0, 0.3)'
             }}
@@ -712,12 +721,14 @@ export default function SlotGame({ game }: SlotGameProps) {
         <div 
           className="rounded-lg p-3 shadow-xl relative overflow-hidden flex-shrink-0"
           style={{
-            background: 'linear-gradient(135deg, rgba(139,0,0,0.5) 0%, rgba(220,20,60,0.4) 50%, rgba(139,0,0,0.5) 100%)',
+            background: game.name === '麻将糊了' 
+              ? 'linear-gradient(135deg, rgba(139,0,0,0.15) 0%, rgba(220,20,60,0.1) 50%, rgba(139,0,0,0.15) 100%)'
+              : 'linear-gradient(135deg, rgba(139,0,0,0.5) 0%, rgba(220,20,60,0.4) 50%, rgba(139,0,0,0.5) 100%)',
             border: '2px solid rgba(255, 215, 0, 0.5)',
             boxShadow: '0 0 20px rgba(255, 140, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.1)',
             transform: 'perspective(1000px) rotateX(2deg) translateZ(5px)',
             transformStyle: 'preserve-3d',
-            backdropFilter: 'blur(1px)'
+            backdropFilter: game.name === '麻将糊了' ? 'none' : 'blur(1px)'
           }}
         >
           <div 
