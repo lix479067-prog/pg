@@ -58,18 +58,18 @@ export const gameThemes: Record<string, GameTheme> = {
     name: '麻将糊了',
     symbols: [
       // 高价值符号
-      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_1751818021708.png', // 胡 - 最高价值
+      '/attached_assets/144d4cad0de3c24599a2f5e69f9a54c27321dae5294c8-3Npn0a_optimized.webp', // 胡 - 最高价值（优化后）
       '/attached_assets/9337e7573ac62f5b1aa9643c754d138d7185a3fdcce3-UymJ1k_fw1200_1751819545229.jpg', // 雀
       '/attached_assets/d2b2e16e98c029bda27ba9ec347591e57f21e25c2913a-5JHiJd_fw658webp_1751818035442.webp', // 中
-      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_1751818015491.png', // 發
+      '/attached_assets/39cf095b13359b0d2767494e57044683b37824322ffaf-qRUbx4_optimized.webp', // 發（优化后）
       // 中等价值符号
       '/attached_assets/f7acf0b12e8503b420fb6d246d6c457e2cd8cc5d4aed3-Z3fdZx_fw658webp_1751818041340.webp', // 凤凰
-      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_1751819504831.png', // 東
-      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_1751818871648.png', // 蜀
+      '/attached_assets/7e1941d8abd008047560674a36001e26c13f45443bdc3-SaDU60_optimized.webp', // 東（优化后）
+      '/attached_assets/42231fd3211947e3ae87350872c4394e03fcfaf11dafb-h24t1v_optimized.webp', // 蜀（优化后）
       // 低价值符号
-      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_1751818015491.png', // 九筒
+      '/attached_assets/33bd79f896d5aa764b88fa033974645e453c777c698e6-X13dEk_optimized.webp', // 九筒（优化后）
       '/attached_assets/75c801ec622307889f9deab6a933acbd64522a8a287ae-gjiZCN_fw658webp_1751819354891.webp', // 八万
-      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_1751819368608.png' // 二饼
+      '/attached_assets/c0a1a8fc3129664a283ee2578fb728efd4c9f87e6928-IsbjJM_optimized.webp' // 二饼（优化后）
     ],
     background: {
       primary: 'linear-gradient(135deg, #B8860B 0%, #FFD700 50%, #FFA500 100%)',
