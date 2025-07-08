@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
+import PersonalCenter from "@/components/PersonalCenter";
 
 import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -164,6 +165,10 @@ export default function Home() {
                     联系客服
                   </button>
                 </div>
+              )}
+              
+              {currentSection === 'profile' && (
+                <PersonalCenter />
               )}
 
 

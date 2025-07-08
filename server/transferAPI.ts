@@ -1,0 +1,320 @@
+import express, { Request, Response } from 'express';
+import axios from 'axios';
+import { getGameToken } from './gameIntegration';
+import { storage } from './storage';
+
+const router = express.Router();
+
+const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'https://dcyqv8f2id.com/api/v2';
+
+/**
+ * 创建游戏用户（Transfer模式）
+ */
+export async function createGameUser(userCode: string): Promise<boolean> {
+  try {
+    const token = await getGameToken();
+    
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/user/create`,
+      { userCode },
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('创建游戏用户响应:', response.data);
+    return response.data.success;
+  } catch (error: any) {
+    console.error('创建游戏用户失败:', error.response?.data || error.message);
+    // 如果用户已存在，也返回true
+    if (error.response?.data?.errorCode === 1001) { // 假设1001是用户已存在的错误码
+      return true;
+    }
+    return false;
+  }
+}
+
+/**
+ * 查询游戏余额（Transfer模式）
+ */
+export async function getGameBalance(userCode: string): Promise<number> {
+  try {
+    const token = await getGameToken();
+    
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/user/balance`,
+      { userCode },
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('游戏余额查询响应:', response.data);
+    return parseFloat(response.data.message || '0');
+  } catch (error: any) {
+    console.error('查询游戏余额失败:', error.response?.data || error.message);
+    return 0;
+  }
+}
+
+/**
+ * 转入余额到游戏（Transfer模式）
+ */
+export async function depositToGame(userCode: string, amount: number, orderNo?: string): Promise<boolean> {
+  try {
+    const token = await getGameToken();
+    
+    const requestBody: any = {
+      userCode,
+      balance: amount
+    };
+    
+    if (orderNo) {
+      requestBody.orderNo = orderNo;
+    }
+    
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/user/deposit`,
+      requestBody,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('转入余额响应:', response.data);
+    return response.data.success;
+  } catch (error: any) {
+    console.error('转入余额失败:', error.response?.data || error.message);
+    return false;
+  }
+}
+
+/**
+ * 从游戏提取余额（Transfer模式）
+ */
+export async function withdrawFromGame(userCode: string, amount: number, orderNo?: string): Promise<boolean> {
+  try {
+    const token = await getGameToken();
+    
+    const requestBody: any = {
+      userCode,
+      balance: amount
+    };
+    
+    if (orderNo) {
+      requestBody.orderNo = orderNo;
+    }
+    
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/user/withdraw`,
+      requestBody,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('提取余额响应:', response.data);
+    return response.data.success;
+  } catch (error: any) {
+    console.error('提取余额失败:', error.response?.data || error.message);
+    return false;
+  }
+}
+
+/**
+ * 一键提取所有游戏余额
+ */
+export async function withdrawAllFromGame(userCode: string): Promise<number> {
+  try {
+    const token = await getGameToken();
+    
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/user/withdrawAll`,
+      { userCode },
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('提取所有余额响应:', response.data);
+    return parseFloat(response.data.message || '0');
+  } catch (error: any) {
+    console.error('提取所有余额失败:', error.response?.data || error.message);
+    return 0;
+  }
+}
+
+// API路由 - 查询游戏余额
+router.post('/game-balance', async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.session;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    const balance = await getGameBalance(user.username);
+    res.json({ success: true, balance });
+  } catch (error) {
+    console.error('查询游戏余额错误:', error);
+    res.status(500).json({ success: false, message: 'Failed to get game balance' });
+  }
+});
+
+// API路由 - 转入余额
+router.post('/deposit', async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.session;
+    const { amount } = req.body;
+    
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid amount' });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    // 检查余额是否足够
+    const currentBalance = parseFloat(user.balance);
+    if (currentBalance < amount) {
+      return res.status(400).json({ success: false, message: 'Insufficient balance' });
+    }
+    
+    // 生成订单号
+    const orderNo = `DEP${Date.now()}`;
+    
+    // 先扣除平台余额
+    const newBalance = (currentBalance - amount).toFixed(2);
+    await storage.updateUserBalance(user.id, newBalance);
+    
+    // 创建交易记录
+    await storage.createCreditHistory({
+      userId: user.id,
+      amount: `-${amount}`,
+      type: 'game_deposit',
+      description: '转入游戏余额',
+      balanceBefore: user.balance,
+      balanceAfter: newBalance,
+      relatedId: null
+    });
+    
+    // 转入到游戏
+    const success = await depositToGame(user.username, amount, orderNo);
+    
+    if (!success) {
+      // 如果转入失败，退还余额
+      await storage.updateUserBalance(user.id, user.balance);
+      await storage.createCreditHistory({
+        userId: user.id,
+        amount: `${amount}`,
+        type: 'game_deposit_failed',
+        description: '转入游戏失败，退还余额',
+        balanceBefore: newBalance,
+        balanceAfter: user.balance,
+        relatedId: null
+      });
+      return res.status(500).json({ success: false, message: 'Failed to deposit to game' });
+    }
+    
+    res.json({ 
+      success: true, 
+      message: 'Deposit successful',
+      platformBalance: parseFloat(newBalance),
+      orderNo
+    });
+  } catch (error) {
+    console.error('转入余额错误:', error);
+    res.status(500).json({ success: false, message: 'Failed to deposit' });
+  }
+});
+
+// API路由 - 提取余额
+router.post('/withdraw', async (req: Request, res: Response) => {
+  try {
+    const { userId } = req.session;
+    const { amount } = req.body;
+    
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    
+    // 生成订单号
+    const orderNo = `WD${Date.now()}`;
+    
+    // 从游戏提取
+    let withdrawAmount = amount;
+    let success = false;
+    
+    if (amount && amount > 0) {
+      // 提取指定金额
+      success = await withdrawFromGame(user.username, amount, orderNo);
+    } else {
+      // 提取所有余额
+      withdrawAmount = await withdrawAllFromGame(user.username);
+      success = withdrawAmount > 0;
+    }
+    
+    if (!success || withdrawAmount <= 0) {
+      return res.status(500).json({ success: false, message: 'Failed to withdraw from game' });
+    }
+    
+    // 增加平台余额
+    const currentBalance = parseFloat(user.balance);
+    const newBalance = (currentBalance + withdrawAmount).toFixed(2);
+    await storage.updateUserBalance(user.id, newBalance);
+    
+    // 创建交易记录
+    await storage.createCreditHistory({
+      userId: user.id,
+      amount: `${withdrawAmount}`,
+      type: 'game_withdraw',
+      description: '从游戏提取余额',
+      balanceBefore: user.balance,
+      balanceAfter: newBalance,
+      relatedId: null
+    });
+    
+    res.json({ 
+      success: true, 
+      message: 'Withdraw successful',
+      platformBalance: parseFloat(newBalance),
+      withdrawAmount,
+      orderNo
+    });
+  } catch (error) {
+    console.error('提取余额错误:', error);
+    res.status(500).json({ success: false, message: 'Failed to withdraw' });
+  }
+});
+
+export default router;

@@ -7,6 +7,7 @@ import { insertUserSchema } from "@shared/schema";
 import crypto from "crypto";
 import gameProviderRouter from "./gameProvider";
 import { generateGameUrl, getGameList } from "./gameIntegration";
+import transferRouter, { createGameUser } from "./transferAPI";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -391,7 +392,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "游戏代码不能为空" });
       }
       
-      // 使用username作为userCode，构建大厅返回URL
+      // 1. 创建游戏用户（如果不存在）
+      console.log('创建游戏用户:', user.username);
+      const userCreated = await createGameUser(user.username);
+      if (!userCreated) {
+        console.warn('创建游戏用户失败，可能已存在');
+      }
+      
+      // 2. 生成游戏URL
       const lobbyUrl = `${req.protocol}://${req.get('host')}`;
       const gameUrl = await generateGameUrl(
         gameCode, 
@@ -443,6 +451,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
+  
+  // 添加游戏转账API路由
+  app.use('/api/transfer', transferRouter);
 
   const httpServer = createServer(app);
   return httpServer;
