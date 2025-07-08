@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { insertUserSchema } from "@shared/schema";
 import crypto from "crypto";
 import gameProviderRouter from "./gameProvider";
-import { generateGameUrl } from "./gameIntegration";
+import { generateGameUrl, getGameList } from "./gameIntegration";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -345,6 +345,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "充值成功", recharge });
     } catch (error) {
       res.status(500).json({ message: "充值失败" });
+    }
+  });
+
+  // 获取游戏列表接口
+  app.post('/api/games/list', isAuthenticated, async (req: any, res) => {
+    try {
+      const { vendorCode, language = 'zh' } = req.body;
+      
+      if (!vendorCode) {
+        return res.status(400).json({ 
+          error: "vendorCode is required" 
+        });
+      }
+
+      // 获取游戏列表
+      const games = await getGameList();
+      
+      // 过滤指定供应商的游戏
+      const filteredGames = games.filter(game => game.vendorCode === vendorCode);
+      
+      res.json({ 
+        success: true,
+        games: filteredGames 
+      });
+    } catch (error: any) {
+      console.error("获取游戏列表失败:", error);
+      res.status(500).json({ 
+        error: error.message || "Failed to fetch games" 
+      });
     }
   });
 
