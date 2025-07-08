@@ -20,8 +20,15 @@ function generateGameUserCode(username: string): string {
 /**
  * 创建游戏用户（Transfer模式）
  */
-export async function createGameUser(username: string): Promise<boolean> {
+export async function createGameUser(username: string, userId?: number): Promise<boolean> {
   const userCode = generateGameUserCode(username);
+  
+  // 创建或更新用户游戏映射
+  if (userId) {
+    const { storage } = await import('./storage');
+    await storage.createOrUpdateUserGameMapping(userId, username, userCode);
+  }
+  
   try {
     const token = await getGameToken();
     

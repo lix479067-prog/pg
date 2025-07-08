@@ -4,12 +4,14 @@ import {
   rechargeRecords,
   creditHistory,
   gameTransactions,
+  userGameMapping,
   type User,
   type InsertUser,
   type UserSession,
   type RechargeRecord,
   type CreditHistory,
   type GameTransaction,
+  type UserGameMapping,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql } from "drizzle-orm";
@@ -81,6 +83,11 @@ export interface IStorage {
     createdAt: Date;
   }): Promise<GameTransaction>;
   getUserGameTransactions(userId: number, limit: number, offset: number): Promise<GameTransaction[]>;
+  
+  // User game mapping operations
+  createOrUpdateUserGameMapping(userId: number, username: string, gameUserCode: string): Promise<void>;
+  getUserByGameCode(gameUserCode: string): Promise<User | undefined>;
+  getGameCodeByUserId(userId: number): Promise<string | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -396,6 +403,42 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(gameTransactions.createdAt))
       .limit(limit)
       .offset(offset);
+  }
+
+  async createOrUpdateUserGameMapping(userId: number, username: string, gameUserCode: string): Promise<void> {
+    await db.insert(userGameMapping)
+      .values({
+        userId,
+        username,
+        gameUserCode
+      })
+      .onConflictDoUpdate({
+        target: userGameMapping.userId,
+        set: {
+          username,
+          gameUserCode,
+          updatedAt: new Date()
+        }
+      });
+  }
+
+  async getUserByGameCode(gameUserCode: string): Promise<User | undefined> {
+    const result = await db.select()
+      .from(userGameMapping)
+      .innerJoin(users, eq(users.id, userGameMapping.userId))
+      .where(eq(userGameMapping.gameUserCode, gameUserCode))
+      .limit(1);
+    
+    return result[0]?.users;
+  }
+
+  async getGameCodeByUserId(userId: number): Promise<string | undefined> {
+    const result = await db.select()
+      .from(userGameMapping)
+      .where(eq(userGameMapping.userId, userId))
+      .limit(1);
+    
+    return result[0]?.gameUserCode;
   }
 }
 

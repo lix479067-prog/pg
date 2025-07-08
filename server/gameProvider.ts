@@ -57,13 +57,8 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
     }
     
     // 根据userCode查找用户
-    // userCode是MD5哈希格式，需要通过gameTransactions表查找对应的userId
-    const transaction = await storage.getTransactionByUserCode(userCode);
-    let user = null;
-    
-    if (transaction && transaction.userId) {
-      user = await storage.getUser(transaction.userId);
-    }
+    // userCode是MD5哈希格式，需要通过映射表查找对应的用户
+    const user = await storage.getUserByGameCode(userCode);
     
     if (!user) {
       console.error('用户不存在:', userCode);
@@ -132,7 +127,7 @@ router.post('/api/transaction', basicAuth, async (req: Request, res: Response) =
     });
 
     // 查找用户
-    const user = await storage.getUserByUsername(userCode);
+    const user = await storage.getUserByGameCode(userCode);
     if (!user) {
       return res.status(404).json({
         success: false,

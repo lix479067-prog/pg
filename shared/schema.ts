@@ -106,4 +106,16 @@ export const gameTransactions = pgTable("game_transactions", {
 });
 
 export type GameTransaction = typeof gameTransactions.$inferSelect;
+
+// 用户游戏映射表 - 关键表，用于关联平台用户和游戏用户
+export const userGameMapping = pgTable("user_game_mapping", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull().unique(),
+  username: varchar("username", { length: 255 }).notNull(),
+  gameUserCode: varchar("game_user_code", { length: 255 }).notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type UserGameMapping = typeof userGameMapping.$inferSelect;
 export type InsertGameTransaction = typeof gameTransactions.$inferInsert;

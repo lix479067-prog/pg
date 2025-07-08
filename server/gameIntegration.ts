@@ -88,9 +88,16 @@ export async function generateGameUrl(
   username: string,
   vendorCode: string = 'casino-evolution',
   language: string = 'zh-CN',
-  lobbyUrl?: string
+  lobbyUrl?: string,
+  userId?: number
 ): Promise<string> {
   const userCode = generateGameUserCode(username);
+  
+  // 创建或更新用户游戏映射
+  if (userId) {
+    const { storage } = await import('./storage');
+    await storage.createOrUpdateUserGameMapping(userId, username, userCode);
+  }
   try {
     const token = await getGameToken();
     

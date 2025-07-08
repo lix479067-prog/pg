@@ -396,7 +396,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // 1. 创建游戏用户（如果不存在）
       console.log('创建游戏用户:', user.username);
-      const userCreated = await createGameUser(user.username);
+      const userCreated = await createGameUser(user.username, user.id);
       if (!userCreated) {
         console.warn('创建游戏用户失败，可能已存在');
       }
@@ -408,7 +408,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user.username,
         vendorCode,
         'zh-CN',
-        lobbyUrl
+        lobbyUrl,
+        user.id
       );
       
       res.json({ 
