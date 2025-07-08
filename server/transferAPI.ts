@@ -29,8 +29,9 @@ export async function createGameUser(userCode: string): Promise<boolean> {
     return response.data.success;
   } catch (error: any) {
     console.error('创建游戏用户失败:', error.response?.data || error.message);
-    // 如果用户已存在，也返回true
-    if (error.response?.data?.errorCode === 1001) { // 假设1001是用户已存在的错误码
+    // 如果用户已存在（错误码1或1001），也返回true
+    if (error.response?.data?.errorCode === 1 || error.response?.data?.errorCode === 1001) {
+      console.log('用户已存在，继续处理');
       return true;
     }
     return false;
@@ -78,6 +79,13 @@ export async function depositToGame(userCode: string, amount: number, orderNo?: 
     if (orderNo) {
       requestBody.orderNo = orderNo;
     }
+    
+    console.log('转入余额请求:', {
+      url: `${GOLDENGGATEX_API_URL}/user/deposit`,
+      userCode,
+      amount,
+      orderNo
+    });
     
     const response = await axios.post(
       `${GOLDENGGATEX_API_URL}/user/deposit`,
