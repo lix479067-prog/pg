@@ -127,8 +127,8 @@ export async function getGameList(): Promise<any[]> {
     
     // 准备请求数据
     const requestData = {
-      vendorCode: "slot-pg",  // PG Slots
-      language: "zh"          // 中文
+      vendorCode: "slot-pgsoft",  // PG Soft
+      language: "zh"              // 中文
     };
     
     // 记录请求信息
