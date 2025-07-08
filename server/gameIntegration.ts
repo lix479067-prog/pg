@@ -123,7 +123,7 @@ export async function generateGameUrl(
 export async function getGameList(): Promise<any[]> {
   try {
     const token = await getGameToken();
-    const url = `${process.env.GOLDENGGATEX_API_URL}/games/list`;
+    const url = `${GOLDENGGATEX_API_URL}/games/list`;
     
     // 准备请求数据
     const requestData = {
