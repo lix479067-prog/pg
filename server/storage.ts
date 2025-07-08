@@ -416,8 +416,7 @@ export class DatabaseStorage implements IStorage {
         target: userGameMapping.userId,
         set: {
           username,
-          gameUserCode,
-          updatedAt: new Date()
+          gameUserCode
         }
       });
   }
