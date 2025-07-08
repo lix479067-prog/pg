@@ -80,6 +80,7 @@ export interface IStorage {
     detail?: string;
     createdAt: Date;
   }): Promise<GameTransaction>;
+  getUserGameTransactions(userId: number, limit: number, offset: number): Promise<GameTransaction[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -385,6 +386,16 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return newTransaction;
+  }
+
+  async getUserGameTransactions(userId: number, limit: number, offset: number): Promise<GameTransaction[]> {
+    return await db
+      .select()
+      .from(gameTransactions)
+      .where(eq(gameTransactions.userId, userId))
+      .orderBy(desc(gameTransactions.createdAt))
+      .limit(limit)
+      .offset(offset);
   }
 }
 

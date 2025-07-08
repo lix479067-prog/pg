@@ -415,6 +415,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 获取用户游戏记录
+  app.get('/api/user/game-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.userId;
+      const { limit = 20, offset = 0 } = req.query;
+      
+      const transactions = await storage.getUserGameTransactions(
+        userId, 
+        parseInt(limit as string), 
+        parseInt(offset as string)
+      );
+      
+      res.json({
+        success: true,
+        transactions,
+        total: transactions.length
+      });
+    } catch (error) {
+      console.error('获取游戏记录失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取游戏记录失败" 
+      });
+    }
+  });
+
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
 
