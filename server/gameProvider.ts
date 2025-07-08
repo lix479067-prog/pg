@@ -80,12 +80,130 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
 
 // Transaction接口 - 处理下注和派彩
 router.post('/api/transaction', basicAuth, async (req: Request, res: Response) => {
-  // TODO: 实现交易接口
-  res.status(501).json({
-    success: false,
-    message: "Not implemented",
-    errorCode: 501
-  });
+  try {
+    const {
+      userCode,
+      vendorCode,
+      gameCode,
+      historyId,
+      roundId,
+      gameType,
+      transactionCode,
+      isFinished,
+      isCanceled,
+      amount,
+      detail,
+      createdAt,
+      gameName
+    } = req.body;
+
+    console.log('收到交易请求:', {
+      userCode,
+      vendorCode,
+      gameCode,
+      amount,
+      transactionCode,
+      isFinished,
+      isCanceled
+    });
+
+    // 查找用户
+    const user = await storage.getUserByUsername(userCode);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'USER_NOT_FOUND',
+        errorCode: 1
+      });
+    }
+
+    // 检查交易是否重复
+    const existingTransaction = await storage.getTransactionByCode(transactionCode);
+    if (existingTransaction) {
+      console.log('重复交易:', transactionCode);
+      return res.status(200).json({
+        success: false,
+        message: 'DUPLICATE_TRANSACTION',
+        errorCode: 2
+      });
+    }
+
+    // 计算新余额
+    const currentBalance = parseFloat(user.balance);
+    const transactionAmount = parseFloat(amount.toString());
+    const newBalance = currentBalance + transactionAmount;
+
+    // 检查余额是否足够（下注时）
+    if (transactionAmount < 0 && newBalance < 0) {
+      return res.status(200).json({
+        success: false,
+        message: 'INSUFFICIENT_BALANCE',
+        errorCode: 3
+      });
+    }
+
+    // 更新用户余额
+    await storage.updateUserBalance(user.id, newBalance.toFixed(2));
+
+    // 记录交易
+    await storage.createTransaction({
+      userId: user.id,
+      userCode,
+      vendorCode,
+      gameCode,
+      gameName: gameName || gameCode,
+      historyId: historyId.toString(),
+      roundId,
+      gameType,
+      transactionCode,
+      isFinished,
+      isCanceled,
+      amount: amount.toString(),
+      beforeBalance: currentBalance.toFixed(2),
+      afterBalance: newBalance.toFixed(2),
+      detail: detail || '{}',
+      createdAt: new Date(createdAt)
+    });
+
+    // 记录到信用历史
+    const creditType = transactionAmount < 0 ? 'bet' : 'win';
+    const description = transactionAmount < 0 
+      ? `${gameName || gameCode} 下注`
+      : `${gameName || gameCode} 派彩`;
+
+    await storage.createCreditHistory({
+      userId: user.id,
+      amount: Math.abs(transactionAmount).toFixed(2),
+      type: creditType,
+      description,
+      balanceBefore: currentBalance.toFixed(2),
+      balanceAfter: newBalance.toFixed(2),
+      relatedId: null
+    });
+
+    console.log('交易成功:', {
+      userCode,
+      transactionCode,
+      beforeBalance: currentBalance,
+      amount: transactionAmount,
+      afterBalance: newBalance
+    });
+
+    // 返回成功响应
+    res.json({
+      success: true,
+      message: parseFloat(newBalance.toFixed(2)),
+      errorCode: 0
+    });
+
+  } catch (error) {
+    console.error('交易处理失败:', error);
+    res.status(500).json({
+      success: false,
+      message: 'INTERNAL_ERROR',
+      errorCode: 500
+    });
+  }
 });
 
 export default router;

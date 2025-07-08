@@ -82,3 +82,28 @@ export const creditHistory = pgTable("credit_history", {
 
 export type RechargeRecord = typeof rechargeRecords.$inferSelect;
 export type CreditHistory = typeof creditHistory.$inferSelect;
+
+// 游戏交易记录表
+export const gameTransactions = pgTable("game_transactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  userCode: varchar("user_code", { length: 255 }).notNull(),
+  vendorCode: varchar("vendor_code", { length: 255 }).notNull(),
+  gameCode: varchar("game_code", { length: 255 }).notNull(),
+  gameName: varchar("game_name", { length: 255 }),
+  historyId: varchar("history_id", { length: 255 }).notNull(),
+  roundId: varchar("round_id", { length: 255 }).notNull(),
+  gameType: integer("game_type").notNull(), // 1: Casino, 2: Slot, 3: Other, 4: Fishing
+  transactionCode: varchar("transaction_code", { length: 255 }).unique().notNull(),
+  isFinished: boolean("is_finished").default(false).notNull(),
+  isCanceled: boolean("is_canceled").default(false).notNull(),
+  amount: decimal("amount", { precision: 20, scale: 2 }).notNull(),
+  beforeBalance: decimal("before_balance", { precision: 20, scale: 2 }).notNull(),
+  afterBalance: decimal("after_balance", { precision: 20, scale: 2 }).notNull(),
+  detail: text("detail"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
+export type GameTransaction = typeof gameTransactions.$inferSelect;
+export type InsertGameTransaction = typeof gameTransactions.$inferInsert;

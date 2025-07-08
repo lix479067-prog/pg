@@ -3,11 +3,13 @@ import {
   userSessions,
   rechargeRecords,
   creditHistory,
+  gameTransactions,
   type User,
   type InsertUser,
   type UserSession,
   type RechargeRecord,
   type CreditHistory,
+  type GameTransaction,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql } from "drizzle-orm";
@@ -57,6 +59,27 @@ export interface IStorage {
     recentRecharge: string;
     todayRecharge: string;
   }>>;
+
+  // Game transaction operations
+  getTransactionByCode(transactionCode: string): Promise<GameTransaction | undefined>;
+  createTransaction(transaction: {
+    userId: number;
+    userCode: string;
+    vendorCode: string;
+    gameCode: string;
+    gameName?: string;
+    historyId: string;
+    roundId: string;
+    gameType: number;
+    transactionCode: string;
+    isFinished: boolean;
+    isCanceled: boolean;
+    amount: string;
+    beforeBalance: string;
+    afterBalance: string;
+    detail?: string;
+    createdAt: Date;
+  }): Promise<GameTransaction>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -310,6 +333,58 @@ export class DatabaseStorage implements IStorage {
     }
 
     return reports;
+  }
+
+  // Game transaction operations
+  async getTransactionByCode(transactionCode: string): Promise<GameTransaction | undefined> {
+    const [transaction] = await db
+      .select()
+      .from(gameTransactions)
+      .where(eq(gameTransactions.transactionCode, transactionCode));
+    return transaction;
+  }
+
+  async createTransaction(transaction: {
+    userId: number;
+    userCode: string;
+    vendorCode: string;
+    gameCode: string;
+    gameName?: string;
+    historyId: string;
+    roundId: string;
+    gameType: number;
+    transactionCode: string;
+    isFinished: boolean;
+    isCanceled: boolean;
+    amount: string;
+    beforeBalance: string;
+    afterBalance: string;
+    detail?: string;
+    createdAt: Date;
+  }): Promise<GameTransaction> {
+    const [newTransaction] = await db
+      .insert(gameTransactions)
+      .values({
+        userId: transaction.userId,
+        userCode: transaction.userCode,
+        vendorCode: transaction.vendorCode,
+        gameCode: transaction.gameCode,
+        gameName: transaction.gameName || null,
+        historyId: transaction.historyId,
+        roundId: transaction.roundId,
+        gameType: transaction.gameType,
+        transactionCode: transaction.transactionCode,
+        isFinished: transaction.isFinished,
+        isCanceled: transaction.isCanceled,
+        amount: transaction.amount,
+        beforeBalance: transaction.beforeBalance,
+        afterBalance: transaction.afterBalance,
+        detail: transaction.detail || null,
+        createdAt: transaction.createdAt,
+        updatedAt: new Date()
+      })
+      .returning();
+    return newTransaction;
   }
 }
 
