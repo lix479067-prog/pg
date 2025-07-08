@@ -69,7 +69,16 @@ export async function getGameBalance(username: string): Promise<number> {
     );
     
     console.log('游戏余额查询响应:', response.data);
-    return parseFloat(response.data.message || '0');
+    console.log('查询用户代码:', userCode);
+    
+    // 检查响应格式
+    if (response.data.success && response.data.errorCode === 0) {
+      const balance = response.data.message || response.data.balance || '0';
+      console.log('解析后的余额:', balance);
+      return parseFloat(balance);
+    }
+    
+    return 0;
   } catch (error: any) {
     console.error('查询游戏余额失败:', error.response?.data || error.message);
     return 0;
@@ -112,7 +121,17 @@ export async function depositToGame(username: string, amount: number, orderNo?: 
     );
     
     console.log('转入余额响应:', response.data);
-    return response.data.success;
+    console.log('转入用户代码:', userCode);
+    console.log('转入金额:', amount);
+    
+    if (response.data.success && response.data.errorCode === 0) {
+      // 转入成功后立即查询余额确认
+      const newBalance = await getGameBalance(username);
+      console.log('转入后游戏余额:', newBalance);
+      return true;
+    }
+    
+    return false;
   } catch (error: any) {
     console.error('转入余额失败:', error.response?.data || error.message);
     return false;
