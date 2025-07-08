@@ -1,9 +1,13 @@
 import { createContext, ReactNode, useContext, useState } from "react";
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
-// Simplified context for external game integration
+// Context for external game integration
 interface GameContextType {
   currentGameId: string | null;
-  openGame: (gameId: string) => void;
+  gameUrl: string | null;
+  isLoading: boolean;
+  openGame: (gameId: string) => Promise<void>;
   closeGame: () => void;
 }
 
@@ -11,20 +15,51 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [currentGameId, setCurrentGameId] = useState<string | null>(null);
+  const [gameUrl, setGameUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
-  const openGame = (gameId: string) => {
-    console.log("Opening external game:", gameId);
-    setCurrentGameId(gameId);
-    // Future: This will trigger iframe loading or redirect to external game
+  const openGame = async (gameId: string) => {
+    setIsLoading(true);
+    try {
+      // 调用API获取游戏URL
+      const response = await apiRequest('POST', '/api/games/launch', { gameId });
+      const data = await response.json();
+      
+      if (data.success && data.gameUrl) {
+        setCurrentGameId(gameId);
+        setGameUrl(data.gameUrl);
+        
+        // 在新窗口中打开游戏
+        window.open(data.gameUrl, '_blank');
+      } else {
+        throw new Error(data.message || '启动游戏失败');
+      }
+    } catch (error: any) {
+      console.error('启动游戏失败:', error);
+      toast({
+        title: '启动游戏失败',
+        description: error.message || '请稍后再试',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const closeGame = () => {
-    console.log("Closing game");
     setCurrentGameId(null);
+    setGameUrl(null);
   };
 
   return (
-    <GameContext.Provider value={{ currentGameId, openGame, closeGame }}>
+    <GameContext.Provider value={{ 
+      currentGameId, 
+      gameUrl,
+      isLoading,
+      openGame, 
+      closeGame 
+    }}>
       {children}
     </GameContext.Provider>
   );

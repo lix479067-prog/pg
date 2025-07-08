@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import { insertUserSchema } from "@shared/schema";
 import crypto from "crypto";
 import gameProviderRouter from "./gameProvider";
+import { generateGameUrl } from "./gameIntegration";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -344,6 +345,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "充值成功", recharge });
     } catch (error) {
       res.status(500).json({ message: "充值失败" });
+    }
+  });
+
+  // 游戏启动接口
+  app.post('/api/games/launch', isAuthenticated, async (req: any, res) => {
+    try {
+      const { gameId } = req.body;
+      const user = await storage.getUser(req.userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "用户不存在" });
+      }
+      
+      if (!gameId) {
+        return res.status(400).json({ message: "游戏ID不能为空" });
+      }
+      
+      // 使用username作为userCode
+      const gameUrl = await generateGameUrl(gameId, user.username);
+      
+      res.json({ 
+        success: true, 
+        gameUrl,
+        message: "游戏URL生成成功"
+      });
+    } catch (error) {
+      console.error('启动游戏失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "启动游戏失败，请稍后再试" 
+      });
     }
   });
 
