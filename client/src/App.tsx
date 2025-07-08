@@ -7,7 +7,6 @@ import { GameProvider } from "@/contexts/GameContext";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import AdminPage from "@/pages/admin";
-import TestGamePage from "@/pages/test-game";
 
 function Router() {
   return (
