@@ -180,7 +180,9 @@ router.post('/game-balance', async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
     
-    const balance = await getGameBalance(user.username);
+    // 使用统一的游戏用户标识
+    const gameUserCode = `user_${user.id}`;
+    const balance = await getGameBalance(gameUserCode);
     res.json({ success: true, balance });
   } catch (error) {
     console.error('查询游戏余额错误:', error);
@@ -213,8 +215,11 @@ router.post('/deposit', async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: 'Insufficient balance' });
     }
     
+    // 使用用户ID作为游戏系统的用户标识，避免中文字符问题
+    const gameUserCode = `user_${user.id}`;
+    
     // 先确保用户在游戏系统中存在
-    const userCreated = await createGameUser(user.username);
+    const userCreated = await createGameUser(gameUserCode);
     if (!userCreated) {
       console.error('创建游戏用户失败');
       // 不阻止转账，因为用户可能已存在
@@ -239,7 +244,7 @@ router.post('/deposit', async (req: Request, res: Response) => {
     });
     
     // 转入到游戏
-    const success = await depositToGame(user.username, amount, orderNo);
+    const success = await depositToGame(gameUserCode, amount, orderNo);
     
     if (!success) {
       // 如果转入失败，退还余额
@@ -283,6 +288,9 @@ router.post('/withdraw', async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
     
+    // 使用统一的游戏用户标识
+    const gameUserCode = `user_${user.id}`;
+    
     // 生成订单号
     const orderNo = `WD${Date.now()}`;
     
@@ -292,10 +300,10 @@ router.post('/withdraw', async (req: Request, res: Response) => {
     
     if (amount && amount > 0) {
       // 提取指定金额
-      success = await withdrawFromGame(user.username, amount, orderNo);
+      success = await withdrawFromGame(gameUserCode, amount, orderNo);
     } else {
       // 提取所有余额
-      withdrawAmount = await withdrawAllFromGame(user.username);
+      withdrawAmount = await withdrawAllFromGame(gameUserCode);
       success = withdrawAmount > 0;
     }
     
