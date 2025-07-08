@@ -41,7 +41,14 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
   try {
     const { userCode } = req.body;
     
+    console.log('=== 余额查询请求 ===');
+    console.log('UserCode:', userCode);
+    console.log('请求体:', req.body);
+    console.log('请求头:', req.headers);
+    console.log('==================');
+    
     if (!userCode) {
+      console.error('错误: 缺少userCode');
       return res.status(400).json({
         success: false,
         message: "Missing userCode",
@@ -54,6 +61,7 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
     const user = await storage.getUserByUsername(userCode);
     
     if (!user) {
+      console.error('用户不存在:', userCode);
       return res.status(404).json({
         success: false,
         message: "User not found",
@@ -61,12 +69,23 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
       });
     }
     
+    console.log('找到用户:', {
+      id: user.id,
+      username: user.username,
+      balance: user.balance
+    });
+    
     // 返回用户余额
-    res.json({
+    const responseData = {
       success: true,
       message: parseFloat(user.balance), // 余额作为数字返回
       errorCode: 0
-    });
+    };
+    
+    console.log('余额查询响应:', responseData);
+    console.log('==================');
+    
+    res.json(responseData);
     
   } catch (error) {
     console.error("Balance API error:", error);
