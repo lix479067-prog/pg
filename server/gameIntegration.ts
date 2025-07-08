@@ -36,6 +36,8 @@ export async function getGameToken(): Promise<string> {
         }
       }
     );
+    
+    console.log('Token请求响应:', response.data);
 
     if (response.data && response.data.token) {
       // 缓存token，提前5分钟过期以确保安全
@@ -51,39 +53,67 @@ export async function getGameToken(): Promise<string> {
     }
   } catch (error: any) {
     console.error('获取游戏token失败:', error.response?.data || error.message);
+    console.error('请求详情:', {
+      url: `${GOLDENGGATEX_API_URL}/auth/createtoken`,
+      clientId: CLIENT_ID,
+      clientSecret: CLIENT_SECRET,
+      status: error.response?.status,
+      statusText: error.response?.statusText
+    });
     throw new Error('Failed to get game token');
   }
 }
 
 /**
  * 生成游戏启动URL
- * @param gameId 游戏ID
+ * @param gameCode 游戏代码
  * @param userCode 用户标识符
+ * @param vendorCode 供应商代码（可选，默认使用casino-evolution）
  * @param language 语言设置（默认中文）
+ * @param lobbyUrl 大厅URL（可选）
  * @returns 游戏URL
  */
 export async function generateGameUrl(
-  gameId: string,
+  gameCode: string,
   userCode: string,
-  language: string = 'zh-CN'
+  vendorCode: string = 'casino-evolution',
+  language: string = 'zh-CN',
+  lobbyUrl?: string
 ): Promise<string> {
   try {
     const token = await getGameToken();
     
-    // TODO: 这里需要根据实际的游戏启动API文档来构建URL
-    // 临时返回一个示例URL格式
-    const gameUrl = `${GOLDENGGATEX_API_URL}/game/launch?` + new URLSearchParams({
-      token,
-      gameId,
+    // 构建请求体
+    const requestBody = {
+      vendorCode,
+      gameCode,
       userCode,
       language,
-      operatorId: CLIENT_ID
-    }).toString();
+      lobbyUrl: lobbyUrl || `${process.env.REPLIT_DEV_DOMAIN || 'https://localhost:5000'}`,
+      theme: 1 // 默认主题
+    };
     
-    return gameUrl;
-  } catch (error) {
-    console.error('生成游戏URL失败:', error);
-    throw error;
+    // 调用游戏启动API
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/game/launch-url`,
+      requestBody,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    if (response.data.success && response.data.message) {
+      console.log('游戏URL生成成功:', response.data.message);
+      return response.data.message; // message字段包含游戏URL
+    } else {
+      throw new Error(response.data.message || 'Failed to generate game URL');
+    }
+  } catch (error: any) {
+    console.error('生成游戏URL失败:', error.response?.data || error.message);
+    throw new Error(error.response?.data?.message || '生成游戏URL失败');
   }
 }
 

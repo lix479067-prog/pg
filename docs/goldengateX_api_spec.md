@@ -76,8 +76,22 @@ Authorization: Basic {base64(clientId:clientSecret)}
 ## 已实现功能
 
 ✅ **余额查询接口** - 已完成实现和测试
+⏳ **Token认证接口** - 正在调试中（当前返回401错误）
+⏳ **游戏启动接口** - 已实现但依赖Token认证
 ⏳ **交易接口** - 待实现
-⏳ **游戏集成** - 待实现
+
+## 当前问题
+
+**Token认证失败 (401)**
+- API地址: https://dcyqv8f2id.com/api/v2/auth/createtoken
+- 客户端ID: dj-stg-cny2
+- 测试结果: 401 Unauthorized
+
+可能原因：
+1. 测试环境的clientId/clientSecret可能需要激活
+2. 可能需要IP白名单设置
+3. 请求格式可能不正确
+4. 测试账号可能未激活
 
 ## 测试示例
 

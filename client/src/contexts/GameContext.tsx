@@ -7,7 +7,7 @@ interface GameContextType {
   currentGameId: string | null;
   gameUrl: string | null;
   isLoading: boolean;
-  openGame: (gameId: string) => Promise<void>;
+  openGame: (gameCode: string, vendorCode?: string) => Promise<void>;
   closeGame: () => void;
 }
 
@@ -19,15 +19,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const openGame = async (gameId: string) => {
+  const openGame = async (gameCode: string, vendorCode: string = 'casino-evolution') => {
     setIsLoading(true);
     try {
       // 调用API获取游戏URL
-      const response = await apiRequest('POST', '/api/games/launch', { gameId });
+      const response = await apiRequest('POST', '/api/games/launch', { gameCode, vendorCode });
       const data = await response.json();
       
       if (data.success && data.gameUrl) {
-        setCurrentGameId(gameId);
+        setCurrentGameId(gameCode);
         setGameUrl(data.gameUrl);
         
         // 在新窗口中打开游戏

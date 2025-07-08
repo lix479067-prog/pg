@@ -351,19 +351,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 游戏启动接口
   app.post('/api/games/launch', isAuthenticated, async (req: any, res) => {
     try {
-      const { gameId } = req.body;
+      const { gameCode, vendorCode = 'casino-evolution' } = req.body;
       const user = await storage.getUser(req.userId);
       
       if (!user) {
         return res.status(404).json({ message: "用户不存在" });
       }
       
-      if (!gameId) {
-        return res.status(400).json({ message: "游戏ID不能为空" });
+      if (!gameCode) {
+        return res.status(400).json({ message: "游戏代码不能为空" });
       }
       
-      // 使用username作为userCode
-      const gameUrl = await generateGameUrl(gameId, user.username);
+      // 使用username作为userCode，构建大厅返回URL
+      const lobbyUrl = `${req.protocol}://${req.get('host')}`;
+      const gameUrl = await generateGameUrl(
+        gameCode, 
+        user.username,
+        vendorCode,
+        'zh-CN',
+        lobbyUrl
+      );
       
       res.json({ 
         success: true, 
