@@ -42,6 +42,8 @@ function isAuthenticated(req: any, res: any, next: any) {
       return res.status(401).json({ message: "Unauthorized" });
     }
     req.userId = session.userId;
+    // Also set userId in session for compatibility
+    req.session.userId = session.userId;
     next();
   }).catch(() => {
     res.status(401).json({ message: "Unauthorized" });
@@ -453,7 +455,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(gameProviderRouter);
   
   // 添加游戏转账API路由
-  app.use('/api/transfer', transferRouter);
+  app.use('/api/transfer', isAuthenticated, transferRouter);
 
   const httpServer = createServer(app);
   return httpServer;
