@@ -205,6 +205,13 @@ router.post('/deposit', async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: 'Insufficient balance' });
     }
     
+    // 先确保用户在游戏系统中存在
+    const userCreated = await createGameUser(user.username);
+    if (!userCreated) {
+      console.error('创建游戏用户失败');
+      // 不阻止转账，因为用户可能已存在
+    }
+    
     // 生成订单号
     const orderNo = `DEP${Date.now()}`;
     
