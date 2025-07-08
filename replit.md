@@ -89,6 +89,7 @@ Next steps for integration:
 
 ```
 Changelog:
+- January 8, 2025. Unified Game User Identification - Implemented MD5 hash-based user identification system to handle Chinese usernames compatibility with external game API, using pattern "u_" followed by first 8 characters of MD5 hash to ensure uniqueness while avoiding character encoding issues
 - June 28, 2025. Initial setup - Complete casino gaming platform with PG electronic games and WG fishing games
 - June 28, 2025. Database integration - Added PostgreSQL database with full data persistence, user accounts, game history, and session management
 - June 28, 2025. Mobile optimization - Implemented 3-column mobile layout for game cards, removed unnecessary floating menu button, added AG games "Coming Soon" placeholder

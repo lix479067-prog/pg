@@ -394,12 +394,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "游戏代码不能为空" });
       }
       
-      // 使用统一的游戏用户标识
-      const gameUserCode = `user_${user.id}`;
-      
       // 1. 创建游戏用户（如果不存在）
-      console.log('创建游戏用户:', gameUserCode);
-      const userCreated = await createGameUser(gameUserCode);
+      console.log('创建游戏用户:', user.username);
+      const userCreated = await createGameUser(user.username);
       if (!userCreated) {
         console.warn('创建游戏用户失败，可能已存在');
       }
@@ -408,7 +405,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const lobbyUrl = `${req.protocol}://${req.get('host')}`;
       const gameUrl = await generateGameUrl(
         gameCode, 
-        gameUserCode,
+        user.username,
         vendorCode,
         'zh-CN',
         lobbyUrl

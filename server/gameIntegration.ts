@@ -1,4 +1,5 @@
 import axios from 'axios';
+import crypto from 'crypto';
 
 // GoldenGateX API配置
 const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'https://dcyqv8f2id.com/api/v2';
@@ -10,6 +11,15 @@ let tokenCache: {
   token: string;
   expiration: number;
 } | null = null;
+
+/**
+ * 生成唯一的游戏用户标识
+ * 使用用户名的MD5哈希值前8位，确保唯一性
+ */
+function generateGameUserCode(username: string): string {
+  const hash = crypto.createHash('md5').update(username).digest('hex');
+  return `u_${hash.substring(0, 8)}`;
+}
 
 /**
  * 获取GoldenGateX访问token
@@ -75,11 +85,12 @@ export async function getGameToken(): Promise<string> {
  */
 export async function generateGameUrl(
   gameCode: string,
-  userCode: string,
+  username: string,
   vendorCode: string = 'casino-evolution',
   language: string = 'zh-CN',
   lobbyUrl?: string
 ): Promise<string> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     

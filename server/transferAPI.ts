@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import axios from 'axios';
+import crypto from 'crypto';
 import { getGameToken } from './gameIntegration';
 import { storage } from './storage';
 
@@ -8,9 +9,19 @@ const router = express.Router();
 const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'https://dcyqv8f2id.com/api/v2';
 
 /**
+ * 生成唯一的游戏用户标识
+ * 使用用户名的MD5哈希值前8位，确保唯一性
+ */
+function generateGameUserCode(username: string): string {
+  const hash = crypto.createHash('md5').update(username).digest('hex');
+  return `u_${hash.substring(0, 8)}`;
+}
+
+/**
  * 创建游戏用户（Transfer模式）
  */
-export async function createGameUser(userCode: string): Promise<boolean> {
+export async function createGameUser(username: string): Promise<boolean> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     
@@ -41,7 +52,8 @@ export async function createGameUser(userCode: string): Promise<boolean> {
 /**
  * 查询游戏余额（Transfer模式）
  */
-export async function getGameBalance(userCode: string): Promise<number> {
+export async function getGameBalance(username: string): Promise<number> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     
@@ -67,7 +79,8 @@ export async function getGameBalance(userCode: string): Promise<number> {
 /**
  * 转入余额到游戏（Transfer模式）
  */
-export async function depositToGame(userCode: string, amount: number, orderNo?: string): Promise<boolean> {
+export async function depositToGame(username: string, amount: number, orderNo?: string): Promise<boolean> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     
@@ -109,7 +122,8 @@ export async function depositToGame(userCode: string, amount: number, orderNo?: 
 /**
  * 从游戏提取余额（Transfer模式）
  */
-export async function withdrawFromGame(userCode: string, amount: number, orderNo?: string): Promise<boolean> {
+export async function withdrawFromGame(username: string, amount: number, orderNo?: string): Promise<boolean> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     
@@ -144,7 +158,8 @@ export async function withdrawFromGame(userCode: string, amount: number, orderNo
 /**
  * 一键提取所有游戏余额
  */
-export async function withdrawAllFromGame(userCode: string): Promise<number> {
+export async function withdrawAllFromGame(username: string): Promise<number> {
+  const userCode = generateGameUserCode(username);
   try {
     const token = await getGameToken();
     
