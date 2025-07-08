@@ -26,7 +26,7 @@ export default function GameGrid({ category }: GameGridProps) {
   const { data: games, isLoading, error } = useQuery<Game[]>({
     queryKey: [`/api/games/list/${category}`],
     queryFn: async () => {
-      const vendorCode = category === 'pg' ? 'slot-pragmatic' : 'fishing-provider';
+      const vendorCode = category === 'pg' ? 'slot-pgsoft' : 'fishing-provider';
       const res = await apiRequest('POST', `/api/games/list`, {
         vendorCode,
         language: 'zh'
