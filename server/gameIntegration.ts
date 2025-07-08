@@ -90,7 +90,11 @@ export async function generateGameUrl(
       userCode,
       language,
       lobbyUrl: lobbyUrl || `${process.env.REPLIT_DEV_DOMAIN || 'https://localhost:5000'}`,
-      theme: 1 // 默认主题
+      theme: 1, // 默认主题
+      // 添加回调URL配置（如果游戏商支持）
+      callbackUrl: `${process.env.REPLIT_DEV_DOMAIN || 'https://localhost:5000'}`,
+      balanceUrl: `${process.env.REPLIT_DEV_DOMAIN || 'https://localhost:5000'}/api/balance`,
+      transactionUrl: `${process.env.REPLIT_DEV_DOMAIN || 'https://localhost:5000'}/api/transaction`
     };
     
     // 调用游戏启动API
@@ -106,6 +110,7 @@ export async function generateGameUrl(
     );
     
     if (response.data.success && response.data.message) {
+      console.log('游戏启动请求:', requestBody);
       console.log('游戏URL生成成功:', response.data.message);
       return response.data.message; // message字段包含游戏URL
     } else {
