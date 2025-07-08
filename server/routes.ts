@@ -425,16 +425,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 获取用户游戏记录
-  app.get('/api/user/game-history', isAuthenticated, async (req: any, res) => {
+  // 获取用户交易记录
+  app.get('/api/user/transactions', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.userId;
-      const { limit = 20, offset = 0 } = req.query;
+      const { limit = 20 } = req.query;
       
-      const transactions = await storage.getUserGameTransactions(
+      const transactions = await storage.getUserCreditHistory(
         userId, 
-        parseInt(limit as string), 
-        parseInt(offset as string)
+        parseInt(limit as string)
       );
       
       res.json({
@@ -443,10 +442,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         total: transactions.length
       });
     } catch (error) {
-      console.error('获取游戏记录失败:', error);
+      console.error('获取交易记录失败:', error);
       res.status(500).json({ 
         success: false,
-        message: "获取游戏记录失败" 
+        message: "获取交易记录失败" 
       });
     }
   });

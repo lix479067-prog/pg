@@ -78,11 +78,11 @@ export default function PersonalCenter() {
     }
   });
 
-  // 查询游戏记录
-  const { data: gameHistoryData, isLoading: historyLoading } = useQuery({
-    queryKey: ['/api/user/game-history'],
+  // 查询交易记录
+  const { data: transactionData, isLoading: historyLoading } = useQuery({
+    queryKey: ['/api/user/transactions'],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/user/game-history?limit=10&offset=0');
+      const res = await apiRequest('GET', '/api/user/transactions?limit=20');
       return await res.json();
     },
     enabled: !!user
@@ -204,7 +204,7 @@ export default function PersonalCenter() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <History className="w-5 h-5" />
-            最近游戏记录
+            最近交易记录
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -212,45 +212,36 @@ export default function PersonalCenter() {
             <div className="flex justify-center py-8">
               <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
             </div>
-          ) : gameHistoryData?.history?.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left p-2">游戏</th>
-                    <th className="text-center p-2">投注</th>
-                    <th className="text-center p-2">赢取</th>
-                    <th className="text-center p-2">净盈亏</th>
-                    <th className="text-center p-2">时间</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {gameHistoryData.history.map((record: any) => (
-                    <tr key={record.id} className="border-b">
-                      <td className="p-2">{record.gameName || record.gameCode}</td>
-                      <td className="text-center p-2">¥{record.amount}</td>
-                      <td className="text-center p-2">¥{record.detail || '0'}</td>
-                      <td className="text-center p-2">
-                        <span className={parseFloat(record.detail || '0') - parseFloat(record.amount) >= 0 ? 'text-green-600' : 'text-red-600'}>
-                          ¥{(parseFloat(record.detail || '0') - parseFloat(record.amount)).toFixed(2)}
-                        </span>
-                      </td>
-                      <td className="text-center p-2 text-gray-600">
-                        {new Date(record.createdAt).toLocaleString('zh-CN', {
-                          month: '2-digit',
-                          day: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          ) : transactionData?.transactions?.length > 0 ? (
+            <div className="space-y-3">
+              {transactionData.transactions.map((record: any) => (
+                <div
+                  key={record.id}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <p className="font-medium">{record.description || record.type}</p>
+                    <p className="text-sm text-gray-600">
+                      {new Date(record.createdAt).toLocaleString('zh-CN')}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`font-medium ${
+                      parseFloat(record.amount) > 0 ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {parseFloat(record.amount) > 0 ? '+' : ''}
+                      ¥{Math.abs(parseFloat(record.amount)).toFixed(2)}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      余额: ¥{parseFloat(record.balanceAfter).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500">
-              暂无游戏记录
+              暂无交易记录
             </div>
           )}
         </CardContent>
