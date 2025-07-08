@@ -123,11 +123,66 @@ export async function generateGameUrl(
 export async function getGameList(): Promise<any[]> {
   try {
     const token = await getGameToken();
+    const url = `${process.env.GOLDENGGATEX_API_URL}/api/v2/games/list`;
     
-    // TODO: 实现获取游戏列表的API调用
-    // 这里需要等待看到具体的API文档
+    // 准备请求数据
+    const requestData = {
+      vendorCode: "slot-pg",  // PG Slots
+      language: "zh"          // 中文
+    };
     
-    return [];
+    // 记录请求信息
+    console.log('=== 游戏列表API请求 ===');
+    console.log('URL:', url);
+    console.log('Method: POST');
+    console.log('Headers:', {
+      'Authorization': `Bearer ${token.substring(0, 20)}...`, // 只显示部分token
+      'Content-Type': 'application/json'
+    });
+    console.log('Request Body:', JSON.stringify(requestData, null, 2));
+    console.log('==================');
+    
+    try {
+      const response = await axios.post(
+        url,
+        requestData,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      
+      // 记录响应信息
+      console.log('=== 游戏列表API响应 ===');
+      console.log('Status:', response.status);
+      console.log('Status Text:', response.statusText);
+      console.log('Response Headers:', response.headers);
+      console.log('Response Data:', JSON.stringify(response.data, null, 2));
+      console.log('==================');
+      
+      if (response.data.success && Array.isArray(response.data.message)) {
+        return response.data.message; // 返回游戏列表
+      } else {
+        console.error('游戏列表API返回格式错误:', response.data);
+        return [];
+      }
+    } catch (error: any) {
+      // 记录错误详情
+      console.error('=== 游戏列表API错误 ===');
+      console.error('Error Type:', error.name);
+      console.error('Error Message:', error.message);
+      if (error.response) {
+        console.error('Response Status:', error.response.status);
+        console.error('Response Status Text:', error.response.statusText);
+        console.error('Response Headers:', error.response.headers);
+        console.error('Response Data:', JSON.stringify(error.response.data, null, 2));
+      }
+      console.error('Full Error:', error);
+      console.error('==================');
+      throw error;
+    }
   } catch (error) {
     console.error('获取游戏列表失败:', error);
     throw error;
