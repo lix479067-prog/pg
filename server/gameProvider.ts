@@ -57,8 +57,13 @@ router.post('/api/balance', basicAuth, async (req: Request, res: Response) => {
     }
     
     // 根据userCode查找用户
-    // userCode可以是username或userId，这里假设是username
-    const user = await storage.getUserByUsername(userCode);
+    // userCode是MD5哈希格式，需要通过gameTransactions表查找对应的userId
+    const transaction = await storage.getTransactionByUserCode(userCode);
+    let user = null;
+    
+    if (transaction && transaction.userId) {
+      user = await storage.getUser(transaction.userId);
+    }
     
     if (!user) {
       console.error('用户不存在:', userCode);
