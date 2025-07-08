@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowRightLeft, Loader2, Wallet, GamepadIcon, History } from 'lucide-react';
+import { ArrowRightLeft, Loader2, Wallet, GamepadIcon, History, ChevronDown } from 'lucide-react';
 
 export default function PersonalCenter() {
   const { user } = useAuth();
@@ -17,6 +17,7 @@ export default function PersonalCenter() {
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [transferAmount, setTransferAmount] = useState('');
   const [transferMode, setTransferMode] = useState<'deposit' | 'withdraw'>('deposit');
+  const [showTransactions, setShowTransactions] = useState(false);
 
   // 查询游戏余额
   const { data: gameBalanceData, isLoading: gameBalanceLoading, refetch: refetchGameBalance } = useQuery({
@@ -201,13 +202,24 @@ export default function PersonalCenter() {
 
       {/* 游戏记录 */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <History className="w-5 h-5" />
-            最近交易记录
+        <CardHeader
+          className="cursor-pointer"
+          onClick={() => setShowTransactions(!showTransactions)}
+        >
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <History className="w-5 h-5" />
+              最近交易记录
+            </div>
+            <ChevronDown
+              className={`w-5 h-5 transition-transform ${
+                showTransactions ? 'rotate-180' : ''
+              }`}
+            />
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        {showTransactions && (
+          <CardContent>
           {historyLoading ? (
             <div className="flex justify-center py-8">
               <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
@@ -244,7 +256,8 @@ export default function PersonalCenter() {
               暂无交易记录
             </div>
           )}
-        </CardContent>
+          </CardContent>
+        )}
       </Card>
 
       {/* 转账对话框 */}
