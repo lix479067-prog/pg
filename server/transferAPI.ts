@@ -202,7 +202,7 @@ export async function withdrawAllFromGame(username: string): Promise<number> {
 }
 
 // API路由 - 查询游戏余额
-router.post('/game-balance', async (req: Request, res: Response) => {
+router.get('/game-balance', async (req: Request, res: Response) => {
   try {
     const { userId } = req.session;
     if (!userId) {
