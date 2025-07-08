@@ -5,6 +5,7 @@ import MemoryStore from "memorystore";
 import { storage } from "./storage";
 import { insertUserSchema } from "@shared/schema";
 import crypto from "crypto";
+import gameProviderRouter from "./gameProvider";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -345,6 +346,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "充值失败" });
     }
   });
+
+  // 添加游戏供应商的API路由
+  app.use(gameProviderRouter);
 
   const httpServer = createServer(app);
   return httpServer;
