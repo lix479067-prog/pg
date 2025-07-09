@@ -65,7 +65,7 @@ export default function GameGrid({ category }: GameGridProps) {
   };
 
   return (
-    <div className="grid grid-cols-3 gap-4 p-4">
+    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1 sm:gap-2 px-1 sm:px-2">
       {games.map((game) => (
         <div
           key={game.gameCode}
@@ -79,23 +79,23 @@ export default function GameGrid({ category }: GameGridProps) {
             <img
               src={game.thumbnail}
               alt={game.gameName}
-              className="w-full h-32 object-cover"
+              className="w-full h-28 sm:h-32 lg:h-36 object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/placeholder-game.png';
               }}
             />
-            <div className="p-2 bg-gradient-to-b from-amber-900/80 to-amber-950/90">
-              <h3 className="text-sm font-bold text-amber-300 truncate">
+            <div className="p-1 sm:p-2 bg-gradient-to-b from-amber-900/80 to-amber-950/90">
+              <h3 className="text-xs sm:text-sm font-bold text-amber-300 truncate">
                 {game.gameName}
               </h3>
               {game.isNew && (
-                <span className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded">
+                <span className="absolute top-1 right-1 bg-red-600 text-white text-xs px-1 py-0.5 rounded">
                   新游戏
                 </span>
               )}
               {game.underMaintenance && (
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center rounded-lg">
-                  <span className="text-amber-400 font-bold">维护中</span>
+                  <span className="text-amber-400 font-bold text-xs sm:text-sm">维护中</span>
                 </div>
               )}
             </div>
