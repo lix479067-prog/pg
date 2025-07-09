@@ -73,19 +73,48 @@ function isAdmin(req: any, res: any, next: any) {
 const isAdminAuthenticated = isAdmin;
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // CORS配置 - 支持生产环境
+  app.use((req, res, next) => {
+    // 允许的域名列表
+    const allowedOrigins = [
+      'http://localhost:5000',
+      'http://localhost:5173',
+      process.env.REPLIT_DEV_DOMAIN,
+      process.env.REPLIT_DOMAINS?.split(',')[0]
+    ].filter(Boolean);
+    
+    const origin = req.headers.origin;
+    if (origin && (allowedOrigins.includes(origin) || origin.includes('.replit.app'))) {
+      res.header('Access-Control-Allow-Origin', origin);
+      res.header('Access-Control-Allow-Credentials', 'true');
+    }
+    
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(200);
+    }
+    
+    next();
+  });
+
   // Configure session middleware
   const MemStore = MemoryStore(session);
+  const isProduction = process.env.NODE_ENV === 'production';
+  
   app.use(session({
-    secret: 'casino-session-secret-key-change-in-production',
+    secret: process.env.SESSION_SECRET || 'casino-session-secret-key-change-in-production',
     resave: false,
     saveUninitialized: false,
     store: new MemStore({
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      secure: false, // set to true in production with HTTPS
+      secure: isProduction, // HTTPS only in production
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      sameSite: isProduction ? 'none' : 'lax' // 允许跨域cookie
     }
   }));
 
