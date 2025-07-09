@@ -50,6 +50,46 @@ export const isAgentAuthenticated = (req: Request, res: Response, next: NextFunc
 
 // 设置代理认证路由
 export function setupAgentAuth(app: Express) {
+  // 代理注册（仅管理员可用）
+  app.post("/api/agent/register", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "请输入用户名和密码" });
+      }
+      
+      // 检查用户名是否已存在
+      const existingAgent = await storage.getAgentByUsername(username);
+      if (existingAgent) {
+        return res.status(400).json({ message: "用户名已存在" });
+      }
+      
+      // 生成唯一邀请码
+      const inviteCode = generateInviteCode();
+      
+      // 哈希密码
+      const hashedPassword = await hashPassword(password);
+      
+      // 创建代理
+      const agent = await storage.createAgent({
+        username,
+        password: hashedPassword,
+        inviteCode,
+      });
+      
+      res.json({
+        id: agent.id,
+        username: agent.username,
+        inviteCode: agent.inviteCode,
+        status: agent.status,
+      });
+    } catch (error) {
+      console.error("创建代理失败:", error);
+      res.status(500).json({ message: "创建代理失败" });
+    }
+  });
+  
   // 代理修改密码
   app.put("/api/agent/change-password", isAgentAuthenticated, async (req, res) => {
     try {
