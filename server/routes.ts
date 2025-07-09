@@ -1453,6 +1453,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ success: false, message: "更新代理状态失败" });
     }
   });
+  
+  // 管理员 - 获取代理团队统计
+  app.get('/api/admin/agents/:id/stats', isAdminAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const agentId = parseInt(id);
+      
+      const stats = await storage.getAgentTeamStats(agentId);
+      res.json(stats);
+    } catch (error) {
+      console.error('获取代理统计失败:', error);
+      res.status(500).json({ success: false, message: "获取代理统计失败" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
