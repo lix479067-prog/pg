@@ -195,12 +195,22 @@ export default function AdminPanel() {
           </Button>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>团队报表</CardTitle>
-            <CardDescription>查看用户充值和余额信息</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Tabs defaultValue="report" className="w-full">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="report">团队报表</TabsTrigger>
+            <TabsTrigger value="users">用户管理</TabsTrigger>
+            <TabsTrigger value="finance">财务管理</TabsTrigger>
+            <TabsTrigger value="agents">代理管理</TabsTrigger>
+            <TabsTrigger value="settings">系统设置</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="report">
+            <Card>
+              <CardHeader>
+                <CardTitle>团队报表</CardTitle>
+                <CardDescription>查看用户充值和余额信息</CardDescription>
+              </CardHeader>
+              <CardContent>
             <div className="space-y-4">
               <div className="flex gap-4">
                 <div className="flex-1">
@@ -267,8 +277,67 @@ export default function AdminPanel() {
                 </div>
               )}
             </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="users">
+            <Card>
+              <CardHeader>
+                <CardTitle>用户管理</CardTitle>
+                <CardDescription>管理系统用户和账户</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-gray-500">
+                  用户管理功能开发中...
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="finance">
+            <Card>
+              <CardHeader>
+                <CardTitle>财务管理</CardTitle>
+                <CardDescription>管理平台财务数据</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-gray-500">
+                  财务管理功能开发中...
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="agents">
+            <Card>
+              <CardHeader>
+                <CardTitle>代理管理</CardTitle>
+                <CardDescription>管理代理账户和佣金</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-gray-500">
+                  代理管理功能开发中...
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <Card>
+              <CardHeader>
+                <CardTitle>系统设置</CardTitle>
+                <CardDescription>平台配置和参数设置</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-gray-500">
+                  系统设置功能开发中...
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+        </Tabs>
 
         {/* 充值对话框 */}
         <Dialog open={showRechargeDetails} onOpenChange={setShowRechargeDetails}>
