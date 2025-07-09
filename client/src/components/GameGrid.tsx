@@ -32,6 +32,13 @@ export default function GameGrid({ category }: GameGridProps) {
         language: 'zh'
       });
       const data = await res.json();
+      console.log('Game data received:', data.games?.slice(0, 2)); // 打印前2个游戏数据调试
+      // 检查每个游戏的thumbnail URL
+      data.games?.forEach((game: any, index: number) => {
+        if (index < 3) {
+          console.log(`Game ${index + 1}: ${game.gameName} - Thumbnail: ${game.thumbnail}`);
+        }
+      });
       return data.games || [];
     },
     enabled: category === 'pg', // 目前只支持PG游戏
@@ -80,8 +87,19 @@ export default function GameGrid({ category }: GameGridProps) {
               src={game.thumbnail}
               alt={game.gameName}
               className="w-full h-28 sm:h-32 lg:h-36 object-cover"
+              loading="lazy"
+              crossOrigin="anonymous"
+              onLoad={() => {
+                console.log('Image loaded successfully:', game.thumbnail);
+              }}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = '/placeholder-game.png';
+                console.log('Image failed to load:', game.thumbnail, 'for game:', game.gameName);
+                // 使用内联SVG作为备用图
+                const svg = `<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="200" height="200" fill="#333333"/>
+                  <text x="50%" y="50%" fill="#FFD700" text-anchor="middle" dominant-baseline="middle" font-size="14" font-family="Arial, sans-serif">游戏图片</text>
+                </svg>`;
+                (e.target as HTMLImageElement).src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
               }}
             />
             <div className="p-1 sm:p-2 bg-gradient-to-b from-amber-900/80 to-amber-950/90">
