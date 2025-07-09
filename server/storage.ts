@@ -143,6 +143,7 @@ export interface IStorage {
   getAllRechargeOrders(search?: string, period?: string): Promise<any[]>;
   getAllWithdrawOrders(search?: string, period?: string): Promise<any[]>;
   updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void>;
+  getWithdrawalRecord(id: number): Promise<WithdrawalRecord | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1038,6 +1039,16 @@ export class DatabaseStorage implements IStorage {
         completedAt: status === 'success' ? new Date() : null
       })
       .where(eq(withdrawalRecords.id, id));
+  }
+  
+  // 获取单个提现记录
+  async getWithdrawalRecord(id: number): Promise<WithdrawalRecord | undefined> {
+    const [record] = await db
+      .select()
+      .from(withdrawalRecords)
+      .where(eq(withdrawalRecords.id, id))
+      .limit(1);
+    return record;
   }
 }
 

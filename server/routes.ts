@@ -217,7 +217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "余额不足" });
       }
       
-      // 创建提现记录
+      // 创建提现记录（保持pending状态，不立即扣除余额）
       const withdrawal = await storage.createWithdrawalRecord({
         userId,
         amount: amount.toString(),
@@ -225,21 +225,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         bankAccount: trc20Address,
         bankName: 'USDT-TRC20',
         transactionId: `W-${Date.now()}`,
-      });
-      
-      // 扣除用户余额
-      const newBalance = (currentBalance - withdrawAmount).toFixed(2);
-      await storage.updateUserBalance(userId, newBalance);
-      
-      // 创建积分历史记录
-      await storage.createCreditHistory({
-        userId,
-        amount: `-${amount}`,
-        type: 'withdrawal',
-        description: `提现申请 ${amount} USDT`,
-        balanceBefore: user.balance,
-        balanceAfter: newBalance,
-        relatedId: withdrawal.id,
       });
       
       res.json({ 
@@ -507,6 +492,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/withdraw-orders/:id/confirm', isAdmin, async (req: any, res) => {
     try {
       const orderId = parseInt(req.params.id);
+      
+      // 获取提现记录
+      const withdrawal = await storage.getWithdrawalRecord(orderId);
+      if (!withdrawal) {
+        return res.status(404).json({ message: "提现记录不存在" });
+      }
+      
+      if (withdrawal.status !== 'pending') {
+        return res.status(400).json({ message: "该提现记录已处理" });
+      }
+      
+      // 获取用户信息
+      const user = await storage.getUser(withdrawal.userId);
+      if (!user) {
+        return res.status(404).json({ message: "用户不存在" });
+      }
+      
+      const withdrawAmount = parseFloat(withdrawal.amount);
+      const currentBalance = parseFloat(user.balance);
+      
+      if (withdrawAmount > currentBalance) {
+        return res.status(400).json({ message: "用户余额不足" });
+      }
+      
+      // 扣除用户余额
+      const newBalance = (currentBalance - withdrawAmount).toFixed(2);
+      await storage.updateUserBalance(withdrawal.userId, newBalance);
+      
+      // 创建积分历史记录
+      await storage.createCreditHistory({
+        userId: withdrawal.userId,
+        amount: `-${withdrawal.amount}`,
+        type: 'withdrawal',
+        description: `提现 ${withdrawal.amount} USDT`,
+        balanceBefore: user.balance,
+        balanceAfter: newBalance,
+        relatedId: withdrawal.id,
+      });
       
       // 更新提现记录状态
       await storage.updateWithdrawalStatus(orderId, 'success');

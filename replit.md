@@ -89,6 +89,8 @@ Next steps for integration:
 
 ```
 Changelog:
+- January 9, 2025. Withdrawal Order Details Dialog - Added comprehensive withdrawal order details dialog in admin panel with copyable TRC20 wallet address field, displaying order ID, username, withdrawal amount, status, creation/completion timestamps, and action buttons for pending orders, enhancing admin workflow to view details → copy TRC20 address → confirm withdrawal
+- January 9, 2025. Withdrawal Workflow Fix - Fixed critical withdrawal process to properly require admin approval before balance deduction, withdrawals now stay in pending status until manually confirmed by admin, preventing premature fund transfers and ensuring proper oversight of all withdrawal requests
 - January 9, 2025. TRC20 Blockchain Query Integration - Implemented TronGrid API integration for automatic TRC20 USDT transaction verification, supporting both authenticated (with API key) and public endpoints, checking transaction amounts/timestamps, preventing duplicate processing, with proper error handling for blockchain query failures
 - January 9, 2025. Rate Limiting Resilience - Added automatic retry mechanism with exponential backoff for handling TronGrid API rate limits (5 QPS for public endpoint), ensuring no user recharges are missed during peak times, with up to 3 retries and intelligent wait times based on server response headers
 - January 9, 2025. Admin Panel Optimization - Removed redundant team report functionality since user management already displays total recharge data and financial management provides comprehensive time-based statistics, streamlining admin interface from 5 tabs to 4 tabs for better user experience

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 
@@ -28,6 +28,43 @@ export default function AdminPanel() {
   const [orderTimePeriod, setOrderTimePeriod] = useState("all");
   const [withdrawSearchQuery, setWithdrawSearchQuery] = useState("");
   const [withdrawTimePeriod, setWithdrawTimePeriod] = useState("all");
+  const [selectedWithdrawOrder, setSelectedWithdrawOrder] = useState<any>(null);
+  const [showWithdrawDetail, setShowWithdrawDetail] = useState(false);
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [location, navigate] = useLocation();
+  
+  // 提现确认处理函数
+  const handleConfirmWithdraw = async (orderId: number) => {
+    if (!confirm('确认处理此提现申请？')) return;
+    
+    try {
+      const response = await fetch(`/api/admin/withdraw-orders/${orderId}/confirm`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
+        }
+      });
+      
+      if (!response.ok) throw new Error('确认提现失败');
+      
+      toast({
+        title: '操作成功',
+        description: '提现已确认处理'
+      });
+      
+      // 刷新提现订单列表
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/withdraw-orders'] });
+    } catch (error) {
+      toast({
+        title: '操作失败',
+        description: '确认提现失败',
+        variant: 'destructive'
+      });
+    }
+  };
   
   // RechargeOrdersTable component
   const RechargeOrdersTable = ({ search, period }: { search: string; period: string }) => {
@@ -122,7 +159,7 @@ export default function AdminPanel() {
   
   // WithdrawOrdersTable component
   const WithdrawOrdersTable = ({ search, period }: { search: string; period: string }) => {
-    const { data: ordersData, isLoading, refetch } = useQuery({
+    const { data: ordersData, isLoading } = useQuery({
       queryKey: ['/api/admin/withdraw-orders', search, period],
       queryFn: async () => {
         const params = new URLSearchParams({
@@ -138,34 +175,10 @@ export default function AdminPanel() {
         return response.json();
       }
     });
-
-    const handleConfirmWithdraw = async (orderId: number) => {
-      if (!confirm('确认处理此提现申请？')) return;
-      
-      try {
-        const response = await fetch(`/api/admin/withdraw-orders/${orderId}/confirm`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
-          }
-        });
-        
-        if (!response.ok) throw new Error('确认提现失败');
-        
-        toast({
-          title: '操作成功',
-          description: '提现已确认处理'
-        });
-        
-        refetch();
-      } catch (error) {
-        toast({
-          title: '操作失败',
-          description: '确认提现失败',
-          variant: 'destructive'
-        });
-      }
+    
+    const handleViewDetails = (order: any) => {
+      setSelectedWithdrawOrder(order);
+      setShowWithdrawDetail(true);
     };
 
     if (isLoading) {
@@ -222,14 +235,23 @@ export default function AdminPanel() {
                     {new Date(order.createdAt).toLocaleString('zh-CN')}
                   </td>
                   <td className="p-2">
-                    {order.status === 'pending' && (
+                    <div className="flex gap-2">
                       <Button
                         size="sm"
-                        onClick={() => handleConfirmWithdraw(order.id)}
+                        variant="outline"
+                        onClick={() => handleViewDetails(order)}
                       >
-                        确认提现
+                        查看详情
                       </Button>
-                    )}
+                      {order.status === 'pending' && (
+                        <Button
+                          size="sm"
+                          onClick={() => handleConfirmWithdraw(order.id)}
+                        >
+                          确认提现
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -248,10 +270,6 @@ export default function AdminPanel() {
   // 充值设置状态
   const [rechargeContent, setRechargeContent] = useState("");
   const [trc20Address, setTrc20Address] = useState("");
-  
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [location, navigate] = useLocation();
 
   // 检查管理员登录状态
   useEffect(() => {
@@ -1072,6 +1090,108 @@ export default function AdminPanel() {
                     "确认充值"
                   )}
                 </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+        
+        {/* 提现详情对话框 */}
+        <Dialog open={showWithdrawDetail} onOpenChange={setShowWithdrawDetail}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>提现订单详情</DialogTitle>
+              <DialogDescription>
+                查看提现订单的详细信息
+              </DialogDescription>
+            </DialogHeader>
+            
+            {selectedWithdrawOrder && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-gray-600">订单ID</Label>
+                    <p className="font-medium">{selectedWithdrawOrder.id}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">用户名</Label>
+                    <p className="font-medium">{selectedWithdrawOrder.username}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">提现金额</Label>
+                    <p className="font-medium text-lg">¥{selectedWithdrawOrder.amount}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">状态</Label>
+                    <p className="font-medium">
+                      <span className={`px-2 py-1 rounded-full text-xs ${
+                        selectedWithdrawOrder.status === 'pending' 
+                          ? 'bg-yellow-100 text-yellow-800' 
+                          : selectedWithdrawOrder.status === 'success'
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {selectedWithdrawOrder.status === 'pending' ? '待处理' : 
+                         selectedWithdrawOrder.status === 'success' ? '已完成' : '已拒绝'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label className="text-gray-600">TRC20钱包地址</Label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Input 
+                      value={selectedWithdrawOrder.bankAccount} 
+                      readOnly 
+                      className="font-mono text-sm"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(selectedWithdrawOrder.bankAccount);
+                        toast({
+                          title: "复制成功",
+                          description: "钱包地址已复制到剪贴板"
+                        });
+                      }}
+                    >
+                      复制
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-gray-600">创建时间</Label>
+                    <p className="text-sm">{new Date(selectedWithdrawOrder.createdAt).toLocaleString('zh-CN')}</p>
+                  </div>
+                  {selectedWithdrawOrder.completedAt && (
+                    <div>
+                      <Label className="text-gray-600">完成时间</Label>
+                      <p className="text-sm">{new Date(selectedWithdrawOrder.completedAt).toLocaleString('zh-CN')}</p>
+                    </div>
+                  )}
+                </div>
+                
+                {selectedWithdrawOrder.status === 'pending' && (
+                  <div className="flex justify-end gap-2 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowWithdrawDetail(false)}
+                    >
+                      关闭
+                    </Button>
+                    <Button
+                      onClick={async () => {
+                        await handleConfirmWithdraw(selectedWithdrawOrder.id);
+                        setShowWithdrawDetail(false);
+                      }}
+                    >
+                      确认提现
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </DialogContent>
