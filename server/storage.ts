@@ -7,6 +7,7 @@ import {
   gameTransactions,
   userGameMapping,
   customerServiceSettings,
+  rechargeSettings,
   type User,
   type InsertUser,
   type UserSession,
@@ -17,6 +18,8 @@ import {
   type UserGameMapping,
   type CustomerServiceSettings,
   type InsertCustomerServiceSettings,
+  type RechargeSettings,
+  type InsertRechargeSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
@@ -118,6 +121,10 @@ export interface IStorage {
   // Customer service settings operations
   getCustomerServiceSettings(): Promise<CustomerServiceSettings | undefined>;
   updateCustomerServiceSettings(settings: InsertCustomerServiceSettings): Promise<CustomerServiceSettings>;
+  
+  // Recharge settings operations
+  getRechargeSettings(): Promise<RechargeSettings | undefined>;
+  updateRechargeSettings(settings: InsertRechargeSettings): Promise<RechargeSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -729,6 +736,38 @@ export class DatabaseStorage implements IStorage {
       // Create new settings
       const [created] = await db
         .insert(customerServiceSettings)
+        .values(settings)
+        .returning();
+      return created;
+    }
+  }
+  
+  // Recharge settings operations
+  async getRechargeSettings(): Promise<RechargeSettings | undefined> {
+    const [settings] = await db.select().from(rechargeSettings).limit(1);
+    return settings || undefined;
+  }
+
+  async updateRechargeSettings(settings: InsertRechargeSettings): Promise<RechargeSettings> {
+    // Check if settings exist
+    const existingSettings = await this.getRechargeSettings();
+    
+    if (existingSettings) {
+      // Update existing settings
+      const [updated] = await db
+        .update(rechargeSettings)
+        .set({
+          rechargeContent: settings.rechargeContent,
+          trc20Address: settings.trc20Address,
+          updatedAt: new Date()
+        })
+        .where(eq(rechargeSettings.id, existingSettings.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new settings
+      const [created] = await db
+        .insert(rechargeSettings)
         .values(settings)
         .returning();
       return created;

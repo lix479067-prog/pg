@@ -631,6 +631,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 充值设置API
+  app.get('/api/settings/recharge', async (req, res) => {
+    try {
+      const settings = await storage.getRechargeSettings();
+      const defaultSettings = {
+        rechargeContent: '',
+        trc20Address: ''
+      };
+      
+      res.json({ 
+        success: true, 
+        settings: settings || defaultSettings
+      });
+    } catch (error) {
+      console.error('获取充值设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取充值设置失败" 
+      });
+    }
+  });
+
+  app.post('/api/admin/settings/recharge', isAdmin, async (req: any, res) => {
+    try {
+      const { rechargeContent, trc20Address } = req.body;
+      
+      const updatedSettings = await storage.updateRechargeSettings({
+        rechargeContent,
+        trc20Address
+      });
+      
+      res.json({ 
+        success: true, 
+        settings: updatedSettings,
+        message: "充值设置已更新"
+      });
+    } catch (error) {
+      console.error('更新充值设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "更新充值设置失败" 
+      });
+    }
+  });
+
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
   

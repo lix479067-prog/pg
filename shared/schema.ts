@@ -146,3 +146,14 @@ export const customerServiceSettings = pgTable("customer_service_settings", {
 
 export type CustomerServiceSettings = typeof customerServiceSettings.$inferSelect;
 export type InsertCustomerServiceSettings = typeof customerServiceSettings.$inferInsert;
+
+// 充值设置表
+export const rechargeSettings = pgTable("recharge_settings", {
+  id: serial("id").primaryKey(),
+  rechargeContent: text("recharge_content"), // 充值内容描述
+  trc20Address: varchar("trc20_address", { length: 500 }), // TRC20 USDT地址
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type RechargeSettings = typeof rechargeSettings.$inferSelect;
+export type InsertRechargeSettings = typeof rechargeSettings.$inferInsert;

@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
 import PersonalCenter from "@/components/PersonalCenter";
+import RechargePage from "@/components/RechargePage";
 
 import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -140,17 +141,7 @@ export default function Home() {
         )}
 
         {currentSection === 'coins' && (
-          <div className="bg-white border-2 border-casino-red rounded-lg p-8 text-center">
-            <div className="text-6xl mb-6">💬</div>
-            <h3 className="text-2xl font-bold casino-red mb-4">充值服务</h3>
-            <p className="text-gray-600 text-lg mb-6">
-              如需充值服务，请联系我们的专业客服团队<br/>
-              我们将为您提供安全便捷的充值方案
-            </p>
-            <button className="bg-casino-red text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-casino-orange transition-colors">
-              联系客服
-            </button>
-          </div>
+          <RechargePage />
         )}
         
         {currentSection === 'profile' && (

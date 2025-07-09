@@ -31,6 +31,10 @@ export default function AdminPanel() {
   const [telegramUrl, setTelegramUrl] = useState("");
   const [serviceContent, setServiceContent] = useState("");
   
+  // 充值设置状态
+  const [rechargeContent, setRechargeContent] = useState("");
+  const [trc20Address, setTrc20Address] = useState("");
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location, navigate] = useLocation();
@@ -40,10 +44,11 @@ export default function AdminPanel() {
     checkAdminStatus();
   }, []);
   
-  // 加载客服设置
+  // 加载客服设置和充值设置
   useEffect(() => {
     if (isAdminLoggedIn) {
       loadCustomerServiceSettings();
+      loadRechargeSettings();
     }
   }, [isAdminLoggedIn]);
 
@@ -126,6 +131,49 @@ export default function AdminPanel() {
         toast({
           title: "保存成功",
           description: "客服设置已更新"
+        });
+      } else {
+        toast({
+          title: "保存失败",
+          description: data.message || "请稍后再试",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "保存失败",
+        description: "网络错误，请稍后再试",
+        variant: "destructive"
+      });
+    }
+  };
+  
+  // 加载充值设置
+  const loadRechargeSettings = async () => {
+    try {
+      const res = await apiRequest("GET", "/api/settings/recharge");
+      const data = await res.json();
+      if (data.success && data.settings) {
+        setRechargeContent(data.settings.rechargeContent || "");
+        setTrc20Address(data.settings.trc20Address || "");
+      }
+    } catch (error) {
+      console.error("加载充值设置失败:", error);
+    }
+  };
+  
+  // 保存充值设置
+  const saveRechargeSettings = async () => {
+    try {
+      const res = await apiRequest("POST", "/api/admin/settings/recharge", {
+        rechargeContent,
+        trc20Address
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast({
+          title: "保存成功",
+          description: "充值设置已更新"
         });
       } else {
         toast({
@@ -699,35 +747,33 @@ export default function AdminPanel() {
                   <Card>
                     <CardHeader className="pb-3">
                       <CardTitle className="text-lg">充值方式设置</CardTitle>
-                      <CardDescription>配置USDT充值地址</CardDescription>
+                      <CardDescription>配置充值方式和TRC20 USDT地址</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
                         <div>
-                          <Label className="text-base font-medium mb-2">TRC20 USDT 充值配置</Label>
-                          <div className="space-y-3 mt-3">
-                            <div>
-                              <Label>收款地址</Label>
-                              <Input placeholder="请输入TRC20 USDT钱包地址" />
-                            </div>
-                            <div>
-                              <Label>最低充值金额</Label>
-                              <div className="flex items-center gap-2">
-                                <Input type="number" placeholder="10" defaultValue="10" />
-                                <span>USDT</span>
-                              </div>
-                            </div>
-                            <div>
-                              <Label>汇率设置</Label>
-                              <div className="flex items-center gap-2">
-                                <span>1 USDT = </span>
-                                <Input type="number" placeholder="7.2" defaultValue="7.2" className="w-24" />
-                                <span>元</span>
-                              </div>
-                            </div>
-                          </div>
+                          <Label>充值内容</Label>
+                          <textarea 
+                            className="w-full p-2 border rounded-md min-h-[100px]" 
+                            placeholder="请输入充值说明内容，将显示在充值页面，支持多行文本"
+                            value={rechargeContent}
+                            onChange={(e) => setRechargeContent(e.target.value)}
+                          />
                         </div>
-                        <Button className="w-full">保存充值设置</Button>
+                        <div>
+                          <Label>TRC20 USDT地址</Label>
+                          <Input 
+                            placeholder="请输入TRC20 USDT收款地址" 
+                            value={trc20Address}
+                            onChange={(e) => setTrc20Address(e.target.value)}
+                          />
+                        </div>
+                        <Button 
+                          className="w-full" 
+                          onClick={saveRechargeSettings}
+                        >
+                          保存充值设置
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
