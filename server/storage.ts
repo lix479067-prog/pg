@@ -140,6 +140,9 @@ export interface IStorage {
   getPendingRechargeOrder(userId: number, finalAmount: string): Promise<PendingRechargeOrder | undefined>;
   confirmRechargeOrder(orderId: number, transactionHash: string): Promise<void>;
   getActivePendingAmounts(): Promise<string[]>;
+  getAllRechargeOrders(search?: string, period?: string): Promise<any[]>;
+  getAllWithdrawOrders(search?: string, period?: string): Promise<any[]>;
+  updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -958,6 +961,83 @@ export class DatabaseStorage implements IStorage {
       console.error('获取所有充值订单失败:', error);
       throw error;
     }
+  }
+  
+  // 获取所有提现订单
+  async getAllWithdrawOrders(search?: string, period?: string): Promise<any[]> {
+    let query = db
+      .select({
+        id: withdrawalRecords.id,
+        userId: withdrawalRecords.userId,
+        amount: withdrawalRecords.amount,
+        withdrawalMethod: withdrawalRecords.withdrawalMethod,
+        status: withdrawalRecords.status,
+        transactionId: withdrawalRecords.transactionId,
+        bankAccount: withdrawalRecords.bankAccount,
+        bankName: withdrawalRecords.bankName,
+        createdAt: withdrawalRecords.createdAt,
+        completedAt: withdrawalRecords.completedAt,
+        username: users.username,
+      })
+      .from(withdrawalRecords)
+      .leftJoin(users, eq(withdrawalRecords.userId, users.id));
+    
+    // 根据时间范围过滤
+    let conditions: any[] = [];
+    if (period && period !== 'all') {
+      const now = new Date();
+      let startDate: Date;
+      
+      switch (period) {
+        case 'today':
+          startDate = new Date();
+          startDate.setHours(0, 0, 0, 0);
+          break;
+        case 'week':
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          startDate = new Date();
+          startDate.setMonth(startDate.getMonth() - 1);
+          break;
+        default:
+          startDate = new Date(0);
+      }
+      
+      conditions.push(gte(withdrawalRecords.createdAt, startDate));
+    }
+    
+    // 根据搜索条件过滤
+    if (search) {
+      conditions.push(or(
+        ilike(users.username, `%${search}%`),
+        ilike(withdrawalRecords.bankAccount, `%${search}%`),
+        eq(withdrawalRecords.amount, search)
+      ));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    const results = await query.orderBy(desc(withdrawalRecords.createdAt));
+    
+    return results.map(r => ({
+      ...r,
+      // 确保金额是字符串格式
+      amount: typeof r.amount === 'string' ? r.amount : r.amount?.toString() || '0.00'
+    }));
+  }
+  
+  // 更新提现状态
+  async updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void> {
+    await db
+      .update(withdrawalRecords)
+      .set({ 
+        status,
+        completedAt: status === 'success' ? new Date() : null
+      })
+      .where(eq(withdrawalRecords.id, id));
   }
 }
 

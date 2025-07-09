@@ -18,6 +18,9 @@ export default function PersonalCenter() {
   const [transferAmount, setTransferAmount] = useState('');
   const [transferMode, setTransferMode] = useState<'deposit' | 'withdraw'>('deposit');
   const [showTransactions, setShowTransactions] = useState(false);
+  const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [trc20Address, setTrc20Address] = useState('');
   
   // 客服设置状态
   const [customerServiceSettings, setCustomerServiceSettings] = useState({
@@ -142,6 +145,71 @@ export default function PersonalCenter() {
   const handleWithdrawAll = () => {
     withdrawMutation.mutate();
   };
+  
+  // 平台余额提现mutation
+  const platformWithdrawMutation = useMutation({
+    mutationFn: async (data: { amount: number; trc20Address: string }) => {
+      const res = await apiRequest('POST', '/api/user/withdraw', data);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: '提现申请已提交',
+        description: `提现金额 ¥${data.amount} 已提交审核，请等待管理员处理`,
+      });
+      setShowWithdrawDialog(false);
+      setWithdrawAmount('');
+      setTrc20Address('');
+      // 刷新余额
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: '提现失败',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
+  });
+  
+  const handlePlatformWithdraw = () => {
+    const amount = parseFloat(withdrawAmount);
+    
+    // 验证金额
+    if (isNaN(amount) || amount <= 0) {
+      toast({
+        title: '无效金额',
+        description: '请输入有效的提现金额',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // 验证TRC20地址
+    if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
+      toast({
+        title: '无效地址',
+        description: '请输入有效的TRC20钱包地址',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // 检查余额
+    if (user && amount > parseFloat(user.balance)) {
+      toast({
+        title: '余额不足',
+        description: '平台余额不足',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    platformWithdrawMutation.mutate({
+      amount,
+      trc20Address
+    });
+  };
 
   if (!user) {
     return <div>请先登录</div>;
@@ -190,13 +258,7 @@ export default function PersonalCenter() {
             </p>
             <Button
               className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-bold border-0 text-sm px-4 py-2"
-              onClick={() => {
-                toast({
-                  title: '提现功能',
-                  description: '请联系客服办理提现业务',
-                  variant: 'default',
-                });
-              }}
+              onClick={() => setShowWithdrawDialog(true)}
               style={{
                 background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
                 boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
@@ -321,6 +383,58 @@ export default function PersonalCenter() {
           </CardContent>
         )}
       </Card>
+
+      {/* 提现对话框 */}
+      <Dialog open={showWithdrawDialog} onOpenChange={setShowWithdrawDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>申请提现</DialogTitle>
+            <DialogDescription>
+              提现到您的TRC20钱包地址
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>提现金额</Label>
+              <Input
+                type="number"
+                step="0.01"
+                placeholder="请输入提现金额"
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+              />
+              <p className="text-sm text-gray-600">
+                可提现余额: ¥{platformBalance.toFixed(2)}
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>TRC20钱包地址</Label>
+              <Input
+                type="text"
+                placeholder="请输入TRC20钱包地址 (T开头)"
+                value={trc20Address}
+                onChange={(e) => setTrc20Address(e.target.value)}
+              />
+              <p className="text-sm text-gray-600">
+                请确保地址正确，错误地址将导致资金丢失
+              </p>
+            </div>
+            
+            <Button
+              className="w-full"
+              onClick={handlePlatformWithdraw}
+              disabled={platformWithdrawMutation.isPending}
+            >
+              {platformWithdrawMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : null}
+              确认提现
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* 转账对话框 */}
       <Dialog open={showTransferDialog} onOpenChange={setShowTransferDialog}>

@@ -190,6 +190,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(400).json({ message: "获取用户信息失败" });
     }
   });
+  
+  // 用户提现申请
+  app.post('/api/user/withdraw', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount, trc20Address } = req.body;
+      const userId = req.userId;
+      
+      if (!amount || parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "提现金额必须大于0" });
+      }
+      
+      if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
+        return res.status(400).json({ message: "请输入有效的TRC20钱包地址" });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "用户不存在" });
+      }
+      
+      const withdrawAmount = parseFloat(amount);
+      const currentBalance = parseFloat(user.balance);
+      
+      if (withdrawAmount > currentBalance) {
+        return res.status(400).json({ message: "余额不足" });
+      }
+      
+      // 创建提现记录
+      const withdrawal = await storage.createWithdrawalRecord({
+        userId,
+        amount: amount.toString(),
+        withdrawalMethod: 'TRC20',
+        bankAccount: trc20Address,
+        bankName: 'USDT-TRC20',
+        transactionId: `W-${Date.now()}`,
+      });
+      
+      // 扣除用户余额
+      const newBalance = (currentBalance - withdrawAmount).toFixed(2);
+      await storage.updateUserBalance(userId, newBalance);
+      
+      // 创建积分历史记录
+      await storage.createCreditHistory({
+        userId,
+        amount: `-${amount}`,
+        type: 'withdrawal',
+        description: `提现申请 ${amount} USDT`,
+        balanceBefore: user.balance,
+        balanceAfter: newBalance,
+        relatedId: withdrawal.id,
+      });
+      
+      res.json({ 
+        message: "提现申请已提交", 
+        withdrawal,
+        amount: amount
+      });
+    } catch (error) {
+      console.error('提现申请失败:', error);
+      res.status(500).json({ message: "提现申请失败" });
+    }
+  });
 
   // 管理员登录
   app.post('/api/admin/login', async (req, res) => {
@@ -416,6 +478,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         message: "获取充值订单失败" 
+      });
+    }
+  });
+  
+  // 获取所有提现订单
+  app.get('/api/admin/withdraw-orders', isAdmin, async (req: any, res) => {
+    try {
+      const { search, period = 'all' } = req.query;
+      
+      // 获取所有提现订单
+      const allOrders = await storage.getAllWithdrawOrders(search, period);
+      
+      res.json({
+        success: true,
+        orders: allOrders
+      });
+    } catch (error) {
+      console.error('获取提现订单失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取提现订单失败" 
+      });
+    }
+  });
+  
+  // 确认提现订单
+  app.post('/api/admin/withdraw-orders/:id/confirm', isAdmin, async (req: any, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      
+      // 更新提现记录状态
+      await storage.updateWithdrawalStatus(orderId, 'success');
+      
+      res.json({
+        success: true,
+        message: "提现已确认"
+      });
+    } catch (error) {
+      console.error('确认提现失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "确认提现失败" 
       });
     }
   });

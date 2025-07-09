@@ -26,6 +26,8 @@ export default function AdminPanel() {
   const [financeTimePeriod, setFinanceTimePeriod] = useState("today");
   const [orderSearchQuery, setOrderSearchQuery] = useState("");
   const [orderTimePeriod, setOrderTimePeriod] = useState("all");
+  const [withdrawSearchQuery, setWithdrawSearchQuery] = useState("");
+  const [withdrawTimePeriod, setWithdrawTimePeriod] = useState("all");
   
   // RechargeOrdersTable component
   const RechargeOrdersTable = ({ search, period }: { search: string; period: string }) => {
@@ -108,6 +110,126 @@ export default function AdminPanel() {
                   </td>
                   <td className="p-2 text-sm">
                     {order.confirmedAt ? new Date(order.confirmedAt).toLocaleString('zh-CN') : '-'}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+  
+  // WithdrawOrdersTable component
+  const WithdrawOrdersTable = ({ search, period }: { search: string; period: string }) => {
+    const { data: ordersData, isLoading, refetch } = useQuery({
+      queryKey: ['/api/admin/withdraw-orders', search, period],
+      queryFn: async () => {
+        const params = new URLSearchParams({
+          ...(search && { search }),
+          period
+        });
+        const response = await fetch(`/api/admin/withdraw-orders?${params}`, {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
+          }
+        });
+        if (!response.ok) throw new Error('Failed to fetch orders');
+        return response.json();
+      }
+    });
+
+    const handleConfirmWithdraw = async (orderId: number) => {
+      if (!confirm('确认处理此提现申请？')) return;
+      
+      try {
+        const response = await fetch(`/api/admin/withdraw-orders/${orderId}/confirm`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
+          }
+        });
+        
+        if (!response.ok) throw new Error('确认提现失败');
+        
+        toast({
+          title: '操作成功',
+          description: '提现已确认处理'
+        });
+        
+        refetch();
+      } catch (error) {
+        toast({
+          title: '操作失败',
+          description: '确认提现失败',
+          variant: 'destructive'
+        });
+      }
+    };
+
+    if (isLoading) {
+      return <div className="text-center py-4">加载中...</div>;
+    }
+
+    const orders = ordersData?.orders || [];
+
+    return (
+      <div className="rounded-md border">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className="text-left p-2">订单ID</th>
+              <th className="text-left p-2">用户名</th>
+              <th className="text-left p-2">提现金额</th>
+              <th className="text-left p-2">TRC20地址</th>
+              <th className="text-left p-2">状态</th>
+              <th className="text-left p-2">创建时间</th>
+              <th className="text-left p-2">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="text-center py-4 text-gray-500">
+                  暂无提现订单
+                </td>
+              </tr>
+            ) : (
+              orders.map((order: any) => (
+                <tr key={order.id} className="border-b hover:bg-gray-50">
+                  <td className="p-2">{order.id}</td>
+                  <td className="p-2">{order.username}</td>
+                  <td className="p-2 font-semibold">¥{order.amount}</td>
+                  <td className="p-2">
+                    <span className="text-xs font-mono" title={order.bankAccount}>
+                      {order.bankAccount?.slice(0, 10)}...{order.bankAccount?.slice(-8)}
+                    </span>
+                  </td>
+                  <td className="p-2">
+                    <span className={`px-2 py-1 rounded-full text-xs ${
+                      order.status === 'pending' 
+                        ? 'bg-yellow-100 text-yellow-800' 
+                        : order.status === 'success'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {order.status === 'pending' ? '待处理' : 
+                       order.status === 'success' ? '已完成' : '已拒绝'}
+                    </span>
+                  </td>
+                  <td className="p-2 text-sm">
+                    {new Date(order.createdAt).toLocaleString('zh-CN')}
+                  </td>
+                  <td className="p-2">
+                    {order.status === 'pending' && (
+                      <Button
+                        size="sm"
+                        onClick={() => handleConfirmWithdraw(order.id)}
+                      >
+                        确认提现
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))
@@ -437,9 +559,10 @@ export default function AdminPanel() {
         </div>
 
         <Tabs defaultValue="users" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="users">用户管理</TabsTrigger>
             <TabsTrigger value="recharge-orders">充值订单</TabsTrigger>
+            <TabsTrigger value="withdraw-orders">提现管理</TabsTrigger>
             <TabsTrigger value="finance">财务管理</TabsTrigger>
             <TabsTrigger value="agents">代理管理</TabsTrigger>
             <TabsTrigger value="settings">系统设置</TabsTrigger>
@@ -564,6 +687,48 @@ export default function AdminPanel() {
                   <RechargeOrdersTable 
                     search={orderSearchQuery} 
                     period={orderTimePeriod} 
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="withdraw-orders">
+            <Card>
+              <CardHeader>
+                <CardTitle>提现订单管理</CardTitle>
+                <CardDescription>查看和处理所有提现申请</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <Label>搜索订单</Label>
+                      <Input
+                        placeholder="用户名/地址/金额..."
+                        value={withdrawSearchQuery}
+                        onChange={(e) => setWithdrawSearchQuery(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <Label>时间范围</Label>
+                      <select
+                        value={withdrawTimePeriod}
+                        onChange={(e) => setWithdrawTimePeriod(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded-md"
+                      >
+                        <option value="all">全部</option>
+                        <option value="today">今日</option>
+                        <option value="week">本周</option>
+                        <option value="month">本月</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* 提现订单表格 */}
+                  <WithdrawOrdersTable 
+                    search={withdrawSearchQuery} 
+                    period={withdrawTimePeriod} 
                   />
                 </div>
               </CardContent>
