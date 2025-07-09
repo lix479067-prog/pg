@@ -339,29 +339,13 @@ export class DatabaseStorage implements IStorage {
         bankAccount: record.bankAccount || null,
         bankName: record.bankName || null,
         transactionId: record.transactionId || null,
-        status: "success",
-        completedAt: new Date(),
+        status: "pending", // 默认为待处理状态
+        completedAt: null, // 待处理时没有完成时间
       })
       .returning();
     
-    // 同时创建积分历史记录
-    const user = await this.getUser(record.userId);
-    if (user && user.balance) {
-      const balanceBefore = user.balance;
-      const balanceAfter = (parseFloat(balanceBefore) - parseFloat(record.amount)).toFixed(2);
-      
-      await this.createCreditHistory({
-        userId: record.userId,
-        amount: `-${record.amount}`,
-        type: "withdrawal",
-        description: `提现 ${record.amount} 元`,
-        balanceBefore,
-        balanceAfter,
-        relatedId: withdrawal.id,
-      });
-      
-      await this.updateUserBalance(record.userId, balanceAfter);
-    }
+    // 待处理的提现不扣除余额，只记录申请
+    // 余额扣除将在管理员确认后进行
     
     return withdrawal;
   }
@@ -1032,6 +1016,45 @@ export class DatabaseStorage implements IStorage {
   
   // 更新提现状态
   async updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void> {
+    // 先获取提现记录
+    const withdrawal = await this.getWithdrawalRecord(id);
+    if (!withdrawal) {
+      throw new Error('提现记录不存在');
+    }
+    
+    // 如果状态改为成功，需要扣除余额
+    if (status === 'success' && withdrawal.status === 'pending') {
+      const user = await this.getUser(withdrawal.userId);
+      if (!user) {
+        throw new Error('用户不存在');
+      }
+      
+      const currentBalance = parseFloat(user.balance);
+      const withdrawAmount = parseFloat(withdrawal.amount);
+      
+      if (currentBalance < withdrawAmount) {
+        throw new Error('余额不足');
+      }
+      
+      const balanceBefore = user.balance;
+      const balanceAfter = (currentBalance - withdrawAmount).toFixed(2);
+      
+      // 创建积分历史记录
+      await this.createCreditHistory({
+        userId: withdrawal.userId,
+        amount: `-${withdrawal.amount}`,
+        type: "withdrawal",
+        description: `提现 ${withdrawal.amount} 元`,
+        balanceBefore,
+        balanceAfter,
+        relatedId: withdrawal.id,
+      });
+      
+      // 更新用户余额
+      await this.updateUserBalance(withdrawal.userId, balanceAfter);
+    }
+    
+    // 更新提现状态
     await db
       .update(withdrawalRecords)
       .set({ 
