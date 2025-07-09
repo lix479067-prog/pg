@@ -85,6 +85,16 @@ export async function getGameBalance(username: string): Promise<number> {
       return parseFloat(balance);
     }
     
+    // 如果用户不存在（errorCode: 2），尝试创建用户
+    if (response.data.errorCode === 2) {
+      console.log(`用户 ${userCode} 不存在，尝试创建...`);
+      const created = await createGameUser(username);
+      if (created) {
+        // 创建成功后，新用户余额为0
+        return 0;
+      }
+    }
+    
     return 0;
   } catch (error: any) {
     console.error('查询游戏余额失败:', error.response?.data || error.message);
