@@ -13,6 +13,7 @@ import { Loader2 } from "lucide-react";
 import { RechargeOrdersTable } from '@/components/RechargeOrdersTable';
 import { WithdrawOrdersTable } from '@/components/WithdrawOrdersTable';
 import { PendingRechargeTable } from '@/components/PendingRechargeTable';
+import { AgentManagement } from '@/components/AgentManagement';
 
 // 管理后台页面
 export default function AdminPanel() {
@@ -1031,12 +1032,10 @@ export default function AdminPanel() {
             <Card>
               <CardHeader>
                 <CardTitle>代理管理</CardTitle>
-                <CardDescription>管理代理账户和佣金</CardDescription>
+                <CardDescription>管理代理账户和团队</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  代理管理功能开发中...
-                </div>
+                <AgentManagement />
               </CardContent>
             </Card>
           </TabsContent>

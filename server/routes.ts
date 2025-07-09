@@ -11,6 +11,7 @@ import transferRouter, { createGameUser } from "./transferAPI";
 import { setupIPCheck } from "./checkIP";
 import { eq } from 'drizzle-orm';
 import { db } from './db';
+import { setupAgentAuth, generateInviteCode, hashPassword } from "./agentAuth";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -20,6 +21,7 @@ declare module 'express-session' {
     isAdmin?: boolean;
     adminId?: string | null;
     adminToken?: string;
+    agentId?: number;
   }
 }
 
@@ -118,7 +120,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      const { username, password, inviteCode } = req.body;
+      const userData = insertUserSchema.parse({ username, password });
       
       // Check if user already exists
       const existingUser = await storage.getUserByUsername(userData.username);
@@ -126,12 +129,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "用户名已存在" });
       }
 
+      // Check invite code if provided
+      let agentId: number | undefined;
+      if (inviteCode) {
+        const agent = await storage.getAgentByInviteCode(inviteCode);
+        if (!agent) {
+          return res.status(400).json({ message: "邀请码无效" });
+        }
+        if (agent.status !== 'active') {
+          return res.status(400).json({ message: "该邀请码已被禁用" });
+        }
+        agentId = agent.id;
+      }
+
       // Hash password (in production, use proper hashing)
       const hashedPassword = crypto.createHash('sha256').update(userData.password).digest('hex');
       
       const user = await storage.createUser({
         ...userData,
-        password: hashedPassword
+        password: hashedPassword,
+        agentId,
+        inviteCode
       });
 
       // Create session
@@ -1360,6 +1378,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // 添加游戏转账API路由
   app.use('/api/transfer', isAuthenticated, transferRouter);
+  
+  // 添加代理认证系统
+  setupAgentAuth(app);
+  
+  // 管理员 - 获取所有代理列表
+  app.get('/api/admin/agents', isAdminAuthenticated, async (req, res) => {
+    try {
+      const agents = await storage.getAllAgents();
+      res.json({ success: true, agents });
+    } catch (error) {
+      console.error('获取代理列表失败:', error);
+      res.status(500).json({ success: false, message: "获取代理列表失败" });
+    }
+  });
+  
+  // 管理员 - 创建代理
+  app.post('/api/admin/agents', isAdminAuthenticated, async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ success: false, message: "请输入用户名和密码" });
+      }
+      
+      // 检查用户名是否已存在
+      const existingAgent = await storage.getAgentByUsername(username);
+      if (existingAgent) {
+        return res.status(400).json({ success: false, message: "用户名已存在" });
+      }
+      
+      // 生成唯一邀请码
+      let inviteCode: string;
+      let isUnique = false;
+      while (!isUnique) {
+        inviteCode = generateInviteCode();
+        const existing = await storage.getAgentByInviteCode(inviteCode);
+        if (!existing) {
+          isUnique = true;
+        }
+      }
+      
+      // 哈希密码
+      const hashedPassword = await hashPassword(password);
+      
+      // 创建代理
+      const agent = await storage.createAgent({
+        username,
+        password: hashedPassword,
+        inviteCode: inviteCode!
+      });
+      
+      res.json({ success: true, agent });
+    } catch (error) {
+      console.error('创建代理失败:', error);
+      res.status(500).json({ success: false, message: "创建代理失败" });
+    }
+  });
+  
+  // 管理员 - 更新代理状态
+  app.put('/api/admin/agents/:id/status', isAdminAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      if (!['active', 'inactive'].includes(status)) {
+        return res.status(400).json({ success: false, message: "无效的状态" });
+      }
+      
+      await storage.updateAgentStatus(parseInt(id), status);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('更新代理状态失败:', error);
+      res.status(500).json({ success: false, message: "更新代理状态失败" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

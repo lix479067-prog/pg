@@ -24,11 +24,23 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
+// 代理账户表
+export const agents = pgTable("agents", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  inviteCode: varchar("invite_code", { length: 10 }).notNull().unique(), // 邀请码
+  status: varchar("status", { length: 20 }).notNull().default("active"), // active, inactive
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
+  agentId: integer("agent_id").references(() => agents.id), // 所属代理ID
+  inviteCode: varchar("invite_code", { length: 10 }), // 注册时使用的邀请码
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -50,10 +62,17 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
+export const insertAgentSchema = createInsertSchema(agents).pick({
+  username: true,
+  password: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type UserSession = typeof userSessions.$inferSelect;
+export type Agent = typeof agents.$inferSelect;
+export type InsertAgent = z.infer<typeof insertAgentSchema>;
 
 // 充值记录表
 export const rechargeRecords = pgTable("recharge_records", {

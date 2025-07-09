@@ -1,0 +1,153 @@
+import { Express, Request, Response, NextFunction } from "express";
+import { storage } from "./storage";
+import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { promisify } from "util";
+
+const scryptAsync = promisify(scrypt);
+
+// 密码哈希函数
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
+
+// 密码比较函数
+export async function comparePasswords(supplied: string, stored: string) {
+  const [hashed, salt] = stored.split(".");
+  const hashedBuf = Buffer.from(hashed, "hex");
+  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+  return timingSafeEqual(hashedBuf, suppliedBuf);
+}
+
+// 生成邀请码
+export function generateInviteCode(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+// 扩展Request类型
+declare global {
+  namespace Express {
+    interface Request {
+      agent?: { id: number };
+    }
+  }
+}
+
+// 代理认证中间件
+export const isAgentAuthenticated = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.session?.agentId) {
+    return res.status(401).json({ message: "未登录" });
+  }
+  req.agent = { id: req.session.agentId };
+  next();
+};
+
+// 设置代理认证路由
+export function setupAgentAuth(app: Express) {
+  // 代理登录
+  app.post("/api/agent/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "请输入用户名和密码" });
+      }
+      
+      const agent = await storage.getAgentByUsername(username);
+      if (!agent) {
+        return res.status(401).json({ message: "用户名或密码错误" });
+      }
+      
+      if (agent.status !== 'active') {
+        return res.status(403).json({ message: "账户已被禁用" });
+      }
+      
+      const isValid = await comparePasswords(password, agent.password);
+      if (!isValid) {
+        return res.status(401).json({ message: "用户名或密码错误" });
+      }
+      
+      // 设置session
+      req.session.agentId = agent.id;
+      
+      res.json({
+        id: agent.id,
+        username: agent.username,
+        inviteCode: agent.inviteCode,
+      });
+    } catch (error) {
+      console.error("代理登录失败:", error);
+      res.status(500).json({ message: "登录失败" });
+    }
+  });
+  
+  // 代理登出
+  app.post("/api/agent/logout", (req, res) => {
+    req.session.agentId = undefined;
+    res.json({ success: true });
+  });
+  
+  // 获取当前代理信息
+  app.get("/api/agent/me", isAgentAuthenticated, async (req, res) => {
+    try {
+      const agent = await storage.getAgent(req.agent!.id);
+      if (!agent) {
+        return res.status(404).json({ message: "代理不存在" });
+      }
+      
+      res.json({
+        id: agent.id,
+        username: agent.username,
+        inviteCode: agent.inviteCode,
+      });
+    } catch (error) {
+      console.error("获取代理信息失败:", error);
+      res.status(500).json({ message: "获取信息失败" });
+    }
+  });
+  
+  // 获取团队统计
+  app.get("/api/agent/team-stats", isAgentAuthenticated, async (req, res) => {
+    try {
+      const period = req.query.period as 'today' | 'week' | 'month' | undefined;
+      const stats = await storage.getAgentTeamStats(req.agent!.id, period);
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("获取团队统计失败:", error);
+      res.status(500).json({ message: "获取统计失败" });
+    }
+  });
+  
+  // 获取团队成员列表
+  app.get("/api/agent/team-members", isAgentAuthenticated, async (req, res) => {
+    try {
+      const members = await storage.getAgentTeamMembers(req.agent!.id);
+      
+      // 获取每个成员的充值和提现总额
+      const membersWithStats = await Promise.all(
+        members.map(async (member) => {
+          const totalRecharge = await storage.getTotalRecharge(member.id);
+          const totalWithdrawal = await storage.getTotalWithdrawal(member.id);
+          
+          return {
+            ...member,
+            totalRecharge,
+            totalWithdrawal,
+          };
+        })
+      );
+      
+      res.json(membersWithStats);
+    } catch (error) {
+      console.error("获取团队成员失败:", error);
+      res.status(500).json({ message: "获取成员列表失败" });
+    }
+  });
+}

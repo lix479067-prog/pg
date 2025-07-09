@@ -1,5 +1,6 @@
 import {
   users,
+  agents,
   userSessions,
   rechargeRecords,
   withdrawalRecords,
@@ -26,6 +27,8 @@ import {
   type InsertPendingRechargeOrder,
   type ActivitySettings,
   type InsertActivitySettings,
+  type Agent,
+  type InsertAgent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
@@ -154,6 +157,28 @@ export interface IStorage {
   getAllWithdrawOrders(search?: string, period?: string): Promise<any[]>;
   updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void>;
   getWithdrawalRecord(id: number): Promise<WithdrawalRecord | undefined>;
+  
+  // Agent operations
+  getAgent(id: number): Promise<Agent | undefined>;
+  getAgentByUsername(username: string): Promise<Agent | undefined>;
+  getAgentByInviteCode(inviteCode: string): Promise<Agent | undefined>;
+  createAgent(agent: InsertAgent & { inviteCode: string }): Promise<Agent>;
+  getAllAgents(): Promise<Agent[]>;
+  updateAgentStatus(id: number, status: string): Promise<void>;
+  
+  // Agent team operations
+  getAgentTeamMembers(agentId: number): Promise<User[]>;
+  getAgentTeamStats(agentId: number, period?: 'today' | 'week' | 'month'): Promise<{
+    totalMembers: number;
+    totalRecharge: string;
+    totalWithdrawal: string;
+    memberStats: Array<{
+      user: User;
+      recharge: string;
+      withdrawal: string;
+    }>;
+  }>;
+  getUserByInviteCode(inviteCode: string): Promise<User | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -167,7 +192,7 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createUser(insertUser: InsertUser & { agentId?: number; inviteCode?: string }): Promise<User> {
     const [user] = await db
       .insert(users)
       .values(insertUser)
@@ -1194,6 +1219,151 @@ export class DatabaseStorage implements IStorage {
       .where(eq(withdrawalRecords.id, id))
       .limit(1);
     return record;
+  }
+
+  // Agent operations
+  async getAgent(id: number): Promise<Agent | undefined> {
+    const [agent] = await db.select().from(agents).where(eq(agents.id, id));
+    return agent || undefined;
+  }
+
+  async getAgentByUsername(username: string): Promise<Agent | undefined> {
+    const [agent] = await db.select().from(agents).where(eq(agents.username, username));
+    return agent || undefined;
+  }
+
+  async getAgentByInviteCode(inviteCode: string): Promise<Agent | undefined> {
+    const [agent] = await db.select().from(agents).where(eq(agents.inviteCode, inviteCode));
+    return agent || undefined;
+  }
+
+  async createAgent(agent: InsertAgent & { inviteCode: string }): Promise<Agent> {
+    const [newAgent] = await db
+      .insert(agents)
+      .values(agent)
+      .returning();
+    return newAgent;
+  }
+
+  async getAllAgents(): Promise<Agent[]> {
+    return await db.select().from(agents).orderBy(agents.id);
+  }
+
+  async updateAgentStatus(id: number, status: string): Promise<void> {
+    await db
+      .update(agents)
+      .set({ status })
+      .where(eq(agents.id, id));
+  }
+
+  // Agent team operations
+  async getAgentTeamMembers(agentId: number): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.agentId, agentId))
+      .orderBy(users.createdAt);
+  }
+
+  async getAgentTeamStats(agentId: number, period?: 'today' | 'week' | 'month'): Promise<{
+    totalMembers: number;
+    totalRecharge: string;
+    totalWithdrawal: string;
+    memberStats: Array<{
+      user: User;
+      recharge: string;
+      withdrawal: string;
+    }>;
+  }> {
+    // 获取团队成员
+    const teamMembers = await this.getAgentTeamMembers(agentId);
+    
+    // 计算时间范围
+    let startDate = new Date('2000-01-01');
+    const endDate = new Date();
+    
+    if (period) {
+      const now = new Date();
+      switch (period) {
+        case 'today':
+          startDate = new Date();
+          startDate.setHours(0, 0, 0, 0);
+          break;
+        case 'week':
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          startDate = new Date();
+          startDate.setMonth(startDate.getMonth() - 1);
+          break;
+      }
+    }
+    
+    // 计算每个成员的充值和提现
+    const memberStats = await Promise.all(
+      teamMembers.map(async (user) => {
+        // 获取充值总额
+        const rechargeRecords = await db
+          .select({ amount: rechargeRecords.amount })
+          .from(rechargeRecords)
+          .where(
+            and(
+              eq(rechargeRecords.userId, user.id),
+              eq(rechargeRecords.status, 'success'),
+              gte(rechargeRecords.createdAt, startDate),
+              lte(rechargeRecords.createdAt, endDate)
+            )
+          );
+        
+        const recharge = rechargeRecords.reduce((sum, record) => 
+          sum + parseFloat(record.amount), 0
+        ).toFixed(2);
+        
+        // 获取提现总额
+        const withdrawalRecords = await db
+          .select({ amount: withdrawalRecords.amount })
+          .from(withdrawalRecords)
+          .where(
+            and(
+              eq(withdrawalRecords.userId, user.id),
+              eq(withdrawalRecords.status, 'success'),
+              gte(withdrawalRecords.createdAt, startDate),
+              lte(withdrawalRecords.createdAt, endDate)
+            )
+          );
+        
+        const withdrawal = withdrawalRecords.reduce((sum, record) => 
+          sum + parseFloat(record.amount), 0
+        ).toFixed(2);
+        
+        return { user, recharge, withdrawal };
+      })
+    );
+    
+    // 计算总计
+    const totalRecharge = memberStats.reduce((sum, stat) => 
+      sum + parseFloat(stat.recharge), 0
+    ).toFixed(2);
+    
+    const totalWithdrawal = memberStats.reduce((sum, stat) => 
+      sum + parseFloat(stat.withdrawal), 0
+    ).toFixed(2);
+    
+    return {
+      totalMembers: teamMembers.length,
+      totalRecharge,
+      totalWithdrawal,
+      memberStats
+    };
+  }
+
+  async getUserByInviteCode(inviteCode: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.inviteCode, inviteCode))
+      .limit(1);
+    return user;
   }
 }
 

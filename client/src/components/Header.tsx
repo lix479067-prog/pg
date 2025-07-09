@@ -22,7 +22,7 @@ export default function Header() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
-  const [registerForm, setRegisterForm] = useState({ username: "", password: "", confirmPassword: "" });
+  const [registerForm, setRegisterForm] = useState({ username: "", password: "", confirmPassword: "", inviteCode: "" });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -60,7 +60,7 @@ export default function Header() {
 
   // Register mutation
   const registerMutation = useMutation({
-    mutationFn: async (userData: { username: string; password: string }) => {
+    mutationFn: async (userData: { username: string; password: string; inviteCode?: string }) => {
       const response = await apiRequest("POST", "/api/auth/register", userData);
       return response.json() as Promise<AuthResponse>;
     },
@@ -68,7 +68,7 @@ export default function Header() {
       localStorage.setItem('token', data.token);
       queryClient.setQueryData(["/api/auth/me"], data.user);
       setRegisterOpen(false);
-      setRegisterForm({ username: "", password: "", confirmPassword: "" });
+      setRegisterForm({ username: "", password: "", confirmPassword: "", inviteCode: "" });
       toast({
         title: "注册成功",
         description: `欢迎加入，${data.user.username}！开始您的游戏之旅`,
@@ -131,6 +131,7 @@ export default function Header() {
     registerMutation.mutate({
       username: registerForm.username,
       password: registerForm.password,
+      inviteCode: registerForm.inviteCode || undefined,
     });
   };
 
@@ -333,6 +334,15 @@ export default function Header() {
                         value={registerForm.confirmPassword}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
                         placeholder="请再次输入密码"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="register-inviteCode" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">邀请码（选填）</Label>
+                      <Input
+                        id="register-inviteCode"
+                        value={registerForm.inviteCode}
+                        onChange={(e) => setRegisterForm(prev => ({ ...prev, inviteCode: e.target.value }))}
+                        placeholder="请输入邀请码（可选）"
                       />
                     </div>
                     <Button 

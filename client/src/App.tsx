@@ -7,12 +7,16 @@ import { GameProvider } from "@/contexts/GameContext";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import AdminPage from "@/pages/admin";
+import AgentLogin from "@/pages/agent-login";
+import AgentDashboard from "@/pages/agent";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/agent-login" component={AgentLogin} />
+      <Route path="/agent" component={AgentDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
