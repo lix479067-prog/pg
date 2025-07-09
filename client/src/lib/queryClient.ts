@@ -13,13 +13,17 @@ export async function apiRequest(
   data?: unknown | undefined,
 ): Promise<Response> {
   const token = localStorage.getItem('token');
+  const adminToken = localStorage.getItem('adminToken');
   const headers: HeadersInit = {};
   
   if (data) {
     headers["Content-Type"] = "application/json";
   }
   
-  if (token) {
+  // 优先使用管理员令牌，其次是普通用户令牌
+  if (adminToken && url.includes('/admin')) {
+    headers["Authorization"] = `Bearer ${adminToken}`;
+  } else if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
   
@@ -41,13 +45,18 @@ export const getQueryFn: <T>(options: {
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const token = localStorage.getItem('token');
+    const adminToken = localStorage.getItem('adminToken');
     const headers: HeadersInit = {};
     
-    if (token) {
+    // 优先使用管理员令牌，其次是普通用户令牌
+    const url = queryKey[0] as string;
+    if (adminToken && url.includes('/admin')) {
+      headers["Authorization"] = `Bearer ${adminToken}`;
+    } else if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
     
-    const res = await fetch(queryKey[0] as string, {
+    const res = await fetch(url, {
       headers,
       credentials: "include",
     });

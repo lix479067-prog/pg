@@ -47,8 +47,9 @@ export default function AdminPanel() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
-        }
+          Authorization: `Bearer ${localStorage.getItem('adminToken')}`
+        },
+        credentials: 'include'
       });
       
       if (!response.ok) throw new Error('确认提现失败');
@@ -80,8 +81,9 @@ export default function AdminPanel() {
         });
         const response = await fetch(`/api/admin/recharge-orders?${params}`, {
           headers: {
-            Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
-          }
+            Authorization: `Bearer ${localStorage.getItem('adminToken')}`
+          },
+          credentials: 'include'
         });
         if (!response.ok) throw new Error('Failed to fetch orders');
         return response.json();

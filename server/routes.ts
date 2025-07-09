@@ -103,6 +103,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const MemStore = MemoryStore(session);
   const isProduction = process.env.NODE_ENV === 'production';
   
+  // 信任代理设置（重要）
+  app.set('trust proxy', 1);
+  
   app.use(session({
     secret: process.env.SESSION_SECRET || 'casino-session-secret-key-change-in-production',
     resave: false,
