@@ -70,4 +70,33 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
   });
+
+  // 优雅关闭处理
+  process.on('SIGTERM', async () => {
+    log('SIGTERM signal received: closing HTTP server');
+    server.close(() => {
+      log('HTTP server closed');
+    });
+    
+    // 关闭数据库连接池
+    const { pool } = await import('./db');
+    await pool.end();
+    log('Database pool closed');
+    
+    process.exit(0);
+  });
+
+  process.on('SIGINT', async () => {
+    log('SIGINT signal received: closing HTTP server');
+    server.close(() => {
+      log('HTTP server closed');
+    });
+    
+    // 关闭数据库连接池
+    const { pool } = await import('./db');
+    await pool.end();
+    log('Database pool closed');
+    
+    process.exit(0);
+  });
 })();
