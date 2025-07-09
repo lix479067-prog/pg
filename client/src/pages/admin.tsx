@@ -11,13 +11,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 
-// 团队报表页面
+// 管理后台页面
 export default function AdminPanel() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [searchUsername, setSearchUsername] = useState("");
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [showRechargeDetails, setShowRechargeDetails] = useState(false);
@@ -191,19 +190,7 @@ export default function AdminPanel() {
     }
   };
 
-  // 查询团队报表数据
-  const { data: reportData, isLoading: reportLoading } = useQuery({
-    queryKey: ['/api/admin/report', selectedDate, searchUsername],
-    queryFn: async () => {
-      const params = new URLSearchParams({ date: selectedDate });
-      if (searchUsername) {
-        params.append('username', searchUsername);
-      }
-      const res = await apiRequest("GET", `/api/admin/report?${params.toString()}`);
-      return await res.json();
-    },
-    enabled: isAdminLoggedIn && !!selectedDate,
-  });
+
 
   // 查询用户管理数据
   const { data: usersData, isLoading: usersLoading } = useQuery({
@@ -264,7 +251,7 @@ export default function AdminPanel() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/report'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       setRechargeAmount("");
       setSelectedUser(null);
       toast({
@@ -356,91 +343,15 @@ export default function AdminPanel() {
           </Button>
         </div>
 
-        <Tabs defaultValue="report" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="report">团队报表</TabsTrigger>
+        <Tabs defaultValue="users" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="users">用户管理</TabsTrigger>
             <TabsTrigger value="finance">财务管理</TabsTrigger>
             <TabsTrigger value="agents">代理管理</TabsTrigger>
             <TabsTrigger value="settings">系统设置</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="report">
-            <Card>
-              <CardHeader>
-                <CardTitle>团队报表</CardTitle>
-                <CardDescription>查看用户充值和余额信息</CardDescription>
-              </CardHeader>
-              <CardContent>
-            <div className="space-y-4">
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <Label>选择日期</Label>
-                  <Input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                  />
-                </div>
-                <div className="flex-1">
-                  <Label>搜索用户名</Label>
-                  <Input
-                    placeholder="输入用户名搜索"
-                    value={searchUsername}
-                    onChange={(e) => setSearchUsername(e.target.value)}
-                  />
-                </div>
-              </div>
 
-              {reportLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
-                </div>
-              ) : reportData?.users?.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">用户名</th>
-                        <th className="text-right p-2">当前余额</th>
-                        <th className="text-right p-2">总充值</th>
-                        <th className="text-right p-2">今日充值</th>
-                        <th className="text-center p-2">操作</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {reportData.users.map((user: any) => (
-                        <tr key={user.user.id} className="border-b hover:bg-amber-50">
-                          <td className="p-2">{user.user.username}</td>
-                          <td className="text-right p-2">¥{user.user.balance}</td>
-                          <td className="text-right p-2">¥{user.totalRecharge || '0.00'}</td>
-                          <td className="text-right p-2">¥{user.todayRecharge || '0.00'}</td>
-                          <td className="text-center p-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setSelectedUser(user.user);
-                                setShowRechargeDetails(true);
-                              }}
-                            >
-                              充值
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  暂无数据
-                </div>
-              )}
-            </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
           <TabsContent value="users">
             <Card>

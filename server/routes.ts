@@ -307,18 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 获取团队报表
-  app.get('/api/admin/report', isAdmin, async (req: any, res) => {
-    try {
-      const date = req.query.date ? new Date(req.query.date) : new Date();
-      const username = req.query.username as string;
-      const report = await storage.getAllUsersReport(date, username);
-      res.json(report);
-    } catch (error) {
-      console.error('获取团队报表失败:', error);
-      res.status(500).json({ message: "获取团队报表失败" });
-    }
-  });
+
 
   // 获取用户充值记录（带日期过滤）
   app.get('/api/admin/users/:id/recharges-filtered', isAdmin, async (req: any, res) => {
