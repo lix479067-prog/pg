@@ -593,8 +593,126 @@ export default function AdminPanel() {
                 <CardDescription>平台配置和参数设置</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  系统设置功能开发中...
+                <div className="space-y-6">
+                  {/* 客服设置 */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg">客服设置</CardTitle>
+                      <CardDescription>配置在线客服联系方式</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div>
+                          <Label>客服微信号</Label>
+                          <Input placeholder="请输入客服微信号" />
+                        </div>
+                        <div>
+                          <Label>客服QQ号</Label>
+                          <Input placeholder="请输入客服QQ号" />
+                        </div>
+                        <div>
+                          <Label>客服电话</Label>
+                          <Input placeholder="请输入客服电话" />
+                        </div>
+                        <div>
+                          <Label>在线时间</Label>
+                          <Input placeholder="例如：9:00-22:00" />
+                        </div>
+                        <Button className="w-full">保存客服设置</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* 充值方式设置 */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg">充值方式设置</CardTitle>
+                      <CardDescription>配置用户充值支付方式</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between p-3 border rounded">
+                            <div className="flex items-center gap-3">
+                              <input type="checkbox" defaultChecked className="w-4 h-4" />
+                              <span>微信支付</span>
+                            </div>
+                            <Button size="sm" variant="outline">配置</Button>
+                          </div>
+                          <div className="flex items-center justify-between p-3 border rounded">
+                            <div className="flex items-center gap-3">
+                              <input type="checkbox" defaultChecked className="w-4 h-4" />
+                              <span>支付宝</span>
+                            </div>
+                            <Button size="sm" variant="outline">配置</Button>
+                          </div>
+                          <div className="flex items-center justify-between p-3 border rounded">
+                            <div className="flex items-center gap-3">
+                              <input type="checkbox" className="w-4 h-4" />
+                              <span>银行卡转账</span>
+                            </div>
+                            <Button size="sm" variant="outline">配置</Button>
+                          </div>
+                          <div className="flex items-center justify-between p-3 border rounded">
+                            <div className="flex items-center gap-3">
+                              <input type="checkbox" className="w-4 h-4" />
+                              <span>USDT充值</span>
+                            </div>
+                            <Button size="sm" variant="outline">配置</Button>
+                          </div>
+                        </div>
+                        <Button className="w-full">保存充值方式设置</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* 活动设置 */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg">活动设置</CardTitle>
+                      <CardDescription>配置平台促销活动</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="space-y-3">
+                          <div className="p-3 border rounded space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium">新用户注册奖励</span>
+                              <input type="checkbox" className="w-4 h-4" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Label className="text-sm">奖励金额：</Label>
+                              <Input type="number" placeholder="0" className="w-20 h-8 text-sm" />
+                              <span className="text-sm">元</span>
+                            </div>
+                          </div>
+                          <div className="p-3 border rounded space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium">首充优惠</span>
+                              <input type="checkbox" defaultChecked className="w-4 h-4" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Label className="text-sm">赠送比例：</Label>
+                              <Input type="number" placeholder="100" defaultValue="100" className="w-20 h-8 text-sm" />
+                              <span className="text-sm">%</span>
+                            </div>
+                          </div>
+                          <div className="p-3 border rounded space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium">每日签到</span>
+                              <input type="checkbox" defaultChecked className="w-4 h-4" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Label className="text-sm">签到奖励：</Label>
+                              <Input type="number" placeholder="10" defaultValue="10" className="w-20 h-8 text-sm" />
+                              <span className="text-sm">元</span>
+                            </div>
+                          </div>
+                        </div>
+                        <Button className="w-full">保存活动设置</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               </CardContent>
             </Card>
