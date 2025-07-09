@@ -173,6 +173,23 @@ export default function PersonalCenter() {
             }}>
               ¥{platformBalance.toFixed(2)}
             </p>
+            <Button
+              size="sm"
+              className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-bold border-0 text-xs px-3 py-1"
+              onClick={() => {
+                toast({
+                  title: '提现功能',
+                  description: '请联系客服办理提现业务',
+                  variant: 'default',
+                });
+              }}
+              style={{
+                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+              }}
+            >
+              提现
+            </Button>
           </CardContent>
         </Card>
 
