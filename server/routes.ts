@@ -248,6 +248,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
+  // 获取所有用户列表（用户管理）
+  app.get('/api/admin/users', isAdmin, async (req: any, res) => {
+    try {
+      const { username } = req.query;
+      const users = await storage.getAllUsers(username);
+      
+      // 为每个用户获取游戏余额和总充值
+      const usersWithDetails = await Promise.all(
+        users.map(async (user) => {
+          const totalRecharge = await storage.getTotalRecharge(user.id);
+          let gameBalance = '0.00';
+          
+          try {
+            // 获取游戏余额
+            const { getGameBalance } = await import('./transferAPI');
+            const balance = await getGameBalance(user.username);
+            gameBalance = balance.toFixed(2);
+          } catch (error) {
+            console.log(`获取用户 ${user.username} 游戏余额失败:`, error);
+          }
+          
+          return {
+            ...user,
+            totalRecharge,
+            gameBalance
+          };
+        })
+      );
+      
+      res.json(usersWithDetails);
+    } catch (error) {
+      console.error('获取用户列表失败:', error);
+      res.status(500).json({ message: "获取用户列表失败" });
+    }
+  });
+
+  // 刷新用户游戏余额
+  app.post('/api/admin/users/:id/refresh-game-balance', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "用户不存在" });
+      }
+      
+      const { getGameBalance } = await import('./transferAPI');
+      const balance = await getGameBalance(user.username);
+      
+      res.json({
+        success: true,
+        balance: balance.toFixed(2)
+      });
+    } catch (error) {
+      console.error('刷新游戏余额失败:', error);
+      res.status(500).json({ message: "刷新游戏余额失败" });
+    }
+  });
+
   // 获取团队报表
   app.get('/api/admin/report', isAdmin, async (req: any, res) => {
     try {

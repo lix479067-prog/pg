@@ -14,7 +14,7 @@ import {
   type UserGameMapping,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, gte, lte, sql } from "drizzle-orm";
+import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -23,6 +23,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserBalance(userId: number, newBalance: string): Promise<void>;
+  getAllUsers(username?: string): Promise<User[]>;
 
   // Session operations
   createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession>;
@@ -114,6 +115,16 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({ balance: newBalance })
       .where(eq(users.id, userId));
+  }
+
+  async getAllUsers(username?: string): Promise<User[]> {
+    let query = db.select().from(users);
+    
+    if (username) {
+      query = query.where(ilike(users.username, `%${username}%`));
+    }
+    
+    return await query.orderBy(users.id);
   }
 
   async createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession> {

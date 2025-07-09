@@ -22,6 +22,7 @@ export default function AdminPanel() {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [showRechargeDetails, setShowRechargeDetails] = useState(false);
   const [rechargeAmount, setRechargeAmount] = useState("");
+  const [refreshingGameBalance, setRefreshingGameBalance] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location, navigate] = useLocation();
@@ -95,6 +96,44 @@ export default function AdminPanel() {
     },
     enabled: isAdminLoggedIn && !!selectedDate,
   });
+
+  // 查询用户管理数据
+  const { data: usersData, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users', searchUsername],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchUsername) {
+        params.append('username', searchUsername);
+      }
+      const res = await apiRequest("GET", `/api/admin/users?${params.toString()}`);
+      return await res.json();
+    },
+    enabled: isAdminLoggedIn,
+  });
+
+  // 刷新游戏余额功能
+  const handleRefreshGameBalance = async (userId: number) => {
+    setRefreshingGameBalance(userId);
+    try {
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/refresh-game-balance`);
+      if (res.ok) {
+        // 刷新用户列表
+        queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+        toast({
+          title: "刷新成功",
+          description: "游戏余额已更新"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "刷新失败",
+        description: "无法获取游戏余额",
+        variant: "destructive"
+      });
+    } finally {
+      setRefreshingGameBalance(null);
+    }
+  };
 
   // 充值功能
   const rechargeMutation = useMutation({
@@ -288,8 +327,75 @@ export default function AdminPanel() {
                 <CardDescription>管理系统用户和账户</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  用户管理功能开发中...
+                <div className="space-y-4">
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <Label>搜索用户</Label>
+                      <Input
+                        placeholder="输入用户名搜索..."
+                        value={searchUsername}
+                        onChange={(e) => setSearchUsername(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  
+                  {usersData && usersData.length > 0 ? (
+                    <div className="rounded-md border">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b bg-gray-50">
+                            <th className="text-left p-2">用户ID</th>
+                            <th className="text-left p-2">用户名</th>
+                            <th className="text-right p-2">平台余额</th>
+                            <th className="text-right p-2">游戏余额</th>
+                            <th className="text-right p-2">总充值</th>
+                            <th className="text-left p-2">注册时间</th>
+                            <th className="text-left p-2">所属代理</th>
+                            <th className="text-center p-2">操作</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {usersData.map((user: any) => (
+                            <tr key={user.id} className="border-b hover:bg-amber-50">
+                              <td className="p-2">{user.id}</td>
+                              <td className="p-2">{user.username}</td>
+                              <td className="text-right p-2">¥{user.balance}</td>
+                              <td className="text-right p-2">¥{user.gameBalance || '0.00'}</td>
+                              <td className="text-right p-2">¥{user.totalRecharge || '0.00'}</td>
+                              <td className="p-2">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}</td>
+                              <td className="p-2">暂无</td>
+                              <td className="text-center p-2">
+                                <div className="flex gap-2 justify-center">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                      setSelectedUser(user);
+                                      setShowRechargeDetails(true);
+                                    }}
+                                  >
+                                    充值
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRefreshGameBalance(user.id)}
+                                    disabled={refreshingGameBalance === user.id}
+                                  >
+                                    {refreshingGameBalance === user.id ? "刷新中..." : "刷新游戏余额"}
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      {usersLoading ? "加载中..." : "暂无用户数据"}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
