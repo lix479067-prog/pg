@@ -2,6 +2,7 @@ import {
   users,
   userSessions,
   rechargeRecords,
+  withdrawalRecords,
   creditHistory,
   gameTransactions,
   userGameMapping,
@@ -9,6 +10,7 @@ import {
   type InsertUser,
   type UserSession,
   type RechargeRecord,
+  type WithdrawalRecord,
   type CreditHistory,
   type GameTransaction,
   type UserGameMapping,
@@ -41,6 +43,26 @@ export interface IStorage {
   getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]>;
   getTotalRecharge(userId: number): Promise<string>;
   getTodayRecharge(userId: number): Promise<string>;
+  
+  // Withdrawal operations
+  createWithdrawalRecord(record: {
+    userId: number;
+    amount: string;
+    withdrawalMethod?: string | null;
+    bankAccount?: string | null;
+    bankName?: string | null;
+    transactionId?: string | null;
+  }): Promise<WithdrawalRecord>;
+  getUserWithdrawalRecords(userId: number): Promise<WithdrawalRecord[]>;
+  getUserWithdrawalRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<WithdrawalRecord[]>;
+  getTotalWithdrawal(userId: number): Promise<string>;
+  getTodayWithdrawal(userId: number): Promise<string>;
+  
+  // Financial operations
+  getRechargeRecordsByDateRange(startDate: Date, endDate: Date, username?: string): Promise<RechargeRecord[]>;
+  getWithdrawalRecordsByDateRange(startDate: Date, endDate: Date, username?: string): Promise<WithdrawalRecord[]>;
+  getRechargeStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: RechargeRecord[] }>;
+  getWithdrawalStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: WithdrawalRecord[] }>;
 
   // Credit history operations
   createCreditHistory(record: {
@@ -255,6 +277,228 @@ export class DatabaseStorage implements IStorage {
       ));
     
     return result[0]?.total || "0.00";
+  }
+
+  // Withdrawal operations
+  async createWithdrawalRecord(record: {
+    userId: number;
+    amount: string;
+    withdrawalMethod?: string | null;
+    bankAccount?: string | null;
+    bankName?: string | null;
+    transactionId?: string | null;
+  }): Promise<WithdrawalRecord> {
+    const [withdrawal] = await db
+      .insert(withdrawalRecords)
+      .values({
+        userId: record.userId,
+        amount: record.amount,
+        withdrawalMethod: record.withdrawalMethod || null,
+        bankAccount: record.bankAccount || null,
+        bankName: record.bankName || null,
+        transactionId: record.transactionId || null,
+        status: "success",
+        completedAt: new Date(),
+      })
+      .returning();
+    
+    // 同时创建积分历史记录
+    const user = await this.getUser(record.userId);
+    if (user && user.balance) {
+      const balanceBefore = user.balance;
+      const balanceAfter = (parseFloat(balanceBefore) - parseFloat(record.amount)).toFixed(2);
+      
+      await this.createCreditHistory({
+        userId: record.userId,
+        amount: `-${record.amount}`,
+        type: "withdrawal",
+        description: `提现 ${record.amount} 元`,
+        balanceBefore,
+        balanceAfter,
+        relatedId: withdrawal.id,
+      });
+      
+      await this.updateUserBalance(record.userId, balanceAfter);
+    }
+    
+    return withdrawal;
+  }
+
+  async getUserWithdrawalRecords(userId: number): Promise<WithdrawalRecord[]> {
+    return await db
+      .select()
+      .from(withdrawalRecords)
+      .where(eq(withdrawalRecords.userId, userId))
+      .orderBy(desc(withdrawalRecords.createdAt));
+  }
+
+  async getUserWithdrawalRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<WithdrawalRecord[]> {
+    return await db
+      .select()
+      .from(withdrawalRecords)
+      .where(and(
+        eq(withdrawalRecords.userId, userId),
+        eq(withdrawalRecords.status, "success"),
+        gte(withdrawalRecords.createdAt, startDate),
+        lte(withdrawalRecords.createdAt, endDate)
+      ))
+      .orderBy(desc(withdrawalRecords.createdAt));
+  }
+
+  async getTotalWithdrawal(userId: number): Promise<string> {
+    const result = await db
+      .select({
+        total: sql<string>`COALESCE(SUM(${withdrawalRecords.amount}), 0)`,
+      })
+      .from(withdrawalRecords)
+      .where(and(
+        eq(withdrawalRecords.userId, userId),
+        eq(withdrawalRecords.status, "success")
+      ));
+    
+    return result[0]?.total || "0.00";
+  }
+
+  async getTodayWithdrawal(userId: number): Promise<string> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const result = await db
+      .select({
+        total: sql<string>`COALESCE(SUM(${withdrawalRecords.amount}), 0)`,
+      })
+      .from(withdrawalRecords)
+      .where(and(
+        eq(withdrawalRecords.userId, userId),
+        eq(withdrawalRecords.status, "success"),
+        gte(withdrawalRecords.createdAt, today),
+        lte(withdrawalRecords.createdAt, tomorrow)
+      ));
+    
+    return result[0]?.total || "0.00";
+  }
+
+  // Financial operations
+  async getRechargeRecordsByDateRange(startDate: Date, endDate: Date, username?: string): Promise<RechargeRecord[]> {
+    let query = db
+      .select({
+        id: rechargeRecords.id,
+        userId: rechargeRecords.userId,
+        amount: rechargeRecords.amount,
+        paymentMethod: rechargeRecords.paymentMethod,
+        status: rechargeRecords.status,
+        transactionId: rechargeRecords.transactionId,
+        createdAt: rechargeRecords.createdAt,
+        completedAt: rechargeRecords.completedAt,
+        username: users.username,
+      })
+      .from(rechargeRecords)
+      .innerJoin(users, eq(rechargeRecords.userId, users.id))
+      .where(and(
+        eq(rechargeRecords.status, "success"),
+        gte(rechargeRecords.createdAt, startDate),
+        lte(rechargeRecords.createdAt, endDate)
+      ))
+      .orderBy(desc(rechargeRecords.createdAt));
+    
+    if (username) {
+      query = query.where(and(
+        eq(rechargeRecords.status, "success"),
+        gte(rechargeRecords.createdAt, startDate),
+        lte(rechargeRecords.createdAt, endDate),
+        ilike(users.username, `%${username}%`)
+      ));
+    }
+    
+    return await query;
+  }
+
+  async getWithdrawalRecordsByDateRange(startDate: Date, endDate: Date, username?: string): Promise<WithdrawalRecord[]> {
+    let query = db
+      .select({
+        id: withdrawalRecords.id,
+        userId: withdrawalRecords.userId,
+        amount: withdrawalRecords.amount,
+        withdrawalMethod: withdrawalRecords.withdrawalMethod,
+        status: withdrawalRecords.status,
+        transactionId: withdrawalRecords.transactionId,
+        bankAccount: withdrawalRecords.bankAccount,
+        bankName: withdrawalRecords.bankName,
+        createdAt: withdrawalRecords.createdAt,
+        completedAt: withdrawalRecords.completedAt,
+        username: users.username,
+      })
+      .from(withdrawalRecords)
+      .innerJoin(users, eq(withdrawalRecords.userId, users.id))
+      .where(and(
+        eq(withdrawalRecords.status, "success"),
+        gte(withdrawalRecords.createdAt, startDate),
+        lte(withdrawalRecords.createdAt, endDate)
+      ))
+      .orderBy(desc(withdrawalRecords.createdAt));
+    
+    if (username) {
+      query = query.where(and(
+        eq(withdrawalRecords.status, "success"),
+        gte(withdrawalRecords.createdAt, startDate),
+        lte(withdrawalRecords.createdAt, endDate),
+        ilike(users.username, `%${username}%`)
+      ));
+    }
+    
+    return await query;
+  }
+
+  async getRechargeStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: RechargeRecord[] }> {
+    const now = new Date();
+    let startDate: Date;
+    
+    switch (period) {
+      case 'today':
+        startDate = new Date();
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'week':
+        startDate = new Date();
+        startDate.setDate(startDate.getDate() - 7);
+        break;
+      case 'month':
+        startDate = new Date();
+        startDate.setMonth(startDate.getMonth() - 1);
+        break;
+    }
+    
+    const records = await this.getRechargeRecordsByDateRange(startDate, now, username);
+    const total = records.reduce((sum, record) => sum + parseFloat(record.amount), 0).toFixed(2);
+    
+    return { total, records };
+  }
+
+  async getWithdrawalStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: WithdrawalRecord[] }> {
+    const now = new Date();
+    let startDate: Date;
+    
+    switch (period) {
+      case 'today':
+        startDate = new Date();
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'week':
+        startDate = new Date();
+        startDate.setDate(startDate.getDate() - 7);
+        break;
+      case 'month':
+        startDate = new Date();
+        startDate.setMonth(startDate.getMonth() - 1);
+        break;
+    }
+    
+    const records = await this.getWithdrawalRecordsByDateRange(startDate, now, username);
+    const total = records.reduce((sum, record) => sum + parseFloat(record.amount), 0).toFixed(2);
+    
+    return { total, records };
   }
 
   // Credit history operations

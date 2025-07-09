@@ -23,6 +23,8 @@ export default function AdminPanel() {
   const [showRechargeDetails, setShowRechargeDetails] = useState(false);
   const [rechargeAmount, setRechargeAmount] = useState("");
   const [refreshingGameBalance, setRefreshingGameBalance] = useState<number | null>(null);
+  const [financeSearchUsername, setFinanceSearchUsername] = useState("");
+  const [financeTimePeriod, setFinanceTimePeriod] = useState("today");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location, navigate] = useLocation();
@@ -106,6 +108,20 @@ export default function AdminPanel() {
         params.append('username', searchUsername);
       }
       const res = await apiRequest("GET", `/api/admin/users?${params.toString()}`);
+      return await res.json();
+    },
+    enabled: isAdminLoggedIn,
+  });
+
+  // 查询财务统计数据
+  const { data: financeStats, isLoading: financeLoading } = useQuery({
+    queryKey: ['/api/admin/finance/stats', financeTimePeriod, financeSearchUsername],
+    queryFn: async () => {
+      const params = new URLSearchParams({ period: financeTimePeriod });
+      if (financeSearchUsername) {
+        params.append('username', financeSearchUsername);
+      }
+      const res = await apiRequest("GET", `/api/admin/finance/stats?${params.toString()}`);
       return await res.json();
     },
     enabled: isAdminLoggedIn,
@@ -408,8 +424,149 @@ export default function AdminPanel() {
                 <CardDescription>管理平台财务数据</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  财务管理功能开发中...
+                <div className="space-y-6">
+                  {/* 搜索和过滤 */}
+                  <div className="flex gap-4 mb-4">
+                    <div className="flex-1">
+                      <Label>搜索用户</Label>
+                      <Input
+                        placeholder="输入用户名搜索"
+                        value={financeSearchUsername}
+                        onChange={(e) => setFinanceSearchUsername(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <Label>时间范围</Label>
+                      <select
+                        value={financeTimePeriod}
+                        onChange={(e) => setFinanceTimePeriod(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded-md"
+                      >
+                        <option value="today">今日</option>
+                        <option value="week">本周</option>
+                        <option value="month">本月</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* 财务统计卡片 */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg">总充值</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-2xl font-bold text-green-600">
+                          ¥{financeStats?.recharge?.total || '0.00'}
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          共 {financeStats?.recharge?.records?.length || 0} 笔
+                        </p>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg">总提现</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-2xl font-bold text-red-600">
+                          ¥{financeStats?.withdrawal?.total || '0.00'}
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          共 {financeStats?.withdrawal?.records?.length || 0} 笔
+                        </p>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg">净收入</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className={`text-2xl font-bold ${
+                          parseFloat(financeStats?.netAmount || '0') >= 0 ? 'text-green-600' : 'text-red-600'
+                        }`}>
+                          ¥{financeStats?.netAmount || '0.00'}
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          充值 - 提现
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* 充值记录 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">充值记录</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left p-2">用户名</th>
+                            <th className="text-right p-2">金额</th>
+                            <th className="text-center p-2">支付方式</th>
+                            <th className="text-center p-2">时间</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {financeStats?.recharge?.records?.map((record: any) => (
+                            <tr key={record.id} className="border-b hover:bg-amber-50">
+                              <td className="p-2">{record.username}</td>
+                              <td className="text-right p-2 text-green-600">+¥{record.amount}</td>
+                              <td className="text-center p-2">{record.paymentMethod || '管理员'}</td>
+                              <td className="text-center p-2">
+                                {new Date(record.createdAt).toLocaleDateString('zh-CN')} {new Date(record.createdAt).toLocaleTimeString('zh-CN')}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {(!financeStats?.recharge?.records || financeStats.recharge.records.length === 0) && (
+                        <div className="text-center py-4 text-gray-500">
+                          暂无充值记录
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 提现记录 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">提现记录</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left p-2">用户名</th>
+                            <th className="text-right p-2">金额</th>
+                            <th className="text-center p-2">提现方式</th>
+                            <th className="text-center p-2">账户信息</th>
+                            <th className="text-center p-2">时间</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {financeStats?.withdrawal?.records?.map((record: any) => (
+                            <tr key={record.id} className="border-b hover:bg-amber-50">
+                              <td className="p-2">{record.username}</td>
+                              <td className="text-right p-2 text-red-600">-¥{record.amount}</td>
+                              <td className="text-center p-2">{record.withdrawalMethod || '管理员'}</td>
+                              <td className="text-center p-2">
+                                {record.bankAccount ? `${record.bankName || ''} ${record.bankAccount}` : '-'}
+                              </td>
+                              <td className="text-center p-2">
+                                {new Date(record.createdAt).toLocaleDateString('zh-CN')} {new Date(record.createdAt).toLocaleTimeString('zh-CN')}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {(!financeStats?.withdrawal?.records || financeStats.withdrawal.records.length === 0) && (
+                        <div className="text-center py-4 text-gray-500">
+                          暂无提现记录
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

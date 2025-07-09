@@ -410,6 +410,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 财务管理相关API
+  app.get('/api/admin/finance/stats', isAdmin, async (req: any, res) => {
+    try {
+      const { period = 'today', username } = req.query;
+      
+      const rechargeStats = await storage.getRechargeStatsByPeriod(period, username);
+      const withdrawalStats = await storage.getWithdrawalStatsByPeriod(period, username);
+      
+      res.json({
+        recharge: rechargeStats,
+        withdrawal: withdrawalStats,
+        netAmount: (parseFloat(rechargeStats.total) - parseFloat(withdrawalStats.total)).toFixed(2)
+      });
+    } catch (error) {
+      console.error('获取财务统计失败:', error);
+      res.status(500).json({ message: "获取财务统计失败" });
+    }
+  });
+
+  app.get('/api/admin/finance/recharge-records', isAdmin, async (req: any, res) => {
+    try {
+      const { period = 'today', username } = req.query;
+      const stats = await storage.getRechargeStatsByPeriod(period, username);
+      res.json(stats);
+    } catch (error) {
+      console.error('获取充值记录失败:', error);
+      res.status(500).json({ message: "获取充值记录失败" });
+    }
+  });
+
+  app.get('/api/admin/finance/withdrawal-records', isAdmin, async (req: any, res) => {
+    try {
+      const { period = 'today', username } = req.query;
+      const stats = await storage.getWithdrawalStatsByPeriod(period, username);
+      res.json(stats);
+    } catch (error) {
+      console.error('获取提现记录失败:', error);
+      res.status(500).json({ message: "获取提现记录失败" });
+    }
+  });
+
+  // 模拟提现功能（仅用于测试）
+  app.post('/api/admin/users/:id/withdraw', isAdmin, async (req: any, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { amount, withdrawalMethod = "admin", bankAccount, bankName } = req.body;
+      
+      if (!amount || parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "提现金额必须大于0" });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "用户不存在" });
+      }
+      
+      if (parseFloat(user.balance) < parseFloat(amount)) {
+        return res.status(400).json({ message: "余额不足" });
+      }
+      
+      const withdrawal = await storage.createWithdrawalRecord({
+        userId,
+        amount,
+        withdrawalMethod,
+        bankAccount,
+        bankName,
+        transactionId: `ADMIN-WITHDRAW-${Date.now()}`,
+      });
+      
+      res.json({ message: "提现成功", withdrawal });
+    } catch (error) {
+      console.error('提现失败:', error);
+      res.status(500).json({ message: "提现失败" });
+    }
+  });
+
   // 获取游戏列表接口
   app.post('/api/games/list', isAuthenticated, async (req: any, res) => {
     try {

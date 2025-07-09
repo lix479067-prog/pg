@@ -80,7 +80,22 @@ export const creditHistory = pgTable("credit_history", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// 提现记录表
+export const withdrawalRecords = pgTable("withdrawal_records", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  withdrawalMethod: varchar("withdrawal_method", { length: 50 }), // bank, alipay, wechat等
+  status: varchar("status", { length: 20 }).notNull().default("pending"), // pending, success, failed
+  transactionId: varchar("transaction_id", { length: 100 }), // 外部交易号
+  bankAccount: varchar("bank_account", { length: 100 }), // 银行账号或支付宝账号
+  bankName: varchar("bank_name", { length: 100 }), // 银行名称
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
 export type RechargeRecord = typeof rechargeRecords.$inferSelect;
+export type WithdrawalRecord = typeof withdrawalRecords.$inferSelect;
 export type CreditHistory = typeof creditHistory.$inferSelect;
 
 // 游戏交易记录表
