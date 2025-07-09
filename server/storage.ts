@@ -223,8 +223,8 @@ export class DatabaseStorage implements IStorage {
     
     const agentInfo = new Map<number, Agent>();
     if (uniqueAgentIds.length > 0) {
-      const agents = await db.select().from(agents).where(inArray(agents.id, uniqueAgentIds));
-      agents.forEach(agent => agentInfo.set(agent.id, agent));
+      const agentList = await db.select().from(agents).where(inArray(agents.id, uniqueAgentIds));
+      agentList.forEach(agent => agentInfo.set(agent.id, agent));
     }
     
     // 将代理信息附加到用户对象
@@ -233,7 +233,7 @@ export class DatabaseStorage implements IStorage {
       agent: user.agentId ? agentInfo.get(user.agentId) : undefined
     }));
     
-    return usersWithAgentInfo;
+    return usersWithAgentInfo as any;
   }
 
   async createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession> {
