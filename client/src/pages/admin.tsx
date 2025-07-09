@@ -104,6 +104,7 @@ export default function AdminPanel() {
               <th className="text-left p-2">原始金额</th>
               <th className="text-left p-2">实际金额</th>
               <th className="text-left p-2">状态</th>
+              <th className="text-left p-2">TRC20地址</th>
               <th className="text-left p-2">交易哈希</th>
               <th className="text-left p-2">创建时间</th>
               <th className="text-left p-2">确认时间</th>
@@ -112,7 +113,7 @@ export default function AdminPanel() {
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center py-4 text-gray-500">
+                <td colSpan={9} className="text-center py-4 text-gray-500">
                   暂无充值订单
                 </td>
               </tr>
@@ -135,6 +136,15 @@ export default function AdminPanel() {
                        order.status === 'confirmed' ? '已确认' :
                        order.status === 'completed' ? '已完成' : order.status}
                     </span>
+                  </td>
+                  <td className="p-2">
+                    {order.trc20Address ? (
+                      <span className="text-xs font-mono" title={order.trc20Address}>
+                        {order.trc20Address.slice(0, 6)}...{order.trc20Address.slice(-4)}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
                   </td>
                   <td className="p-2">
                     {order.transactionHash ? (

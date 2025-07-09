@@ -1047,8 +1047,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // 检查是否超时（超过10分钟）
       if (Date.now() - task.addedAt > 10 * 60 * 1000) {
-        blockchainQueryQueue.shift(); // 移除超时任务
-        console.log(`查询任务超时 - 用户: ${task.userId}, 金额: ${task.expectedAmount}, 请联系客服处理`);
+        blockchainQueryQueue.shift(); // 移除超时任务，用户会主动联系客服
         return;
       }
       

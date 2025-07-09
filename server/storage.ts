@@ -936,7 +936,7 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(pendingRechargeOrders)
       .set({
-        status: 'confirmed',
+        status: 'completed',
         transactionHash: transactionHash,
         confirmedAt: new Date()
       })
