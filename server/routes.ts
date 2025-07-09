@@ -760,17 +760,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // TODO: 这里需要接入实际的区块链查询API
-      // 暂时模拟成功（实际应用需要查询TRC20区块链）
-      const mockTransactionFound = true; // 模拟查询结果
-      const mockTransactionHash = 'mock_tx_' + Date.now(); // 模拟交易哈希
-      
-      if (!mockTransactionFound) {
-        return res.json({ 
-          success: false, 
-          message: "未查询到交易记录" 
-        });
-      }
+      // 查询TRC20交易
+      try {
+        // 获取充值设置中的TRC20地址
+        const settings = await storage.getRechargeSettings();
+        if (!settings || !settings.trc20Address) {
+          throw new Error('未配置TRC20地址');
+        }
+        
+        // 使用TronGrid API查询交易
+        const tronGridApiKey = process.env.TRONGRID_API_KEY;
+        if (!tronGridApiKey) {
+          // 如果没有API Key，使用公共端点（有限制）
+          console.warn('未配置TRONGRID_API_KEY，使用公共API端点');
+        }
+        
+        // 查询最近的TRC20转账记录
+        const headers: any = {
+          'Content-Type': 'application/json'
+        };
+        if (tronGridApiKey) {
+          headers['TRON-PRO-API-KEY'] = tronGridApiKey;
+        }
+        
+        // 查询接收地址的最近交易
+        const url = `https://api.trongrid.io/v1/accounts/${settings.trc20Address}/transactions/trc20?limit=20&contract_address=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`; // USDT合约地址
+        
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          throw new Error('查询TronGrid API失败');
+        }
+        
+        const data = await response.json();
+        
+        // 查找匹配的交易
+        let transactionFound = false;
+        let transactionHash = '';
+        
+        if (data.data && Array.isArray(data.data)) {
+          // 获取当前时间戳
+          const currentTime = Date.now();
+          const thirtyMinutesAgo = currentTime - 30 * 60 * 1000;
+          
+          for (const tx of data.data) {
+            // 检查交易时间（30分钟内）
+            if (tx.block_timestamp < thirtyMinutesAgo) {
+              continue;
+            }
+            
+            // 检查交易金额
+            const txAmount = (parseInt(tx.value) / 1000000).toFixed(3); // USDT有6位小数
+            if (txAmount === expectedAmount) {
+              transactionFound = true;
+              transactionHash = tx.transaction_id;
+              break;
+            }
+          }
+        }
+        
+        if (!transactionFound) {
+          return res.json({ 
+            success: false, 
+            message: "未查询到匹配的交易记录，请确认转账金额和地址正确" 
+          });
+        }
+        
+        // 检查是否已经处理过这笔交易
+        const existingTx = await storage.getRechargeRecordByTransactionId(transactionHash);
+        if (existingTx) {
+          return res.json({ 
+            success: false, 
+            message: "该交易已经处理过" 
+          });
+        }
+        
+        // 交易哈希赋值
+        const finalTransactionHash = transactionHash;
       
       // 确认订单
       await storage.confirmRechargeOrder(order.id, mockTransactionHash);
