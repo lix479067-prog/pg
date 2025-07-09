@@ -8,6 +8,7 @@ import {
   userGameMapping,
   customerServiceSettings,
   rechargeSettings,
+  pendingRechargeOrders,
   type User,
   type InsertUser,
   type UserSession,
@@ -20,6 +21,8 @@ import {
   type InsertCustomerServiceSettings,
   type RechargeSettings,
   type InsertRechargeSettings,
+  type PendingRechargeOrder,
+  type InsertPendingRechargeOrder,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
@@ -125,6 +128,17 @@ export interface IStorage {
   // Recharge settings operations
   getRechargeSettings(): Promise<RechargeSettings | undefined>;
   updateRechargeSettings(settings: InsertRechargeSettings): Promise<RechargeSettings>;
+  
+  // Pending recharge order operations
+  createPendingRechargeOrder(order: {
+    userId: number;
+    originalAmount: string;
+    finalAmount: string;
+    trc20Address: string;
+  }): Promise<PendingRechargeOrder>;
+  getPendingRechargeOrder(userId: number, finalAmount: string): Promise<PendingRechargeOrder | undefined>;
+  confirmRechargeOrder(orderId: number, transactionHash: string): Promise<void>;
+  getActivePendingAmounts(): Promise<string[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -772,6 +786,67 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+  
+  // Pending recharge order operations
+  async createPendingRechargeOrder(order: {
+    userId: number;
+    originalAmount: string;
+    finalAmount: string;
+    trc20Address: string;
+  }): Promise<PendingRechargeOrder> {
+    const [created] = await db
+      .insert(pendingRechargeOrders)
+      .values({
+        userId: order.userId,
+        originalAmount: order.originalAmount,
+        finalAmount: order.finalAmount,
+        trc20Address: order.trc20Address,
+        status: 'pending',
+        expiredAt: new Date(Date.now() + 30 * 60 * 1000) // 30 minutes expiry
+      })
+      .returning();
+    return created;
+  }
+  
+  async getPendingRechargeOrder(userId: number, finalAmount: string): Promise<PendingRechargeOrder | undefined> {
+    const [order] = await db
+      .select()
+      .from(pendingRechargeOrders)
+      .where(
+        and(
+          eq(pendingRechargeOrders.userId, userId),
+          eq(pendingRechargeOrders.finalAmount, finalAmount),
+          eq(pendingRechargeOrders.status, 'pending')
+        )
+      )
+      .limit(1);
+    return order;
+  }
+  
+  async confirmRechargeOrder(orderId: number, transactionHash: string): Promise<void> {
+    await db
+      .update(pendingRechargeOrders)
+      .set({
+        status: 'confirmed',
+        transactionHash: transactionHash,
+        confirmedAt: new Date()
+      })
+      .where(eq(pendingRechargeOrders.id, orderId));
+  }
+  
+  async getActivePendingAmounts(): Promise<string[]> {
+    const activeCutoff = new Date(Date.now() - 30 * 60 * 1000); // 30 minutes ago
+    const orders = await db
+      .select({ finalAmount: pendingRechargeOrders.finalAmount })
+      .from(pendingRechargeOrders)
+      .where(
+        and(
+          eq(pendingRechargeOrders.status, 'pending'),
+          gte(pendingRechargeOrders.createdAt, activeCutoff)
+        )
+      );
+    return orders.map(o => o.finalAmount);
   }
 }
 

@@ -676,6 +676,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 充值相关API
+  app.post('/api/recharge/generate-amount', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount } = req.body;
+      const userId = req.userId;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "无效的充值金额" 
+        });
+      }
+      
+      // 获取充值设置
+      const settings = await storage.getRechargeSettings();
+      if (!settings || !settings.trc20Address) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "充值功能暂未开放，请联系管理员" 
+        });
+      }
+      
+      // 获取当前活跃的待确认金额
+      const activePendingAmounts = await storage.getActivePendingAmounts();
+      
+      // 生成唯一的随机金额（避免重复）
+      let finalAmount = '';
+      let attempts = 0;
+      const maxAttempts = 100;
+      
+      while (attempts < maxAttempts) {
+        const randomOffset = Math.random() * 0.01 + 0.011; // 0.011 - 0.021
+        const potentialAmount = (Number(amount) + randomOffset).toFixed(3);
+        
+        if (!activePendingAmounts.includes(potentialAmount)) {
+          finalAmount = potentialAmount;
+          break;
+        }
+        attempts++;
+      }
+      
+      if (!finalAmount) {
+        return res.status(500).json({ 
+          success: false, 
+          message: "生成唯一金额失败，请稍后再试" 
+        });
+      }
+      
+      // 创建待确认订单
+      const order = await storage.createPendingRechargeOrder({
+        userId,
+        originalAmount: amount.toString(),
+        finalAmount,
+        trc20Address: settings.trc20Address
+      });
+      
+      res.json({ 
+        success: true, 
+        finalAmount,
+        orderId: order.id 
+      });
+    } catch (error) {
+      console.error('生成充值金额失败:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "生成充值金额失败" 
+      });
+    }
+  });
+  
+  app.post('/api/recharge/check-transaction', isAuthenticated, async (req: any, res) => {
+    try {
+      const { expectedAmount, originalAmount } = req.body;
+      const userId = req.userId;
+      
+      // 查找对应的待确认订单
+      const order = await storage.getPendingRechargeOrder(userId, expectedAmount);
+      if (!order) {
+        return res.json({ 
+          success: false, 
+          message: "未找到充值订单" 
+        });
+      }
+      
+      // TODO: 这里需要接入实际的区块链查询API
+      // 暂时模拟成功（实际应用需要查询TRC20区块链）
+      const mockTransactionFound = true; // 模拟查询结果
+      const mockTransactionHash = 'mock_tx_' + Date.now(); // 模拟交易哈希
+      
+      if (!mockTransactionFound) {
+        return res.json({ 
+          success: false, 
+          message: "未查询到交易记录" 
+        });
+      }
+      
+      // 确认订单
+      await storage.confirmRechargeOrder(order.id, mockTransactionHash);
+      
+      // 获取用户当前余额
+      const user = await storage.getUser(userId);
+      if (!user) {
+        throw new Error('用户不存在');
+      }
+      
+      const currentBalance = parseFloat(user.balance);
+      const rechargeAmount = parseFloat(originalAmount);
+      const newBalance = (currentBalance + rechargeAmount).toFixed(2);
+      
+      // 更新用户余额
+      await storage.updateUserBalance(userId, newBalance);
+      
+      // 创建充值记录
+      await storage.createRechargeRecord({
+        userId,
+        amount: originalAmount,
+        paymentMethod: 'TRC20-USDT',
+        transactionId: mockTransactionHash
+      });
+      
+      // 创建余额变动记录
+      await storage.createCreditHistory({
+        userId,
+        amount: originalAmount,
+        type: 'recharge',
+        description: 'TRC20-USDT充值',
+        balanceBefore: user.balance,
+        balanceAfter: newBalance,
+        relatedId: order.id
+      });
+      
+      res.json({ 
+        success: true, 
+        message: "充值成功",
+        balance: newBalance 
+      });
+    } catch (error) {
+      console.error('检查交易失败:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "检查交易失败" 
+      });
+    }
+  });
+
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
   

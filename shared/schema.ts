@@ -157,3 +157,20 @@ export const rechargeSettings = pgTable("recharge_settings", {
 
 export type RechargeSettings = typeof rechargeSettings.$inferSelect;
 export type InsertRechargeSettings = typeof rechargeSettings.$inferInsert;
+
+// 待确认充值订单表
+export const pendingRechargeOrders = pgTable("pending_recharge_orders", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  originalAmount: decimal("original_amount", { precision: 10, scale: 2 }).notNull(),
+  finalAmount: decimal("final_amount", { precision: 10, scale: 3 }).notNull(),
+  trc20Address: varchar("trc20_address", { length: 255 }).notNull(),
+  status: varchar("status", { length: 50 }).default('pending').notNull(), // pending, confirmed, expired
+  transactionHash: varchar("transaction_hash", { length: 255 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  confirmedAt: timestamp("confirmed_at"),
+  expiredAt: timestamp("expired_at")
+});
+
+export type PendingRechargeOrder = typeof pendingRechargeOrders.$inferSelect;
+export type InsertPendingRechargeOrder = typeof pendingRechargeOrders.$inferInsert;

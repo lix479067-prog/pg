@@ -11,7 +11,9 @@ export default function RechargePage() {
   const [rechargeAmount, setRechargeAmount] = useState("");
   const [finalAmount, setFinalAmount] = useState("");
   const [showRechargeInfo, setShowRechargeInfo] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Load recharge settings
   const { data: rechargeSettings } = useQuery({
@@ -23,14 +25,69 @@ export default function RechargePage() {
     }
   });
 
+  // Generate unique random amount
+  const generateAmountMutation = useMutation({
+    mutationFn: async (amount: number) => {
+      const res = await apiRequest('POST', '/api/recharge/generate-amount', { amount });
+      if (!res.ok) throw new Error('Failed to generate amount');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setFinalAmount(data.finalAmount);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "生成金额失败",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Check transaction on blockchain
+  const checkTransactionMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest('POST', '/api/recharge/check-transaction', {
+        expectedAmount: finalAmount,
+        originalAmount: rechargeAmount
+      });
+      if (!res.ok) throw new Error('Transaction check failed');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (data.success) {
+        toast({
+          title: "充值成功",
+          description: `您已成功充值 ${rechargeAmount} 金币`,
+        });
+        // Reset form
+        setShowRechargeInfo(false);
+        setRechargeAmount("");
+        setFinalAmount("");
+        // Refresh user balance
+        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      } else {
+        toast({
+          title: "未查询到转账记录",
+          description: "请确认转账已完成，稍后再试",
+          variant: "destructive",
+        });
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "查询失败",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
   // Generate random amount when user enters amount
   const handleAmountChange = (value: string) => {
     setRechargeAmount(value);
     if (value && !isNaN(Number(value)) && Number(value) > 0) {
-      // Generate random amount between 0.011 and 0.021
-      const randomOffset = Math.random() * 0.01 + 0.011;
-      const final = (Number(value) + randomOffset).toFixed(3);
-      setFinalAmount(final);
+      generateAmountMutation.mutate(Number(value));
     } else {
       setFinalAmount("");
     }
@@ -144,17 +201,47 @@ export default function RechargePage() {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            onClick={() => {
-              setShowRechargeInfo(false);
-              setRechargeAmount("");
-              setFinalAmount("");
-            }}
-            className="w-full"
-          >
-            返回重新输入
-          </Button>
+          <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 text-center">
+            <p className="text-blue-800 font-medium mb-2">
+              转账完成后，请务必回到此页面点击确认
+            </p>
+            <p className="text-sm text-blue-600">
+              系统将自动查询区块链确认您的转账
+            </p>
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowRechargeInfo(false);
+                setRechargeAmount("");
+                setFinalAmount("");
+              }}
+              className="flex-1"
+              disabled={checkTransactionMutation.isPending}
+            >
+              返回重新输入
+            </Button>
+            <Button
+              onClick={() => checkTransactionMutation.mutate()}
+              disabled={checkTransactionMutation.isPending}
+              className="flex-1"
+              style={{
+                background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%)',
+                boxShadow: '0 2px 8px rgba(59,130,246,0.4)'
+              }}
+            >
+              {checkTransactionMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  查询中...
+                </>
+              ) : (
+                "确认转账"
+              )}
+            </Button>
+          </div>
         </div>
       )}
     </div>
