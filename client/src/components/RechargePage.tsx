@@ -57,15 +57,14 @@ export default function RechargePage() {
     onSuccess: (data) => {
       if (data.success) {
         toast({
-          title: "充值成功",
-          description: `您已成功充值 ${rechargeAmount} 金币`,
+          title: "生成订单成功",
+          description: "请等待到账",
         });
         // Reset form
         setShowRechargeInfo(false);
         setRechargeAmount("");
         setFinalAmount("");
-        // Refresh user balance
-        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+        // No need to refresh balance immediately as it's pending
       } else {
         toast({
           title: "未查询到转账记录",
