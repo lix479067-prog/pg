@@ -911,8 +911,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const maxAttempts = 100;
       
       while (attempts < maxAttempts) {
-        const randomOffset = Math.random() * 0.009 + 0.001; // 0.001 - 0.01 (最多1分钱)
-        const potentialAmount = (Number(amount) + randomOffset).toFixed(3);
+        const randomOffset = Math.random() * 0.89 + 0.01; // 0.01 - 0.9 (1分到9毛之间)
+        const potentialAmount = (Number(amount) + randomOffset).toFixed(2);
         
         if (!activePendingAmounts.includes(potentialAmount)) {
           finalAmount = potentialAmount;
@@ -973,8 +973,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending'
       });
       
-      // 启动后台查询任务
-      startBlockchainQuery(userId, expectedAmount, originalAmount, order.id, rechargeRecord.id);
+      // 添加到查询队列（使用排队机制）
+      addToBlockchainQueryQueue(userId, expectedAmount, originalAmount, order.id, rechargeRecord.id);
       
       res.json({ 
         success: true, 
@@ -1147,7 +1147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
           
-          const txAmount = (parseInt(tx.value) / 1000000).toFixed(3);
+          const txAmount = (parseInt(tx.value) / 1000000).toFixed(2);
           if (txAmount === expectedAmount) {
             // 检查是否已经处理过这笔交易
             const existingTx = await storage.getRechargeRecordByTransactionId(tx.transaction_id);
