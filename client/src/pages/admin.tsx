@@ -25,6 +25,12 @@ export default function AdminPanel() {
   const [refreshingGameBalance, setRefreshingGameBalance] = useState<number | null>(null);
   const [financeSearchUsername, setFinanceSearchUsername] = useState("");
   const [financeTimePeriod, setFinanceTimePeriod] = useState("today");
+  
+  // 客服设置状态
+  const [onlineServiceUrl, setOnlineServiceUrl] = useState("");
+  const [telegramUrl, setTelegramUrl] = useState("");
+  const [serviceContent, setServiceContent] = useState("");
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location, navigate] = useLocation();
@@ -33,6 +39,13 @@ export default function AdminPanel() {
   useEffect(() => {
     checkAdminStatus();
   }, []);
+  
+  // 加载客服设置
+  useEffect(() => {
+    if (isAdminLoggedIn) {
+      loadCustomerServiceSettings();
+    }
+  }, [isAdminLoggedIn]);
 
   const checkAdminStatus = async () => {
     try {
@@ -83,6 +96,51 @@ export default function AdminPanel() {
     localStorage.removeItem('adminToken');
     setIsAdminLoggedIn(false);
     navigate('/');
+  };
+  
+  // 加载客服设置
+  const loadCustomerServiceSettings = async () => {
+    try {
+      const res = await apiRequest("GET", "/api/settings/customer-service");
+      const data = await res.json();
+      if (data.success && data.settings) {
+        setOnlineServiceUrl(data.settings.onlineServiceUrl || "");
+        setTelegramUrl(data.settings.telegramUrl || "");
+        setServiceContent(data.settings.serviceContent || "");
+      }
+    } catch (error) {
+      console.error("加载客服设置失败:", error);
+    }
+  };
+  
+  // 保存客服设置
+  const saveCustomerServiceSettings = async () => {
+    try {
+      const res = await apiRequest("POST", "/api/admin/settings/customer-service", {
+        onlineServiceUrl,
+        telegramUrl,
+        serviceContent
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast({
+          title: "保存成功",
+          description: "客服设置已更新"
+        });
+      } else {
+        toast({
+          title: "保存失败",
+          description: data.message || "请稍后再试",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "保存失败",
+        description: "网络错误，请稍后再试",
+        variant: "destructive"
+      });
+    }
   };
 
   // 查询团队报表数据
@@ -604,20 +662,35 @@ export default function AdminPanel() {
                       <div className="space-y-4">
                         <div>
                           <Label>在线客服链接</Label>
-                          <Input placeholder="请输入在线客服链接URL" />
+                          <Input 
+                            placeholder="请输入在线客服链接URL" 
+                            value={onlineServiceUrl}
+                            onChange={(e) => setOnlineServiceUrl(e.target.value)}
+                          />
                         </div>
                         <div>
                           <Label>电报客服链接</Label>
-                          <Input placeholder="请输入Telegram客服链接" />
+                          <Input 
+                            placeholder="请输入Telegram客服链接" 
+                            value={telegramUrl}
+                            onChange={(e) => setTelegramUrl(e.target.value)}
+                          />
                         </div>
                         <div>
                           <Label>客服内容</Label>
                           <textarea 
                             className="w-full p-2 border rounded-md min-h-[100px]" 
                             placeholder="请输入客服显示内容，支持多行文本"
+                            value={serviceContent}
+                            onChange={(e) => setServiceContent(e.target.value)}
                           />
                         </div>
-                        <Button className="w-full">保存客服设置</Button>
+                        <Button 
+                          className="w-full" 
+                          onClick={saveCustomerServiceSettings}
+                        >
+                          保存客服设置
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>

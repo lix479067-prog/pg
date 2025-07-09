@@ -6,6 +6,7 @@ import {
   creditHistory,
   gameTransactions,
   userGameMapping,
+  customerServiceSettings,
   type User,
   type InsertUser,
   type UserSession,
@@ -14,6 +15,8 @@ import {
   type CreditHistory,
   type GameTransaction,
   type UserGameMapping,
+  type CustomerServiceSettings,
+  type InsertCustomerServiceSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
@@ -111,6 +114,10 @@ export interface IStorage {
   createOrUpdateUserGameMapping(userId: number, username: string, gameUserCode: string): Promise<void>;
   getUserByGameCode(gameUserCode: string): Promise<User | undefined>;
   getGameCodeByUserId(userId: number): Promise<string | undefined>;
+  
+  // Customer service settings operations
+  getCustomerServiceSettings(): Promise<CustomerServiceSettings | undefined>;
+  updateCustomerServiceSettings(settings: InsertCustomerServiceSettings): Promise<CustomerServiceSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -693,6 +700,39 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     
     return result[0]?.gameUserCode;
+  }
+
+  // Customer service settings operations
+  async getCustomerServiceSettings(): Promise<CustomerServiceSettings | undefined> {
+    const [settings] = await db.select().from(customerServiceSettings).limit(1);
+    return settings || undefined;
+  }
+
+  async updateCustomerServiceSettings(settings: InsertCustomerServiceSettings): Promise<CustomerServiceSettings> {
+    // Check if settings exist
+    const existingSettings = await this.getCustomerServiceSettings();
+    
+    if (existingSettings) {
+      // Update existing settings
+      const [updated] = await db
+        .update(customerServiceSettings)
+        .set({
+          onlineServiceUrl: settings.onlineServiceUrl,
+          telegramUrl: settings.telegramUrl,
+          serviceContent: settings.serviceContent,
+          updatedAt: new Date()
+        })
+        .where(eq(customerServiceSettings.id, existingSettings.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new settings
+      const [created] = await db
+        .insert(customerServiceSettings)
+        .values(settings)
+        .returning();
+      return created;
+    }
   }
 }
 

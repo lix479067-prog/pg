@@ -586,6 +586,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 客服设置API
+  app.get('/api/settings/customer-service', async (req, res) => {
+    try {
+      const settings = await storage.getCustomerServiceSettings();
+      res.json({ 
+        success: true, 
+        settings: settings || {
+          onlineServiceUrl: '',
+          telegramUrl: '',
+          serviceContent: ''
+        }
+      });
+    } catch (error) {
+      console.error('获取客服设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取客服设置失败" 
+      });
+    }
+  });
+
+  app.post('/api/admin/settings/customer-service', isAdmin, async (req: any, res) => {
+    try {
+      const { onlineServiceUrl, telegramUrl, serviceContent } = req.body;
+      
+      const updatedSettings = await storage.updateCustomerServiceSettings({
+        onlineServiceUrl,
+        telegramUrl,
+        serviceContent
+      });
+      
+      res.json({ 
+        success: true, 
+        settings: updatedSettings,
+        message: "客服设置已更新"
+      });
+    } catch (error) {
+      console.error('更新客服设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "更新客服设置失败" 
+      });
+    }
+  });
+
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
   

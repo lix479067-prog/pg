@@ -134,3 +134,15 @@ export const userGameMapping = pgTable("user_game_mapping", {
 
 export type UserGameMapping = typeof userGameMapping.$inferSelect;
 export type InsertGameTransaction = typeof gameTransactions.$inferInsert;
+
+// 客服设置表
+export const customerServiceSettings = pgTable("customer_service_settings", {
+  id: serial("id").primaryKey(),
+  onlineServiceUrl: varchar("online_service_url", { length: 500 }), // 在线客服链接
+  telegramUrl: varchar("telegram_url", { length: 500 }), // 电报客服链接
+  serviceContent: text("service_content"), // 客服内容描述
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type CustomerServiceSettings = typeof customerServiceSettings.$inferSelect;
+export type InsertCustomerServiceSettings = typeof customerServiceSettings.$inferInsert;

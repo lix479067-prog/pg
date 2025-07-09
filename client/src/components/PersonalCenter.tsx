@@ -18,6 +18,29 @@ export default function PersonalCenter() {
   const [transferAmount, setTransferAmount] = useState('');
   const [transferMode, setTransferMode] = useState<'deposit' | 'withdraw'>('deposit');
   const [showTransactions, setShowTransactions] = useState(false);
+  
+  // 客服设置状态
+  const [customerServiceSettings, setCustomerServiceSettings] = useState({
+    onlineServiceUrl: '',
+    telegramUrl: '',
+    serviceContent: ''
+  });
+  
+  // 加载客服设置
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const res = await apiRequest('GET', '/api/settings/customer-service');
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setCustomerServiceSettings(data.settings);
+        }
+      } catch (error) {
+        console.error('加载客服设置失败:', error);
+      }
+    };
+    loadSettings();
+  }, []);
 
   // 查询游戏余额
   const { data: gameBalanceData, isLoading: gameBalanceLoading, refetch: refetchGameBalance } = useQuery({

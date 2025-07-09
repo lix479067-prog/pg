@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import GameGrid from "@/components/GameGrid";
@@ -7,15 +7,39 @@ import PersonalCenter from "@/components/PersonalCenter";
 import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Home() {
   const [currentSection, setCurrentSection] = useState("pg");
   const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
+  
+  // 客服设置状态
+  const [customerServiceSettings, setCustomerServiceSettings] = useState({
+    onlineServiceUrl: '',
+    telegramUrl: '',
+    serviceContent: ''
+  });
 
   // Debug current game state
   console.log("Home component - currentGameId:", currentGameId || "null");
+  
+  // 加载客服设置
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const res = await apiRequest('GET', '/api/settings/customer-service');
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setCustomerServiceSettings(data.settings);
+        }
+      } catch (error) {
+        console.error('加载客服设置失败:', error);
+      }
+    };
+    loadSettings();
+  }, []);
 
   const handleSectionChange = (section: string) => {
     console.log("Section change requested:", section, "isAuthenticated:", isAuthenticated);
@@ -147,18 +171,38 @@ export default function Home() {
             >
               客服中心
             </h3>
-            <p className="text-amber-700 text-lg mb-6 font-medium">
-              如需帮助，请联系我们的专业客服团队<br/>
-              我们将为您提供专业的技术支持
-            </p>
-            <div 
-              className="rounded-lg p-4 inline-block"
-              style={{
-                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
-              }}
-            >
-              <span className="text-white font-bold text-shadow">在线客服</span>
+            <div className="text-amber-700 text-lg mb-6 font-medium whitespace-pre-line">
+              {customerServiceSettings.serviceContent || '如需帮助，请联系我们的专业客服团队\n我们将为您提供专业的技术支持'}
+            </div>
+            <div className="flex gap-4 justify-center">
+              {customerServiceSettings.onlineServiceUrl && (
+                <a 
+                  href={customerServiceSettings.onlineServiceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg px-6 py-3 inline-block text-white font-bold text-shadow no-underline hover:opacity-90 transition-opacity"
+                  style={{
+                    background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                    boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+                  }}
+                >
+                  在线客服
+                </a>
+              )}
+              {customerServiceSettings.telegramUrl && (
+                <a 
+                  href={customerServiceSettings.telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg px-6 py-3 inline-block text-white font-bold text-shadow no-underline hover:opacity-90 transition-opacity"
+                  style={{
+                    background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E40AF 100%)',
+                    boxShadow: '0 2px 8px rgba(59,130,246,0.4)'
+                  }}
+                >
+                  Telegram客服
+                </a>
+              )}
             </div>
           </div>
         )}
