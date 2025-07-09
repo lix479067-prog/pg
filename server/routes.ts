@@ -786,12 +786,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // 查询接收地址的最近交易
         const url = `https://api.trongrid.io/v1/accounts/${settings.trc20Address}/transactions/trc20?limit=20&contract_address=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`; // USDT合约地址
         
-        const response = await fetch(url, { headers });
-        if (!response.ok) {
-          throw new Error('查询TronGrid API失败');
-        }
+        // 实现重试机制以处理速率限制
+        let retries = 0;
+        const maxRetries = 3;
+        let response;
+        let data;
         
-        const data = await response.json();
+        while (retries < maxRetries) {
+          try {
+            response = await fetch(url, { headers });
+            
+            if (response.status === 429) {
+              // 遇到速率限制，等待后重试
+              const retryAfter = parseInt(response.headers.get('Retry-After') || '1');
+              console.log(`速率限制，等待 ${retryAfter} 秒后重试...`);
+              await new Promise(resolve => setTimeout(resolve, (retryAfter + retries) * 1000));
+              retries++;
+              continue;
+            }
+            
+            if (!response.ok) {
+              throw new Error(`查询TronGrid API失败: ${response.status}`);
+            }
+            
+            data = await response.json();
+            break; // 成功，跳出循环
+          } catch (fetchError) {
+            if (retries === maxRetries - 1) {
+              throw fetchError;
+            }
+            retries++;
+            await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+          }
+        }
         
         // 查找匹配的交易
         let transactionFound = false;

@@ -208,6 +208,9 @@ export default function RechargePage() {
             <p className="text-sm text-blue-600">
               系统将自动查询区块链确认您的转账
             </p>
+            <p className="text-xs text-blue-500 mt-2">
+              高峰期查询可能需要等待几秒钟
+            </p>
           </div>
 
           <div className="flex gap-3">
@@ -235,7 +238,7 @@ export default function RechargePage() {
               {checkTransactionMutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  查询中...
+                  正在查询区块链...
                 </>
               ) : (
                 "确认转账"
