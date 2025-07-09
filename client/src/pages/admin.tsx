@@ -10,6 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
+import { RechargeOrdersTable } from '@/components/RechargeOrdersTable';
+import { WithdrawOrdersTable } from '@/components/WithdrawOrdersTable';
+import { PendingRechargeTable } from '@/components/PendingRechargeTable';
 
 // 管理后台页面
 export default function AdminPanel() {
@@ -638,9 +641,10 @@ export default function AdminPanel() {
         </div>
 
         <Tabs defaultValue="users" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="users">用户管理</TabsTrigger>
             <TabsTrigger value="recharge-orders">充值订单</TabsTrigger>
+            <TabsTrigger value="pending-recharge">待确认充值</TabsTrigger>
             <TabsTrigger value="withdraw-orders">提现管理</TabsTrigger>
             <TabsTrigger value="finance">财务管理</TabsTrigger>
             <TabsTrigger value="agents">代理管理</TabsTrigger>
@@ -768,6 +772,18 @@ export default function AdminPanel() {
                     period={orderTimePeriod} 
                   />
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="pending-recharge">
+            <Card>
+              <CardHeader>
+                <CardTitle>待确认充值</CardTitle>
+                <CardDescription>处理等待确认的充值订单</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PendingRechargeTable />
               </CardContent>
             </Card>
           </TabsContent>

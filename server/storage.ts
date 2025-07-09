@@ -50,7 +50,10 @@ export interface IStorage {
     amount: string;
     paymentMethod?: string | null;
     transactionId?: string | null;
+    status?: string;
   }): Promise<RechargeRecord>;
+  updateRechargeRecordStatus(recordId: number, status: string, transactionId?: string | null): Promise<void>;
+  getPendingRechargeRecords(): Promise<RechargeRecord[]>;
   getUserRechargeRecords(userId: number): Promise<RechargeRecord[]>;
   getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]>;
   getTotalRecharge(userId: number): Promise<string>;
@@ -228,7 +231,9 @@ export class DatabaseStorage implements IStorage {
     amount: string;
     paymentMethod?: string | null;
     transactionId?: string | null;
+    status?: string;
   }): Promise<RechargeRecord> {
+    const status = record.status || "success";
     const [recharge] = await db
       .insert(rechargeRecords)
       .values({
@@ -236,31 +241,63 @@ export class DatabaseStorage implements IStorage {
         amount: record.amount,
         paymentMethod: record.paymentMethod || null,
         transactionId: record.transactionId || null,
-        status: "success",
-        completedAt: new Date(),
+        status: status,
+        completedAt: status === "success" ? new Date() : null,
       })
       .returning();
     
-    // 同时创建积分历史记录
-    const user = await this.getUser(record.userId);
-    if (user && user.balance) {
-      const balanceBefore = user.balance;
-      const balanceAfter = (parseFloat(balanceBefore) + parseFloat(record.amount)).toFixed(2);
-      
-      await this.createCreditHistory({
-        userId: record.userId,
-        amount: record.amount,
-        type: "recharge",
-        description: `充值 ${record.amount} 元`,
-        balanceBefore,
-        balanceAfter,
-        relatedId: recharge.id,
-      });
-      
-      await this.updateUserBalance(record.userId, balanceAfter);
+    // 只有成功状态才更新余额和创建积分历史记录
+    if (status === "success") {
+      const user = await this.getUser(record.userId);
+      if (user && user.balance) {
+        const balanceBefore = user.balance;
+        const balanceAfter = (parseFloat(balanceBefore) + parseFloat(record.amount)).toFixed(2);
+        
+        await this.createCreditHistory({
+          userId: record.userId,
+          amount: record.amount,
+          type: "recharge",
+          description: `充值 ${record.amount} 元`,
+          balanceBefore,
+          balanceAfter,
+          relatedId: recharge.id,
+        });
+        
+        await this.updateUserBalance(record.userId, balanceAfter);
+      }
     }
     
     return recharge;
+  }
+
+  async updateRechargeRecordStatus(recordId: number, status: string, transactionId?: string | null): Promise<void> {
+    await db
+      .update(rechargeRecords)
+      .set({ 
+        status: status,
+        transactionId: transactionId || null,
+        completedAt: status === "success" ? new Date() : null
+      })
+      .where(eq(rechargeRecords.id, recordId));
+  }
+
+  async getPendingRechargeRecords(): Promise<RechargeRecord[]> {
+    return await db
+      .select({
+        id: rechargeRecords.id,
+        userId: rechargeRecords.userId,
+        amount: rechargeRecords.amount,
+        paymentMethod: rechargeRecords.paymentMethod,
+        status: rechargeRecords.status,
+        transactionId: rechargeRecords.transactionId,
+        createdAt: rechargeRecords.createdAt,
+        completedAt: rechargeRecords.completedAt,
+        username: users.username,
+      })
+      .from(rechargeRecords)
+      .innerJoin(users, eq(rechargeRecords.userId, users.id))
+      .where(eq(rechargeRecords.status, "pending"))
+      .orderBy(desc(rechargeRecords.createdAt));
   }
 
   async getUserRechargeRecords(userId: number): Promise<RechargeRecord[]> {

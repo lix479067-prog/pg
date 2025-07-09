@@ -206,7 +206,7 @@ export default function RechargePage() {
               转账完成后，请务必回到此页面点击确认
             </p>
             <p className="text-sm text-blue-600">
-              系统将自动查询区块链确认您的转账
+              系统将自动查询区块链确认您的转账，订单将在后台处理
             </p>
             <p className="text-xs text-blue-500 mt-2">
               高峰期查询可能需要等待几秒钟
@@ -238,7 +238,7 @@ export default function RechargePage() {
               {checkTransactionMutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  正在查询区块链...
+                  正在创建订单...
                 </>
               ) : (
                 "确认转账"

@@ -3,12 +3,14 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
-import { insertUserSchema } from "@shared/schema";
+import { insertUserSchema, rechargeRecords } from "@shared/schema";
 import crypto from "crypto";
 import gameProviderRouter from "./gameProvider";
 import { generateGameUrl, getGameList } from "./gameIntegration";
 import transferRouter, { createGameUser } from "./transferAPI";
 import { setupIPCheck } from "./checkIP";
+import { eq } from 'drizzle-orm';
+import { db } from './db';
 
 // 扩展session类型
 declare module 'express-session' {
@@ -66,6 +68,9 @@ function isAdmin(req: any, res: any, next: any) {
 
   return res.status(401).json({ message: "管理员未登录" });
 }
+
+// 管理员认证中间件别名
+const isAdminAuthenticated = isAdmin;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configure session middleware
@@ -959,9 +964,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // 查询TRC20交易
+      // 立即创建待确认的充值记录
+      const rechargeRecord = await storage.createRechargeRecord({
+        userId,
+        amount: originalAmount,
+        paymentMethod: 'TRC20-USDT',
+        transactionId: null,
+        status: 'pending'
+      });
+      
+      // 启动后台查询任务
+      startBlockchainQuery(userId, expectedAmount, originalAmount, order.id, rechargeRecord.id);
+      
+      res.json({ 
+        success: true, 
+        message: "充值订单已创建，正在验证区块链交易...",
+        status: 'pending',
+        orderId: rechargeRecord.id
+      });
+    } catch (error) {
+      console.error('创建充值订单失败:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "创建充值订单失败" 
+      });
+    }
+  });
+
+  // 后台区块链查询任务
+  async function startBlockchainQuery(
+    userId: number, 
+    expectedAmount: string, 
+    originalAmount: string, 
+    pendingOrderId: number,
+    rechargeRecordId: number
+  ) {
+    const maxAttempts = 10; // 最多尝试10次
+    const interval = 30000; // 每30秒查询一次
+    
+    let attempts = 0;
+    
+    const queryInterval = setInterval(async () => {
+      attempts++;
+      console.log(`查询区块链交易 - 第${attempts}次尝试 (用户: ${userId}, 金额: ${expectedAmount})`);
+      
       try {
-        // 获取充值设置中的TRC20地址
+        // 查询TRC20交易
         const settings = await storage.getRechargeSettings();
         if (!settings || !settings.trc20Address) {
           throw new Error('未配置TRC20地址');
@@ -969,12 +1017,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // 使用TronGrid API查询交易
         const tronGridApiKey = process.env.TRONGRID_API_KEY;
-        if (!tronGridApiKey) {
-          // 如果没有API Key，使用公共端点（有限制）
-          console.warn('未配置TRONGRID_API_KEY，使用公共API端点');
-        }
-        
-        // 查询最近的TRC20转账记录
         const headers: any = {
           'Content-Type': 'application/json'
         };
@@ -983,7 +1025,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // 查询接收地址的最近交易
-        const url = `https://api.trongrid.io/v1/accounts/${settings.trc20Address}/transactions/trc20?limit=20&contract_address=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`; // USDT合约地址
+        const url = `https://api.trongrid.io/v1/accounts/${settings.trc20Address}/transactions/trc20?limit=20&contract_address=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`;
         
         // 实现重试机制以处理速率限制
         let retries = 0;
@@ -996,7 +1038,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             response = await fetch(url, { headers });
             
             if (response.status === 429) {
-              // 遇到速率限制，等待后重试
               const retryAfter = parseInt(response.headers.get('Retry-After') || '1');
               console.log(`速率限制，等待 ${retryAfter} 秒后重试...`);
               await new Promise(resolve => setTimeout(resolve, (retryAfter + retries) * 1000));
@@ -1009,7 +1050,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
             data = await response.json();
-            break; // 成功，跳出循环
+            break;
           } catch (fetchError) {
             if (retries === maxRetries - 1) {
               throw fetchError;
@@ -1024,98 +1065,155 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let transactionHash = '';
         
         if (data.data && Array.isArray(data.data)) {
-          // 获取当前时间戳
           const currentTime = Date.now();
           const thirtyMinutesAgo = currentTime - 30 * 60 * 1000;
           
           for (const tx of data.data) {
-            // 检查交易时间（30分钟内）
             if (tx.block_timestamp < thirtyMinutesAgo) {
               continue;
             }
             
-            // 检查交易金额
-            const txAmount = (parseInt(tx.value) / 1000000).toFixed(3); // USDT有6位小数
+            const txAmount = (parseInt(tx.value) / 1000000).toFixed(3);
             if (txAmount === expectedAmount) {
-              transactionFound = true;
-              transactionHash = tx.transaction_id;
-              break;
+              // 检查是否已经处理过这笔交易
+              const existingTx = await storage.getRechargeRecordByTransactionId(tx.transaction_id);
+              if (!existingTx) {
+                transactionFound = true;
+                transactionHash = tx.transaction_id;
+                break;
+              }
             }
           }
         }
         
-        if (!transactionFound) {
-          return res.json({ 
-            success: false, 
-            message: "未查询到匹配的交易记录，请确认转账金额和地址正确" 
-          });
+        if (transactionFound) {
+          // 找到交易，自动完成订单
+          await completeRechargeOrder(userId, originalAmount, transactionHash, pendingOrderId, rechargeRecordId);
+          clearInterval(queryInterval);
+          console.log(`充值订单自动完成 - 用户: ${userId}, 金额: ${originalAmount}, 交易哈希: ${transactionHash}`);
+        } else if (attempts >= maxAttempts) {
+          // 超过最大尝试次数，停止查询
+          clearInterval(queryInterval);
+          console.log(`充值订单查询超时 - 用户: ${userId}, 金额: ${expectedAmount}, 订单保持待确认状态`);
         }
-        
-        // 检查是否已经处理过这笔交易
-        const existingTx = await storage.getRechargeRecordByTransactionId(transactionHash);
-        if (existingTx) {
-          return res.json({ 
-            success: false, 
-            message: "该交易已经处理过" 
-          });
+      } catch (error) {
+        console.error(`区块链查询失败 (第${attempts}次):`, error);
+        if (attempts >= maxAttempts) {
+          clearInterval(queryInterval);
+          console.log(`充值订单查询失败 - 用户: ${userId}, 金额: ${expectedAmount}, 订单保持待确认状态`);
         }
-        
-        // 交易哈希赋值
-        const finalTransactionHash = transactionHash;
+      }
+    }, interval);
+  }
+
+  // 完成充值订单的通用函数
+  async function completeRechargeOrder(
+    userId: number,
+    originalAmount: string,
+    transactionHash: string,
+    pendingOrderId: number,
+    rechargeRecordId: number
+  ) {
+    try {
+      // 获取用户当前余额
+      const user = await storage.getUser(userId);
+      if (!user) {
+        throw new Error('用户不存在');
+      }
+    
+      const currentBalance = parseFloat(user.balance);
+      const rechargeAmount = parseFloat(originalAmount);
+      const newBalance = (currentBalance + rechargeAmount).toFixed(2);
       
-        // 确认订单
-        await storage.confirmRechargeOrder(order.id, finalTransactionHash);
+      // 更新用户余额
+      await storage.updateUserBalance(userId, newBalance);
       
-        // 获取用户当前余额
-        const user = await storage.getUser(userId);
-        if (!user) {
-          throw new Error('用户不存在');
-        }
+      // 更新充值记录状态
+      await storage.updateRechargeRecordStatus(rechargeRecordId, 'success', transactionHash);
       
-        const currentBalance = parseFloat(user.balance);
-        const rechargeAmount = parseFloat(originalAmount);
-        const newBalance = (currentBalance + rechargeAmount).toFixed(2);
-        
-        // 更新用户余额
-        await storage.updateUserBalance(userId, newBalance);
-        
-        // 创建充值记录
-        await storage.createRechargeRecord({
-          userId,
-          amount: originalAmount,
-          paymentMethod: 'TRC20-USDT',
-          transactionId: finalTransactionHash
-        });
-        
-        // 创建余额变动记录
-        await storage.createCreditHistory({
-          userId,
-          amount: originalAmount,
-          type: 'recharge',
-          description: 'TRC20-USDT充值',
-          balanceBefore: user.balance,
-          balanceAfter: newBalance,
-          relatedId: order.id
-        });
-        
-        res.json({ 
-          success: true, 
-          message: "充值成功",
-          balance: newBalance 
-        });
-      } catch (apiError) {
-        console.error('TronGrid API查询失败:', apiError);
-        // 如果API查询失败，返回错误信息
-        return res.json({ 
+      // 确认待确认订单（仅在有pendingOrderId时才确认）
+      if (pendingOrderId > 0) {
+        await storage.confirmRechargeOrder(pendingOrderId, transactionHash);
+      }
+      
+      // 创建余额变动记录
+      await storage.createCreditHistory({
+        userId,
+        amount: originalAmount,
+        type: 'recharge',
+        description: 'TRC20-USDT充值',
+        balanceBefore: user.balance,
+        balanceAfter: newBalance,
+        relatedId: rechargeRecordId
+      });
+      
+      console.log(`充值订单完成 - 用户: ${userId}, 金额: ${originalAmount}, 新余额: ${newBalance}`);
+    } catch (error) {
+      console.error('完成充值订单失败:', error);
+      throw error;
+    }
+  }
+
+  // 管理员手动确认充值订单
+  app.post('/api/admin/recharge/confirm', isAdminAuthenticated, async (req, res) => {
+    try {
+      const { orderId } = req.body;
+      
+      // 获取充值记录
+      const [rechargeRecord] = await db
+        .select()
+        .from(rechargeRecords)
+        .where(eq(rechargeRecords.id, orderId));
+      
+      if (!rechargeRecord) {
+        return res.status(404).json({ 
           success: false, 
-          message: "区块链查询服务暂时不可用，请稍后再试" 
+          message: "充值记录不存在" 
         });
       }
+      
+      if (rechargeRecord.status !== 'pending') {
+        return res.status(400).json({ 
+          success: false, 
+          message: "订单状态不是待确认" 
+        });
+      }
+      
+      // 手动完成订单
+      await completeRechargeOrder(
+        rechargeRecord.userId,
+        rechargeRecord.amount,
+        'MANUAL_CONFIRM',
+        0, // 没有pendingOrderId
+        rechargeRecord.id
+      );
+      
+      res.json({ 
+        success: true, 
+        message: "充值订单确认成功" 
+      });
     } catch (error) {
-      console.error('检查交易失败:', error);
+      console.error('确认充值订单失败:', error);
       res.status(500).json({ 
         success: false, 
-        message: "检查交易失败" 
+        message: "确认充值订单失败" 
+      });
+    }
+  });
+
+  // 获取待确认的充值订单
+  app.get('/api/admin/recharge/pending', isAdminAuthenticated, async (req, res) => {
+    try {
+      const pendingOrders = await storage.getPendingRechargeRecords();
+      res.json({ 
+        success: true, 
+        orders: pendingOrders 
+      });
+    } catch (error) {
+      console.error('获取待确认充值订单失败:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "获取待确认充值订单失败" 
       });
     }
   });
