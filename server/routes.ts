@@ -837,46 +837,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // 交易哈希赋值
         const finalTransactionHash = transactionHash;
       
-      // 确认订单
-      await storage.confirmRechargeOrder(order.id, mockTransactionHash);
+        // 确认订单
+        await storage.confirmRechargeOrder(order.id, finalTransactionHash);
       
-      // 获取用户当前余额
-      const user = await storage.getUser(userId);
-      if (!user) {
-        throw new Error('用户不存在');
+        // 获取用户当前余额
+        const user = await storage.getUser(userId);
+        if (!user) {
+          throw new Error('用户不存在');
+        }
+      
+        const currentBalance = parseFloat(user.balance);
+        const rechargeAmount = parseFloat(originalAmount);
+        const newBalance = (currentBalance + rechargeAmount).toFixed(2);
+        
+        // 更新用户余额
+        await storage.updateUserBalance(userId, newBalance);
+        
+        // 创建充值记录
+        await storage.createRechargeRecord({
+          userId,
+          amount: originalAmount,
+          paymentMethod: 'TRC20-USDT',
+          transactionId: finalTransactionHash
+        });
+        
+        // 创建余额变动记录
+        await storage.createCreditHistory({
+          userId,
+          amount: originalAmount,
+          type: 'recharge',
+          description: 'TRC20-USDT充值',
+          balanceBefore: user.balance,
+          balanceAfter: newBalance,
+          relatedId: order.id
+        });
+        
+        res.json({ 
+          success: true, 
+          message: "充值成功",
+          balance: newBalance 
+        });
+      } catch (apiError) {
+        console.error('TronGrid API查询失败:', apiError);
+        // 如果API查询失败，返回错误信息
+        return res.json({ 
+          success: false, 
+          message: "区块链查询服务暂时不可用，请稍后再试" 
+        });
       }
-      
-      const currentBalance = parseFloat(user.balance);
-      const rechargeAmount = parseFloat(originalAmount);
-      const newBalance = (currentBalance + rechargeAmount).toFixed(2);
-      
-      // 更新用户余额
-      await storage.updateUserBalance(userId, newBalance);
-      
-      // 创建充值记录
-      await storage.createRechargeRecord({
-        userId,
-        amount: originalAmount,
-        paymentMethod: 'TRC20-USDT',
-        transactionId: mockTransactionHash
-      });
-      
-      // 创建余额变动记录
-      await storage.createCreditHistory({
-        userId,
-        amount: originalAmount,
-        type: 'recharge',
-        description: 'TRC20-USDT充值',
-        balanceBefore: user.balance,
-        balanceAfter: newBalance,
-        relatedId: order.id
-      });
-      
-      res.json({ 
-        success: true, 
-        message: "充值成功",
-        balance: newBalance 
-      });
     } catch (error) {
       console.error('检查交易失败:', error);
       res.status(500).json({ 

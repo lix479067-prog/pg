@@ -52,6 +52,7 @@ export interface IStorage {
   getUserRechargeRecordsByDateRange(userId: number, startDate: Date, endDate: Date): Promise<RechargeRecord[]>;
   getTotalRecharge(userId: number): Promise<string>;
   getTodayRecharge(userId: number): Promise<string>;
+  getRechargeRecordByTransactionId(transactionId: string): Promise<RechargeRecord | undefined>;
   
   // Withdrawal operations
   createWithdrawalRecord(record: {
@@ -305,6 +306,15 @@ export class DatabaseStorage implements IStorage {
       ));
     
     return result[0]?.total || "0.00";
+  }
+  
+  async getRechargeRecordByTransactionId(transactionId: string): Promise<RechargeRecord | undefined> {
+    const [record] = await db
+      .select()
+      .from(rechargeRecords)
+      .where(eq(rechargeRecords.transactionId, transactionId))
+      .limit(1);
+    return record;
   }
 
   // Withdrawal operations

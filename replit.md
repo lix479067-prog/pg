@@ -89,6 +89,7 @@ Next steps for integration:
 
 ```
 Changelog:
+- January 9, 2025. TRC20 Blockchain Query Integration - Implemented TronGrid API integration for automatic TRC20 USDT transaction verification, supporting both authenticated (with API key) and public endpoints, checking transaction amounts/timestamps, preventing duplicate processing, with proper error handling for blockchain query failures
 - January 8, 2025. Unified Game User Identification - Implemented MD5 hash-based user identification system to handle Chinese usernames compatibility with external game API, using pattern "u_" followed by first 8 characters of MD5 hash to ensure uniqueness while avoiding character encoding issues
 - January 8, 2025. Fixed Balance Transfer User Mismatch - Resolved critical issue where balance transfers used different user identifiers than game launches, unified all operations to use username-based hashing ensuring consistency between deposit/withdraw operations and game access
 - January 8, 2025. Complete User-Game Mapping System - Implemented comprehensive user_game_mapping table and storage functions to maintain persistent mapping between userId, username, and gameUserCode, ensuring all game callbacks correctly identify users through getUserByGameCode function, fixing critical data consistency issues across the entire platform
