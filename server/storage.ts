@@ -330,6 +330,20 @@ export class DatabaseStorage implements IStorage {
     bankName?: string | null;
     transactionId?: string | null;
   }): Promise<WithdrawalRecord> {
+    // 先获取用户信息并检查余额
+    const user = await this.getUser(record.userId);
+    if (!user) {
+      throw new Error('用户不存在');
+    }
+    
+    const currentBalance = parseFloat(user.balance);
+    const withdrawAmount = parseFloat(record.amount);
+    
+    if (currentBalance < withdrawAmount) {
+      throw new Error('余额不足');
+    }
+    
+    // 创建提现记录，状态为待处理
     const [withdrawal] = await db
       .insert(withdrawalRecords)
       .values({
@@ -339,13 +353,28 @@ export class DatabaseStorage implements IStorage {
         bankAccount: record.bankAccount || null,
         bankName: record.bankName || null,
         transactionId: record.transactionId || null,
-        status: "pending", // 默认为待处理状态
+        status: "pending", // 状态为待处理
         completedAt: null, // 待处理时没有完成时间
       })
       .returning();
     
-    // 待处理的提现不扣除余额，只记录申请
-    // 余额扣除将在管理员确认后进行
+    // 立即扣除余额
+    const balanceBefore = user.balance;
+    const balanceAfter = (currentBalance - withdrawAmount).toFixed(2);
+    
+    // 创建积分历史记录
+    await this.createCreditHistory({
+      userId: record.userId,
+      amount: `-${record.amount}`,
+      type: "withdrawal",
+      description: `提现申请 ${record.amount} 元 (待确认)`,
+      balanceBefore,
+      balanceAfter,
+      relatedId: withdrawal.id,
+    });
+    
+    // 更新用户余额
+    await this.updateUserBalance(record.userId, balanceAfter);
     
     return withdrawal;
   }
@@ -1022,8 +1051,8 @@ export class DatabaseStorage implements IStorage {
       throw new Error('提现记录不存在');
     }
     
-    // 如果状态改为成功，需要扣除余额
-    if (status === 'success' && withdrawal.status === 'pending') {
+    // 如果状态改为失败，需要退还余额
+    if (status === 'failed' && withdrawal.status === 'pending') {
       const user = await this.getUser(withdrawal.userId);
       if (!user) {
         throw new Error('用户不存在');
@@ -1032,26 +1061,36 @@ export class DatabaseStorage implements IStorage {
       const currentBalance = parseFloat(user.balance);
       const withdrawAmount = parseFloat(withdrawal.amount);
       
-      if (currentBalance < withdrawAmount) {
-        throw new Error('余额不足');
-      }
-      
       const balanceBefore = user.balance;
-      const balanceAfter = (currentBalance - withdrawAmount).toFixed(2);
+      const balanceAfter = (currentBalance + withdrawAmount).toFixed(2);
       
-      // 创建积分历史记录
+      // 创建积分历史记录（退还）
       await this.createCreditHistory({
         userId: withdrawal.userId,
-        amount: `-${withdrawal.amount}`,
-        type: "withdrawal",
-        description: `提现 ${withdrawal.amount} 元`,
+        amount: withdrawal.amount,
+        type: "withdrawal_refund",
+        description: `提现失败退还 ${withdrawal.amount} 元`,
         balanceBefore,
         balanceAfter,
         relatedId: withdrawal.id,
       });
       
-      // 更新用户余额
+      // 更新用户余额（退还）
       await this.updateUserBalance(withdrawal.userId, balanceAfter);
+    }
+    
+    // 如果状态改为成功，更新原有的交易记录描述
+    if (status === 'success' && withdrawal.status === 'pending') {
+      // 更新相关的交易记录描述
+      await db
+        .update(creditHistory)
+        .set({
+          description: `提现 ${withdrawal.amount} 元 (已完成)`
+        })
+        .where(and(
+          eq(creditHistory.relatedId, withdrawal.id),
+          eq(creditHistory.type, "withdrawal")
+        ));
     }
     
     // 更新提现状态

@@ -89,7 +89,7 @@ Next steps for integration:
 
 ```
 Changelog:
-- January 9, 2025. Critical Withdrawal Status Fix - Fixed storage layer bug where withdrawals were incorrectly created with 'success' status and immediate balance deduction, now properly creates withdrawals with 'pending' status and only deducts balance after admin confirmation, ensuring complete financial control
+- January 9, 2025. Withdrawal Flow Update - Updated withdrawal process to immediately deduct balance upon request creation (for security) while keeping status as 'pending', admin confirmation updates status to 'success' and transaction descriptions, failed withdrawals automatically refund balance with proper transaction history
 - January 9, 2025. Withdrawal Order Details Dialog - Added comprehensive withdrawal order details dialog in admin panel with copyable TRC20 wallet address field, displaying order ID, username, withdrawal amount, status, creation/completion timestamps, and action buttons for pending orders, enhancing admin workflow to view details → copy TRC20 address → confirm withdrawal
 - January 9, 2025. Withdrawal Workflow Fix - Fixed critical withdrawal process to properly require admin approval before balance deduction, withdrawals now stay in pending status until manually confirmed by admin, preventing premature fund transfers and ensuring proper oversight of all withdrawal requests
 - January 9, 2025. TRC20 Blockchain Query Integration - Implemented TronGrid API integration for automatic TRC20 USDT transaction verification, supporting both authenticated (with API key) and public endpoints, checking transaction amounts/timestamps, preventing duplicate processing, with proper error handling for blockchain query failures
