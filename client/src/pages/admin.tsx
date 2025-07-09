@@ -150,9 +150,39 @@ export default function AdminPanel() {
                   </td>
                   <td className="p-2">
                     {order.transactionHash ? (
-                      <span className="text-xs font-mono" title={order.transactionHash}>
-                        {order.transactionHash.slice(0, 10)}...
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span 
+                          className="text-xs font-mono cursor-pointer hover:text-blue-600" 
+                          title={order.transactionHash}
+                          onClick={() => {
+                            navigator.clipboard.writeText(order.transactionHash);
+                            toast({ 
+                              title: "复制成功",
+                              description: "交易哈希已复制到剪贴板"
+                            });
+                          }}
+                        >
+                          ...{order.transactionHash.slice(-8)}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0"
+                          onClick={() => {
+                            navigator.clipboard.writeText(order.transactionHash);
+                            toast({ 
+                              title: "复制成功",
+                              description: "交易哈希已复制到剪贴板"
+                            });
+                          }}
+                        >
+                          <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                        </Button>
+                      </div>
+                    ) : order.isManualConfirm ? (
+                      <span className="text-gray-400 text-xs">MANUAL_CONFIRM</span>
                     ) : (
                       <span className="text-gray-400">-</span>
                     )}

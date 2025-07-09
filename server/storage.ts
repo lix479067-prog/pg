@@ -993,7 +993,8 @@ export class DatabaseStorage implements IStorage {
           trc20Address: pendingRechargeOrders.trc20Address,
           createdAt: pendingRechargeOrders.createdAt,
           confirmedAt: pendingRechargeOrders.confirmedAt,
-          type: sql<string>`'pending_order'`
+          type: sql<string>`'pending_order'`,
+          isManualConfirm: sql<boolean>`CASE WHEN ${pendingRechargeOrders.transactionHash} LIKE 'ADMIN-%' OR ${pendingRechargeOrders.transactionHash} LIKE 'MANUAL_CONFIRM%' THEN true ELSE false END`
         })
         .from(pendingRechargeOrders)
         .innerJoin(users, eq(users.id, pendingRechargeOrders.userId))
@@ -1017,7 +1018,8 @@ export class DatabaseStorage implements IStorage {
           trc20Address: sql<string>`NULL`,
           createdAt: rechargeRecords.createdAt,
           confirmedAt: rechargeRecords.completedAt,
-          type: sql<string>`'recharge_record'`
+          type: sql<string>`'recharge_record'`,
+          isManualConfirm: sql<boolean>`CASE WHEN ${rechargeRecords.transactionId} LIKE 'ADMIN-%' OR ${rechargeRecords.transactionId} LIKE 'MANUAL_CONFIRM%' THEN true ELSE false END`
         })
         .from(rechargeRecords)
         .innerJoin(users, eq(users.id, rechargeRecords.userId))
