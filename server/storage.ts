@@ -31,7 +31,7 @@ import {
   type InsertAgent,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
+import { eq, and, desc, gte, lte, sql, ilike, inArray } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -215,7 +215,25 @@ export class DatabaseStorage implements IStorage {
       query = query.where(ilike(users.username, `%${username}%`));
     }
     
-    return await query.orderBy(users.id);
+    const userList = await query.orderBy(users.id);
+    
+    // 获取所有用户的代理信息
+    const agentIds = userList.filter(u => u.agentId).map(u => u.agentId!);
+    const uniqueAgentIds = [...new Set(agentIds)];
+    
+    const agentInfo = new Map<number, Agent>();
+    if (uniqueAgentIds.length > 0) {
+      const agents = await db.select().from(agents).where(inArray(agents.id, uniqueAgentIds));
+      agents.forEach(agent => agentInfo.set(agent.id, agent));
+    }
+    
+    // 将代理信息附加到用户对象
+    const usersWithAgentInfo = userList.map(user => ({
+      ...user,
+      agent: user.agentId ? agentInfo.get(user.agentId) : undefined
+    }));
+    
+    return usersWithAgentInfo;
   }
 
   async createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession> {

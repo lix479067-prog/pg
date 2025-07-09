@@ -739,7 +739,18 @@ export default function AdminPanel() {
                               <td className="text-right p-2">¥{user.gameBalance || '0.00'}</td>
                               <td className="text-right p-2">¥{user.totalRecharge || '0.00'}</td>
                               <td className="p-2">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}</td>
-                              <td className="p-2">暂无</td>
+                              <td className="p-2">
+                                {(() => {
+                                  // 检查用户是否本身就是代理
+                                  if (user.agent) {
+                                    return user.agent.username;
+                                  } else if (user.agentId === null) {
+                                    return '-';
+                                  } else {
+                                    return '直属会员';
+                                  }
+                                })()}
+                              </td>
                               <td className="text-center p-2">
                                 <div className="flex gap-2 justify-center">
                                   <Button
