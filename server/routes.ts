@@ -1024,20 +1024,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     // 如果队列处理器未运行，则启动它
     if (!isProcessingQueue) {
+      console.log('启动区块链查询处理器 - 每30秒查询一次');
       processBlockchainQueryQueue();
+    } else {
+      console.log('查询处理器已在运行中');
     }
   }
   
-  // 处理区块链查询队列
+  // 处理区块链查询队列（只在有订单时运行）
   async function processBlockchainQueryQueue() {
     if (isProcessingQueue) return;
     isProcessingQueue = true;
+    
+    console.log(`开始处理充值查询队列 - 当前有 ${blockchainQueryQueue.length} 个订单等待查询`);
     
     const processInterval = setInterval(async () => {
       if (blockchainQueryQueue.length === 0) {
         clearInterval(processInterval);
         isProcessingQueue = false;
-        console.log('查询队列已清空，停止处理');
+        console.log('充值查询队列已清空，停止区块链查询 - 等待新的充值订单');
         return;
       }
       
