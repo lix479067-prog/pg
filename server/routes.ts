@@ -8,6 +8,7 @@ import crypto from "crypto";
 import gameProviderRouter from "./gameProvider";
 import { generateGameUrl, getGameList } from "./gameIntegration";
 import transferRouter, { createGameUser } from "./transferAPI";
+import { setupIPCheck } from "./checkIP";
 
 // 扩展session类型
 declare module 'express-session' {
@@ -1119,6 +1120,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 添加IP检查端点
+  setupIPCheck(app);
+  
   // 添加游戏供应商的API路由
   app.use(gameProviderRouter);
   
