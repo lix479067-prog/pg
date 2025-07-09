@@ -270,52 +270,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 管理员登录
+  // 管理员登录 - 简化版本，排除所有干扰
   app.post('/api/admin/login', async (req, res) => {
-    console.log('管理员登录请求:', { 
-      body: req.body,
-      headers: req.headers,
-      sessionID: req.sessionID,
-      session: req.session
-    });
-    
-    const { username, password } = req.body;
-    
-    // 管理员账号验证
-    const ADMIN_USERNAME = 'admin';
-    const ADMIN_PASSWORD = 'casino888'; // 请修改为您想要的密码
-    
-    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-      return res.status(401).json({ message: '用户名或密码错误' });
-    }
-    
-    // 设置管理员会话（基于session，不使用数据库）
-    req.session.isAdmin = true;
-    req.session.adminId = 'admin';
-    
-    // 生成一个特殊的管理员令牌用于API调用
-    const adminToken = 'admin_' + generateToken();
-    req.session.adminToken = adminToken;
-    
-    // 保存会话
-    req.session.save((err) => {
-      if (err) {
-        console.error('保存会话失败:', err);
-        return res.status(500).json({ message: '登录失败' });
-      }
+    try {
+      console.log('=== 管理员登录请求开始 ===');
+      console.log('请求体:', JSON.stringify(req.body));
+      console.log('请求头:', JSON.stringify(req.headers));
       
-      console.log('管理员登录成功，会话已保存:', {
-        sessionID: req.sessionID,
-        isAdmin: req.session.isAdmin,
-        adminToken: adminToken
+      const { username, password } = req.body;
+      
+      // 管理员账号验证
+      const ADMIN_USERNAME = 'admin';
+      const ADMIN_PASSWORD = 'casino888';
+      
+      console.log('验证信息:', { 
+        收到的用户名: username,
+        收到的密码: password,
+        预期的用户名: ADMIN_USERNAME,
+        预期的密码: ADMIN_PASSWORD,
+        是否匹配: username === ADMIN_USERNAME && password === ADMIN_PASSWORD
       });
       
+      if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+        console.log('验证失败，返回401');
+        return res.status(401).json({ message: '用户名或密码错误' });
+      }
+      
+      // 生成管理员令牌
+      const adminToken = 'admin_' + generateToken();
+      
+      // 简化会话设置
+      if (req.session) {
+        req.session.isAdmin = true;
+        req.session.adminId = 'admin';
+        req.session.adminToken = adminToken;
+      }
+      
+      console.log('管理员登录成功，返回token:', adminToken);
+      
+      // 直接返回成功响应
       res.json({ 
         message: '管理员登录成功',
         isAdmin: true,
-        token: adminToken // 返回令牌供前端存储
+        token: adminToken
       });
-    });
+      
+    } catch (error) {
+      console.error('管理员登录出错:', error);
+      res.status(500).json({ message: '服务器错误' });
+    }
   });
 
   // 管理员登出
