@@ -87,19 +87,13 @@ export default function GameGrid({ category }: GameGridProps) {
               src={game.thumbnail}
               alt={game.gameName}
               className="w-full h-28 sm:h-32 lg:h-36 object-cover"
-              loading="lazy"
-              crossOrigin="anonymous"
-              onLoad={() => {
-                console.log('Image loaded successfully:', game.thumbnail);
+              referrerPolicy="no-referrer"
+              onLoad={(e) => {
+                console.log('✅ Image loaded successfully:', game.thumbnail);
               }}
               onError={(e) => {
-                console.log('Image failed to load:', game.thumbnail, 'for game:', game.gameName);
-                // 使用内联SVG作为备用图
-                const svg = `<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="200" height="200" fill="#333333"/>
-                  <text x="50%" y="50%" fill="#FFD700" text-anchor="middle" dominant-baseline="middle" font-size="14" font-family="Arial, sans-serif">游戏图片</text>
-                </svg>`;
-                (e.target as HTMLImageElement).src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+                console.log('❌ Image failed to load:', game.thumbnail);
+                console.log('Error event:', e);
               }}
             />
             <div className="p-1 sm:p-2 bg-gradient-to-b from-amber-900/80 to-amber-950/90">
