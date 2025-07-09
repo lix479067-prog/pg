@@ -399,6 +399,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 获取所有充值订单（详细信息）
+  app.get('/api/admin/recharge-orders', isAdmin, async (req: any, res) => {
+    try {
+      const { search, period = 'all' } = req.query;
+      
+      // 获取所有充值订单（包括待确认和已完成的）
+      const allOrders = await storage.getAllRechargeOrders(search, period);
+      
+      res.json({
+        success: true,
+        orders: allOrders
+      });
+    } catch (error) {
+      console.error('获取充值订单失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取充值订单失败" 
+      });
+    }
+  });
+  
   // 财务管理相关API
   app.get('/api/admin/finance/stats', isAdmin, async (req: any, res) => {
     try {

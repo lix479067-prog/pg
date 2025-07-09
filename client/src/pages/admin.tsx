@@ -24,6 +24,99 @@ export default function AdminPanel() {
   const [refreshingGameBalance, setRefreshingGameBalance] = useState<number | null>(null);
   const [financeSearchUsername, setFinanceSearchUsername] = useState("");
   const [financeTimePeriod, setFinanceTimePeriod] = useState("today");
+  const [orderSearchQuery, setOrderSearchQuery] = useState("");
+  const [orderTimePeriod, setOrderTimePeriod] = useState("all");
+  
+  // RechargeOrdersTable component
+  const RechargeOrdersTable = ({ search, period }: { search: string; period: string }) => {
+    const { data: ordersData, isLoading } = useQuery({
+      queryKey: ['/api/admin/recharge-orders', search, period],
+      queryFn: async () => {
+        const params = new URLSearchParams({
+          ...(search && { search }),
+          period
+        });
+        const response = await fetch(`/api/admin/recharge-orders?${params}`, {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`
+          }
+        });
+        if (!response.ok) throw new Error('Failed to fetch orders');
+        return response.json();
+      }
+    });
+
+    if (isLoading) {
+      return <div className="text-center py-4">加载中...</div>;
+    }
+
+    const orders = ordersData?.orders || [];
+
+    return (
+      <div className="rounded-md border">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className="text-left p-2">订单ID</th>
+              <th className="text-left p-2">用户名</th>
+              <th className="text-left p-2">原始金额</th>
+              <th className="text-left p-2">实际金额</th>
+              <th className="text-left p-2">状态</th>
+              <th className="text-left p-2">交易哈希</th>
+              <th className="text-left p-2">创建时间</th>
+              <th className="text-left p-2">确认时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="text-center py-4 text-gray-500">
+                  暂无充值订单
+                </td>
+              </tr>
+            ) : (
+              orders.map((order: any) => (
+                <tr key={`${order.type}-${order.id}`} className="border-b hover:bg-gray-50">
+                  <td className="p-2">{order.id}</td>
+                  <td className="p-2">{order.username}</td>
+                  <td className="p-2">¥{order.originalAmount}</td>
+                  <td className="p-2 font-semibold">¥{order.finalAmount}</td>
+                  <td className="p-2">
+                    <span className={`px-2 py-1 rounded-full text-xs ${
+                      order.status === 'pending' 
+                        ? 'bg-yellow-100 text-yellow-800' 
+                        : order.status === 'confirmed' || order.status === 'completed'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {order.status === 'pending' ? '待确认' : 
+                       order.status === 'confirmed' ? '已确认' :
+                       order.status === 'completed' ? '已完成' : order.status}
+                    </span>
+                  </td>
+                  <td className="p-2">
+                    {order.transactionHash ? (
+                      <span className="text-xs font-mono" title={order.transactionHash}>
+                        {order.transactionHash.slice(0, 10)}...
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </td>
+                  <td className="p-2 text-sm">
+                    {new Date(order.createdAt).toLocaleString('zh-CN')}
+                  </td>
+                  <td className="p-2 text-sm">
+                    {order.confirmedAt ? new Date(order.confirmedAt).toLocaleString('zh-CN') : '-'}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
   
   // 客服设置状态
   const [onlineServiceUrl, setOnlineServiceUrl] = useState("");
@@ -344,8 +437,9 @@ export default function AdminPanel() {
         </div>
 
         <Tabs defaultValue="users" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="users">用户管理</TabsTrigger>
+            <TabsTrigger value="recharge-orders">充值订单</TabsTrigger>
             <TabsTrigger value="finance">财务管理</TabsTrigger>
             <TabsTrigger value="agents">代理管理</TabsTrigger>
             <TabsTrigger value="settings">系统设置</TabsTrigger>
@@ -429,6 +523,48 @@ export default function AdminPanel() {
                       {usersLoading ? "加载中..." : "暂无用户数据"}
                     </div>
                   )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="recharge-orders">
+            <Card>
+              <CardHeader>
+                <CardTitle>充值订单管理</CardTitle>
+                <CardDescription>查看所有充值订单的详细信息</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <Label>搜索订单</Label>
+                      <Input
+                        placeholder="用户名/交易哈希/金额..."
+                        value={orderSearchQuery}
+                        onChange={(e) => setOrderSearchQuery(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <Label>时间范围</Label>
+                      <select
+                        value={orderTimePeriod}
+                        onChange={(e) => setOrderTimePeriod(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded-md"
+                      >
+                        <option value="all">全部</option>
+                        <option value="today">今日</option>
+                        <option value="week">本周</option>
+                        <option value="month">本月</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* 充值订单表格 */}
+                  <RechargeOrdersTable 
+                    search={orderSearchQuery} 
+                    period={orderTimePeriod} 
+                  />
                 </div>
               </CardContent>
             </Card>

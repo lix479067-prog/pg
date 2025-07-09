@@ -858,6 +858,107 @@ export class DatabaseStorage implements IStorage {
       );
     return orders.map(o => o.finalAmount);
   }
+  
+  async getAllRechargeOrders(search?: string, period?: string): Promise<any[]> {
+    try {
+      // Calculate date range based on period
+      let startDate = new Date('2000-01-01');
+      const endDate = new Date();
+      
+      if (period && period !== 'all') {
+        switch (period) {
+          case 'today':
+            startDate = new Date();
+            startDate.setHours(0, 0, 0, 0);
+            break;
+          case 'week':
+            startDate = new Date();
+            startDate.setDate(startDate.getDate() - 7);
+            break;
+          case 'month':
+            startDate = new Date();
+            startDate.setMonth(startDate.getMonth() - 1);
+            break;
+        }
+      }
+      
+      // First get all pending recharge orders with user information
+      const pendingOrdersQuery = db
+        .select({
+          id: pendingRechargeOrders.id,
+          userId: pendingRechargeOrders.userId,
+          username: users.username,
+          originalAmount: pendingRechargeOrders.originalAmount,
+          finalAmount: pendingRechargeOrders.finalAmount,
+          status: pendingRechargeOrders.status,
+          transactionHash: pendingRechargeOrders.transactionHash,
+          trc20Address: pendingRechargeOrders.trc20Address,
+          createdAt: pendingRechargeOrders.createdAt,
+          confirmedAt: pendingRechargeOrders.confirmedAt,
+          type: sql<string>`'pending_order'`
+        })
+        .from(pendingRechargeOrders)
+        .innerJoin(users, eq(users.id, pendingRechargeOrders.userId))
+        .where(
+          and(
+            gte(pendingRechargeOrders.createdAt, startDate),
+            lte(pendingRechargeOrders.createdAt, endDate)
+          )
+        );
+      
+      // Then get all completed recharge records
+      const completedOrdersQuery = db
+        .select({
+          id: rechargeRecords.id,
+          userId: rechargeRecords.userId,
+          username: users.username,
+          originalAmount: rechargeRecords.amount,
+          finalAmount: rechargeRecords.amount, // For completed orders, both amounts are the same
+          status: sql<string>`'completed'`,
+          transactionHash: rechargeRecords.transactionId,
+          trc20Address: sql<string>`NULL`,
+          createdAt: rechargeRecords.createdAt,
+          confirmedAt: rechargeRecords.completedAt,
+          type: sql<string>`'recharge_record'`
+        })
+        .from(rechargeRecords)
+        .innerJoin(users, eq(users.id, rechargeRecords.userId))
+        .where(
+          and(
+            eq(rechargeRecords.status, 'success'),
+            gte(rechargeRecords.createdAt, startDate),
+            lte(rechargeRecords.createdAt, endDate)
+          )
+        );
+      
+      // Execute both queries
+      const [pendingOrders, completedOrders] = await Promise.all([
+        pendingOrdersQuery,
+        completedOrdersQuery
+      ]);
+      
+      // Combine and sort by creation date (newest first)
+      let allOrders = [...pendingOrders, ...completedOrders];
+      
+      // Apply search filter if provided
+      if (search) {
+        const searchLower = search.toLowerCase();
+        allOrders = allOrders.filter(order => 
+          order.username.toLowerCase().includes(searchLower) ||
+          order.transactionHash?.toLowerCase().includes(searchLower) ||
+          order.finalAmount.includes(search)
+        );
+      }
+      
+      // Sort by creation date (newest first)
+      allOrders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      
+      return allOrders;
+    } catch (error) {
+      console.error('获取所有充值订单失败:', error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();
