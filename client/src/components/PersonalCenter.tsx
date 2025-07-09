@@ -137,20 +137,12 @@ export default function PersonalCenter() {
           }}>账户信息</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="flex justify-center">
+            <div className="text-center">
               <Label className="text-amber-300 font-medium">用户名</Label>
               <p className="text-lg font-semibold text-white" style={{
                 textShadow: '0 1px 2px rgba(0,0,0,0.8)'
               }}>{user.username}</p>
-            </div>
-            <div>
-              <Label className="text-amber-300 font-medium">注册时间</Label>
-              <p className="text-lg text-amber-200" style={{
-                textShadow: '0 1px 2px rgba(0,0,0,0.8)'
-              }}>
-                {new Date(user.createdAt).toLocaleDateString('zh-CN')}
-              </p>
             </div>
           </div>
         </CardContent>
@@ -174,8 +166,7 @@ export default function PersonalCenter() {
               ¥{platformBalance.toFixed(2)}
             </p>
             <Button
-              size="sm"
-              className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-bold border-0 text-xs px-3 py-1"
+              className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-bold border-0 text-sm px-4 py-2"
               onClick={() => {
                 toast({
                   title: '提现功能',
