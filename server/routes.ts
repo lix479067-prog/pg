@@ -1045,10 +1045,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const task = blockchainQueryQueue[0];
       if (!task) return;
       
-      // 检查是否超时（超过5分钟）
-      if (Date.now() - task.addedAt > 5 * 60 * 1000) {
+      // 检查是否超时（超过10分钟）
+      if (Date.now() - task.addedAt > 10 * 60 * 1000) {
         blockchainQueryQueue.shift(); // 移除超时任务
-        console.log(`查询任务超时 - 用户: ${task.userId}, 金额: ${task.expectedAmount}`);
+        console.log(`查询任务超时 - 用户: ${task.userId}, 金额: ${task.expectedAmount}, 请联系客服处理`);
         return;
       }
       
@@ -1071,7 +1071,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.error(`查询失败 - 用户: ${task.userId}:`, error);
       }
-    }, 5000); // 每5秒处理一个查询
+    }, 30000); // 每30秒处理一个查询
   }
   
   // 执行单次区块链查询
