@@ -89,6 +89,7 @@ Next steps for integration:
 
 ```
 Changelog:
+- January 9, 2025. Admin Password Update - Changed admin panel password from 'casino888' to '123456' per user preference
 - January 9, 2025. Withdrawal Flow Update - Updated withdrawal process to immediately deduct balance upon request creation (for security) while keeping status as 'pending', admin confirmation updates status to 'success' and transaction descriptions, failed withdrawals automatically refund balance with proper transaction history
 - January 9, 2025. Withdrawal Order Details Dialog - Added comprehensive withdrawal order details dialog in admin panel with copyable TRC20 wallet address field, displaying order ID, username, withdrawal amount, status, creation/completion timestamps, and action buttons for pending orders, enhancing admin workflow to view details → copy TRC20 address → confirm withdrawal
 - January 9, 2025. Withdrawal Workflow Fix - Fixed critical withdrawal process to properly require admin approval before balance deduction, withdrawals now stay in pending status until manually confirmed by admin, preventing premature fund transfers and ensuring proper oversight of all withdrawal requests

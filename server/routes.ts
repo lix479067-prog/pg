@@ -281,7 +281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // 管理员账号验证
       const ADMIN_USERNAME = 'admin';
-      const ADMIN_PASSWORD = 'casino888';
+      const ADMIN_PASSWORD = '123456';
       
       console.log('验证信息:', { 
         收到的用户名: username,
