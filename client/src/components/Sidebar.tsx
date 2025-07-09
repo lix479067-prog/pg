@@ -8,7 +8,6 @@ interface SidebarProps {
 export default function Sidebar({ currentSection, onSectionChange, isOpen }: SidebarProps) {
   const navItems = [
     { id: 'ag', label: 'AG游戏' },
-    { id: 'wg', label: 'WG电子捕鱼' },
     { id: 'pg', label: 'PG游戏' },
     { id: 'activity', label: '活动' },
     { id: 'coins', label: '充值' },

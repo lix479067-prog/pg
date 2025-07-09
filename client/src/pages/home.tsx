@@ -65,7 +65,6 @@ export default function Home() {
                   }}
                 >
                   {currentSection === 'pg' && 'PG电子游戏'}
-                  {currentSection === 'wg' && 'WG电子捕鱼'}  
                   {currentSection === 'ag' && 'AG游戏'}
                   {currentSection === 'activity' && '活动中心'}
                   {currentSection === 'coins' && '充值'}
@@ -80,7 +79,6 @@ export default function Home() {
                   }}
                 >
                   {currentSection === 'pg' && '精选热门电子游戏，公平公正，安全可靠'}
-                  {currentSection === 'wg' && '刺激的捕鱼游戏，多人竞技，丰厚奖励'}
                   {currentSection === 'ag' && 'AG平台经典游戏，品质保证'}
                   {currentSection === 'activity' && '丰富活动等你参与，好礼不断'}
                   {currentSection === 'coins' && '安全便捷的充值服务，联系客服办理'}
@@ -89,7 +87,7 @@ export default function Home() {
                 </p>
               </div>
 
-              {(currentSection === 'pg' || currentSection === 'wg') && (
+              {currentSection === 'pg' && (
                 <GameGrid category={currentSection} />
               )}
 

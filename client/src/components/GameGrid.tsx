@@ -26,7 +26,7 @@ export default function GameGrid({ category }: GameGridProps) {
   const { data: games, isLoading, error } = useQuery<Game[]>({
     queryKey: [`/api/games/list/${category}`],
     queryFn: async () => {
-      const vendorCode = category === 'pg' ? 'slot-pgsoft' : 'fishing-provider';
+      const vendorCode = 'slot-pgsoft';
       const res = await apiRequest('POST', `/api/games/list`, {
         vendorCode,
         language: 'zh'
@@ -50,7 +50,7 @@ export default function GameGrid({ category }: GameGridProps) {
     return (
       <div className="text-center py-12">
         <p className="text-amber-400 font-bold">
-          {category === 'wg' ? 'WG电子捕鱼游戏即将上线' : '暂无游戏数据'}
+          暂无游戏数据
         </p>
       </div>
     );
