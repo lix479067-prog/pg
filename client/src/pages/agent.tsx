@@ -4,9 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, Users, TrendingUp, Calendar, Copy, Link } from "lucide-react";
+import { LogOut, Users, TrendingUp, Calendar, Copy, Link, KeyIcon } from "lucide-react";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
 
@@ -42,6 +44,12 @@ export default function AgentDashboard() {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [period, setPeriod] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [loading, setLoading] = useState(true);
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -122,9 +130,82 @@ export default function AgentDashboard() {
         method: "POST",
         credentials: "include",
       });
-      navigate("/agent-login");
+      setLocation("/agent-login");
     } catch (error) {
       console.error("登出失败:", error);
+    }
+  };
+  
+  // 修改密码
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!passwordForm.newPassword || !passwordForm.oldPassword) {
+      toast({
+        title: "错误",
+        description: "请填写所有密码字段",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({
+        title: "错误",
+        description: "新密码与确认密码不一致",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (passwordForm.newPassword.length < 6) {
+      toast({
+        title: "错误",
+        description: "新密码至少需要6个字符",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    try {
+      const response = await fetch("/api/agent/change-password", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          oldPassword: passwordForm.oldPassword,
+          newPassword: passwordForm.newPassword,
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        toast({
+          title: "成功",
+          description: "密码已修改成功"
+        });
+        setShowPasswordDialog(false);
+        setPasswordForm({
+          oldPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        });
+      } else {
+        toast({
+          title: "错误",
+          description: data.message || "修改密码失败",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "错误",
+        description: "网络错误，请稍后重试",
+        variant: "destructive"
+      });
     }
   };
 
@@ -185,6 +266,15 @@ export default function AgentDashboard() {
           </h1>
           <div className="flex items-center gap-4">
             <span className="text-gray-300">欢迎，{agent?.username}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPasswordDialog(true)}
+              className="border-amber-500/30 hover:border-amber-500 text-amber-500"
+            >
+              <KeyIcon className="h-4 w-4 mr-2" />
+              修改密码
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -371,6 +461,70 @@ export default function AgentDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      {/* 修改密码对话框 */}
+      <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+        <DialogContent className="bg-black/90 border-amber-500/30">
+          <DialogHeader>
+            <DialogTitle className="text-amber-400">修改密码</DialogTitle>
+            <DialogDescription className="text-gray-400">
+              请输入您的旧密码和新密码
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleChangePassword} className="space-y-4">
+            <div>
+              <Label htmlFor="old-password" className="text-gray-300">旧密码</Label>
+              <Input
+                id="old-password"
+                type="password"
+                value={passwordForm.oldPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, oldPassword: e.target.value }))}
+                className="bg-black/30 border-amber-500/30 text-white"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="new-password" className="text-gray-300">新密码</Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, newPassword: e.target.value }))}
+                className="bg-black/30 border-amber-500/30 text-white"
+                placeholder="至少6个字符"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="confirm-password" className="text-gray-300">确认新密码</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                className="bg-black/30 border-amber-500/30 text-white"
+                required
+              />
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowPasswordDialog(false)}
+                className="border-amber-500/30 text-amber-500"
+              >
+                取消
+              </Button>
+              <Button
+                type="submit"
+                className="bg-amber-600 text-white hover:bg-amber-700"
+              >
+                确认修改
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

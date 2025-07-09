@@ -165,6 +165,7 @@ export interface IStorage {
   createAgent(agent: InsertAgent & { inviteCode: string }): Promise<Agent>;
   getAllAgents(): Promise<Agent[]>;
   updateAgentStatus(id: number, status: string): Promise<void>;
+  updateAgentPassword(id: number, hashedPassword: string): Promise<void>;
   
   // Agent team operations
   getAgentTeamMembers(agentId: number): Promise<User[]>;
@@ -1253,6 +1254,13 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(agents)
       .set({ status })
+      .where(eq(agents.id, id));
+  }
+  
+  async updateAgentPassword(id: number, hashedPassword: string): Promise<void> {
+    await db
+      .update(agents)
+      .set({ password: hashedPassword })
       .where(eq(agents.id, id));
   }
 

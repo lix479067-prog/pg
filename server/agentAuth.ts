@@ -50,6 +50,43 @@ export const isAgentAuthenticated = (req: Request, res: Response, next: NextFunc
 
 // 设置代理认证路由
 export function setupAgentAuth(app: Express) {
+  // 代理修改密码
+  app.put("/api/agent/change-password", isAgentAuthenticated, async (req, res) => {
+    try {
+      const { oldPassword, newPassword } = req.body;
+      
+      if (!oldPassword || !newPassword) {
+        return res.status(400).json({ message: "请输入旧密码和新密码" });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "新密码至少需要6个字符" });
+      }
+      
+      const agent = await storage.getAgent(req.agent!.id);
+      if (!agent) {
+        return res.status(404).json({ message: "代理不存在" });
+      }
+      
+      // 验证旧密码
+      const isValidOldPassword = await comparePasswords(oldPassword, agent.password);
+      if (!isValidOldPassword) {
+        return res.status(400).json({ message: "旧密码错误" });
+      }
+      
+      // 哈希新密码
+      const hashedNewPassword = await hashPassword(newPassword);
+      
+      // 更新密码
+      await storage.updateAgentPassword(req.agent!.id, hashedNewPassword);
+      
+      res.json({ message: "密码修改成功" });
+    } catch (error) {
+      console.error("修改密码失败:", error);
+      res.status(500).json({ message: "修改密码失败" });
+    }
+  });
+  
   // 代理登录
   app.post("/api/agent/login", async (req, res) => {
     try {
