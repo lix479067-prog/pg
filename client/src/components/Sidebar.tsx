@@ -17,7 +17,7 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
     { id: 'activity', label: '活动' },
     { id: 'coins', label: '充值' },
     { id: 'profile', label: '个人中心' },
-    { id: 'service', label: '网页客服' },
+    { id: 'service', label: '客服' },
   ];
 
   const handleSectionChange = (section: string) => {
