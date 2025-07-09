@@ -50,39 +50,6 @@ export default function Home() {
       />
       
       <main className="w-full p-4 lg:p-6 bg-transparent">
-        {/* Section Header */}
-        <div className="mb-6">
-          <h2 
-            className="text-xl lg:text-2xl font-bold mb-2"
-            style={{
-              color: '#F59E0B',
-              textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 15px rgba(251,191,36,0.9), 0 0 30px rgba(251,191,36,0.4)',
-              fontWeight: '900',
-              letterSpacing: '1px'
-            }}
-          >
-            {currentSection === 'pg' && 'PG电子游戏'}
-            {currentSection === 'ag' && 'AG游戏'}
-            {currentSection === 'activity' && '活动中心'}
-            {currentSection === 'coins' && '充值'}
-            {currentSection === 'profile' && '个人中心'}
-            {currentSection === 'service' && '客服中心'}
-          </h2>
-          <p 
-            className="text-sm lg:text-base font-medium"
-            style={{
-              color: '#92400E',
-              textShadow: '0 1px 2px rgba(0,0,0,0.3)'
-            }}
-          >
-            {currentSection === 'pg' && '精选热门电子游戏，公平公正，安全可靠'}
-            {currentSection === 'ag' && 'AG平台经典游戏，品质保证'}
-            {currentSection === 'activity' && '丰富活动等你参与，好礼不断'}
-            {currentSection === 'coins' && '安全便捷的充值服务，联系客服办理'}
-            {currentSection === 'profile' && '管理您的账户信息和游戏记录'}
-            {currentSection === 'service' && '24小时在线客服，为您解答疑问'}
-          </p>
-        </div>
 
         {currentSection === 'pg' && (
           <GameGrid category={currentSection} />
