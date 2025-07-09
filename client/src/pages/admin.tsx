@@ -270,6 +270,15 @@ export default function AdminPanel() {
   // 充值设置状态
   const [rechargeContent, setRechargeContent] = useState("");
   const [trc20Address, setTrc20Address] = useState("");
+  
+  // 活动设置状态
+  const [activityImage1Url, setActivityImage1Url] = useState("");
+  const [activityImage2Url, setActivityImage2Url] = useState("");
+  const [activityImage3Url, setActivityImage3Url] = useState("");
+  const [activityTitle, setActivityTitle] = useState("");
+  const [activityDescription, setActivityDescription] = useState("");
+  const [activityButtonText, setActivityButtonText] = useState("");
+  const [activityIsActive, setActivityIsActive] = useState(true);
 
   // 检查管理员登录状态
   useEffect(() => {
@@ -281,6 +290,7 @@ export default function AdminPanel() {
     if (isAdminLoggedIn) {
       loadCustomerServiceSettings();
       loadRechargeSettings();
+      loadActivitySettings();
     }
   }, [isAdminLoggedIn]);
 
@@ -422,8 +432,59 @@ export default function AdminPanel() {
       });
     }
   };
-
-
+  
+  // 加载活动设置
+  const loadActivitySettings = async () => {
+    try {
+      const res = await apiRequest("GET", "/api/settings/activity");
+      const data = await res.json();
+      if (data.success && data.settings) {
+        setActivityImage1Url(data.settings.image1Url || "");
+        setActivityImage2Url(data.settings.image2Url || "");
+        setActivityImage3Url(data.settings.image3Url || "");
+        setActivityTitle(data.settings.title || "");
+        setActivityDescription(data.settings.description || "");
+        setActivityButtonText(data.settings.buttonText || "");
+        setActivityIsActive(data.settings.isActive !== false);
+      }
+    } catch (error) {
+      console.error("加载活动设置失败:", error);
+    }
+  };
+  
+  // 保存活动设置
+  const saveActivitySettings = async () => {
+    try {
+      const res = await apiRequest("POST", "/api/admin/settings/activity", {
+        image1Url: activityImage1Url,
+        image2Url: activityImage2Url,
+        image3Url: activityImage3Url,
+        title: activityTitle,
+        description: activityDescription,
+        buttonText: activityButtonText,
+        isActive: activityIsActive
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast({
+          title: "保存成功",
+          description: "活动设置已更新"
+        });
+      } else {
+        toast({
+          title: "保存失败",
+          description: data.message || "请稍后再试",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "保存失败",
+        description: "网络错误，请稍后再试",
+        variant: "destructive"
+      });
+    }
+  };
 
   // 查询用户管理数据
   const { data: usersData, isLoading: usersLoading } = useQuery({
@@ -1012,34 +1073,85 @@ export default function AdminPanel() {
                   <Card>
                     <CardHeader className="pb-3">
                       <CardTitle className="text-lg">活动设置</CardTitle>
-                      <CardDescription>上传活动海报图片</CardDescription>
+                      <CardDescription>配置活动中心显示内容（最多3张图片）</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
                         <div>
-                          <Label>活动海报</Label>
-                          <div className="mt-2 space-y-2">
-                            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition cursor-pointer">
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                id="activity-poster"
-                              />
-                              <label htmlFor="activity-poster" className="cursor-pointer">
-                                <div className="flex flex-col items-center">
-                                  <svg className="w-12 h-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                  </svg>
-                                  <p className="text-sm text-gray-600">点击上传活动海报</p>
-                                  <p className="text-xs text-gray-500 mt-1">支持 JPG, PNG, GIF 格式</p>
-                                </div>
-                              </label>
-                            </div>
-                            <p className="text-sm text-gray-500">建议尺寸：750x1334px，大小不超过2MB</p>
-                          </div>
+                          <Label>活动图片1 URL</Label>
+                          <Input 
+                            placeholder="请输入第一张活动图片的URL" 
+                            value={activityImage1Url}
+                            onChange={(e) => setActivityImage1Url(e.target.value)}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">建议尺寸：750x1334px，将自适应显示</p>
                         </div>
-                        <Button className="w-full">保存活动海报</Button>
+                        
+                        <div>
+                          <Label>活动图片2 URL（可选）</Label>
+                          <Input 
+                            placeholder="请输入第二张活动图片的URL" 
+                            value={activityImage2Url}
+                            onChange={(e) => setActivityImage2Url(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>活动图片3 URL（可选）</Label>
+                          <Input 
+                            placeholder="请输入第三张活动图片的URL" 
+                            value={activityImage3Url}
+                            onChange={(e) => setActivityImage3Url(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>活动标题</Label>
+                          <Input 
+                            placeholder="请输入活动标题" 
+                            value={activityTitle}
+                            onChange={(e) => setActivityTitle(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>活动描述</Label>
+                          <textarea 
+                            className="w-full p-2 border rounded-md min-h-[100px]" 
+                            placeholder="请输入活动描述内容，支持多行文本"
+                            value={activityDescription}
+                            onChange={(e) => setActivityDescription(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>按钮文字</Label>
+                          <Input 
+                            placeholder="请输入按钮显示文字（如：立即参与）" 
+                            value={activityButtonText}
+                            onChange={(e) => setActivityButtonText(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            id="activity-active"
+                            checked={activityIsActive}
+                            onChange={(e) => setActivityIsActive(e.target.checked)}
+                            className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                          />
+                          <Label htmlFor="activity-active" className="cursor-pointer">
+                            启用活动
+                          </Label>
+                        </div>
+                        
+                        <Button 
+                          className="w-full" 
+                          onClick={saveActivitySettings}
+                        >
+                          保存活动设置
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>

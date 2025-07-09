@@ -174,3 +174,19 @@ export const pendingRechargeOrders = pgTable("pending_recharge_orders", {
 
 export type PendingRechargeOrder = typeof pendingRechargeOrders.$inferSelect;
 export type InsertPendingRechargeOrder = typeof pendingRechargeOrders.$inferInsert;
+
+// 活动设置表
+export const activitySettings = pgTable("activity_settings", {
+  id: serial("id").primaryKey(),
+  image1Url: text("image1_url"),
+  image2Url: text("image2_url"),
+  image3Url: text("image3_url"),
+  title: varchar("title", { length: 255 }),
+  description: text("description"),
+  buttonText: varchar("button_text", { length: 100 }).default("敬请期待"),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type ActivitySettings = typeof activitySettings.$inferSelect;
+export type InsertActivitySettings = typeof activitySettings.$inferInsert;

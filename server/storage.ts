@@ -9,6 +9,7 @@ import {
   customerServiceSettings,
   rechargeSettings,
   pendingRechargeOrders,
+  activitySettings,
   type User,
   type InsertUser,
   type UserSession,
@@ -23,6 +24,8 @@ import {
   type InsertRechargeSettings,
   type PendingRechargeOrder,
   type InsertPendingRechargeOrder,
+  type ActivitySettings,
+  type InsertActivitySettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, gte, lte, sql, ilike } from "drizzle-orm";
@@ -129,6 +132,10 @@ export interface IStorage {
   // Recharge settings operations
   getRechargeSettings(): Promise<RechargeSettings | undefined>;
   updateRechargeSettings(settings: InsertRechargeSettings): Promise<RechargeSettings>;
+  
+  // Activity settings operations
+  getActivitySettings(): Promise<ActivitySettings | undefined>;
+  updateActivitySettings(settings: InsertActivitySettings): Promise<ActivitySettings>;
   
   // Pending recharge order operations
   createPendingRechargeOrder(order: {
@@ -809,6 +816,43 @@ export class DatabaseStorage implements IStorage {
       // Create new settings
       const [created] = await db
         .insert(rechargeSettings)
+        .values(settings)
+        .returning();
+      return created;
+    }
+  }
+  
+  // Activity settings operations
+  async getActivitySettings(): Promise<ActivitySettings | undefined> {
+    const [settings] = await db.select().from(activitySettings).limit(1);
+    return settings || undefined;
+  }
+
+  async updateActivitySettings(settings: InsertActivitySettings): Promise<ActivitySettings> {
+    // Check if settings exist
+    const existingSettings = await this.getActivitySettings();
+    
+    if (existingSettings) {
+      // Update existing settings
+      const [updated] = await db
+        .update(activitySettings)
+        .set({
+          image1Url: settings.image1Url,
+          image2Url: settings.image2Url,
+          image3Url: settings.image3Url,
+          title: settings.title,
+          description: settings.description,
+          buttonText: settings.buttonText,
+          isActive: settings.isActive,
+          updatedAt: new Date()
+        })
+        .where(eq(activitySettings.id, existingSettings.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new settings
+      const [created] = await db
+        .insert(activitySettings)
         .values(settings)
         .returning();
       return created;

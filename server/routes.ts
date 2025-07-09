@@ -813,6 +813,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 活动设置API
+  app.get('/api/settings/activity', async (req, res) => {
+    try {
+      const settings = await storage.getActivitySettings();
+      res.json({ 
+        success: true, 
+        settings: settings || {
+          image1Url: '',
+          image2Url: '',
+          image3Url: '',
+          title: '精彩活动即将推出',
+          description: '敬请期待更多惊喜',
+          buttonText: '敬请期待',
+          isActive: true
+        }
+      });
+    } catch (error) {
+      console.error('获取活动设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "获取活动设置失败" 
+      });
+    }
+  });
+
+  app.post('/api/admin/settings/activity', isAdmin, async (req: any, res) => {
+    try {
+      const { 
+        image1Url, 
+        image2Url, 
+        image3Url, 
+        title, 
+        description, 
+        buttonText,
+        isActive 
+      } = req.body;
+      
+      const updatedSettings = await storage.updateActivitySettings({
+        image1Url,
+        image2Url,
+        image3Url,
+        title,
+        description,
+        buttonText,
+        isActive
+      });
+      
+      res.json({ 
+        success: true, 
+        settings: updatedSettings,
+        message: "活动设置已更新"
+      });
+    } catch (error) {
+      console.error('更新活动设置失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "更新活动设置失败" 
+      });
+    }
+  });
+
   // 充值相关API
   app.post('/api/recharge/generate-amount', isAuthenticated, async (req: any, res) => {
     try {
