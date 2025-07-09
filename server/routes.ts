@@ -75,22 +75,15 @@ const isAdminAuthenticated = isAdmin;
 export async function registerRoutes(app: Express): Promise<Server> {
   // CORS配置 - 支持生产环境
   app.use((req, res, next) => {
-    // 允许的域名列表
-    const allowedOrigins = [
-      'http://localhost:5000',
-      'http://localhost:5173',
-      process.env.REPLIT_DEV_DOMAIN,
-      process.env.REPLIT_DOMAINS?.split(',')[0]
-    ].filter(Boolean);
-    
     const origin = req.headers.origin;
-    if (origin && (allowedOrigins.includes(origin) || origin.includes('.replit.app'))) {
+    
+    // 在生产环境中允许所有 .replit.app 域名
+    if (origin && (origin.includes('.replit.app') || origin.includes('localhost'))) {
       res.header('Access-Control-Allow-Origin', origin);
       res.header('Access-Control-Allow-Credentials', 'true');
+      res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+      res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
     }
-    
-    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
     
     if (req.method === 'OPTIONS') {
       return res.sendStatus(200);
@@ -114,10 +107,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      secure: isProduction, // HTTPS only in production
+      secure: isProduction, // 生产环境使用HTTPS
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: isProduction ? 'none' : 'lax' // 允许跨域cookie
+      sameSite: isProduction ? 'none' : 'lax', // 生产环境允许跨域
+      domain: isProduction ? '.replit.app' : undefined // 设置域名以支持子域名
     }
   }));
 
@@ -278,6 +272,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // 管理员登录
   app.post('/api/admin/login', async (req, res) => {
+    console.log('管理员登录请求:', { 
+      body: req.body,
+      headers: req.headers,
+      sessionID: req.sessionID,
+      session: req.session
+    });
+    
     const { username, password } = req.body;
     
     // 管理员账号验证
@@ -296,10 +297,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const adminToken = 'admin_' + generateToken();
     req.session.adminToken = adminToken;
     
-    res.json({ 
-      message: '管理员登录成功',
-      isAdmin: true,
-      token: adminToken // 返回令牌供前端存储
+    // 保存会话
+    req.session.save((err) => {
+      if (err) {
+        console.error('保存会话失败:', err);
+        return res.status(500).json({ message: '登录失败' });
+      }
+      
+      console.log('管理员登录成功，会话已保存:', {
+        sessionID: req.sessionID,
+        isAdmin: req.session.isAdmin,
+        adminToken: adminToken
+      });
+      
+      res.json({ 
+        message: '管理员登录成功',
+        isAdmin: true,
+        token: adminToken // 返回令牌供前端存储
+      });
     });
   });
 
@@ -314,7 +329,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // 检查管理员状态
   app.get('/api/admin/check', (req, res) => {
+    console.log('检查管理员状态:', {
+      sessionID: req.sessionID,
+      session: req.session,
+      headers: req.headers,
+      isAdmin: req.session?.isAdmin
+    });
+    
+    // 检查会话或令牌
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    
     if (req.session && req.session.isAdmin) {
+      res.json({ isAdmin: true });
+    } else if (token && token.startsWith('admin_') && req.session && req.session.adminToken === token) {
       res.json({ isAdmin: true });
     } else {
       res.status(401).json({ message: '未登录' });
