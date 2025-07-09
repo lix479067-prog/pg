@@ -128,21 +128,27 @@ export default function PersonalCenter() {
   const platformBalance = parseFloat(user.balance);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-0">
       {/* 账户信息卡片 */}
-      <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-300">
+      <Card className="bg-transparent/20 backdrop-blur-sm border-amber-400/30 shadow-lg">
         <CardHeader>
-          <CardTitle className="text-amber-900">账户信息</CardTitle>
+          <CardTitle className="text-amber-400 font-bold" style={{
+            textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
+          }}>账户信息</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <Label className="text-amber-700">用户名</Label>
-              <p className="text-lg font-semibold text-amber-900">{user.username}</p>
+              <Label className="text-amber-300 font-medium">用户名</Label>
+              <p className="text-lg font-semibold text-white" style={{
+                textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+              }}>{user.username}</p>
             </div>
             <div>
-              <Label className="text-amber-700">注册时间</Label>
-              <p className="text-lg text-amber-800">
+              <Label className="text-amber-300 font-medium">注册时间</Label>
+              <p className="text-lg text-amber-200" style={{
+                textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+              }}>
                 {new Date(user.createdAt).toLocaleDateString('zh-CN')}
               </p>
             </div>
@@ -151,24 +157,30 @@ export default function PersonalCenter() {
       </Card>
 
       {/* 余额信息卡片 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-300">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+        <Card className="bg-transparent/20 backdrop-blur-sm border-amber-400/30 shadow-lg rounded-r-none md:rounded-r-none">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-green-900 flex items-center gap-2">
+            <CardTitle className="text-amber-400 font-bold flex items-center gap-2" style={{
+              textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
+            }}>
               <Wallet className="w-5 h-5" />
               平台余额
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-green-900">
+            <p className="text-3xl font-bold text-white" style={{
+              textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,255,255,0.3)'
+            }}>
               ¥{platformBalance.toFixed(2)}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-300">
+        <Card className="bg-transparent/20 backdrop-blur-sm border-amber-400/30 shadow-lg rounded-l-none md:rounded-l-none border-l-0">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-blue-900 flex items-center gap-2">
+            <CardTitle className="text-amber-400 font-bold flex items-center gap-2" style={{
+              textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
+            }}>
               <GamepadIcon className="w-5 h-5" />
               PG游戏余额
             </CardTitle>
@@ -177,6 +189,7 @@ export default function PersonalCenter() {
               variant="ghost"
               onClick={() => refetchGameBalance()}
               disabled={gameBalanceLoading}
+              className="text-amber-300 hover:text-amber-100 hover:bg-amber-400/20"
             >
               {gameBalanceLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -186,12 +199,18 @@ export default function PersonalCenter() {
             </Button>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-blue-900">
+            <p className="text-3xl font-bold text-white" style={{
+              textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,255,255,0.3)'
+            }}>
               ¥{gameBalance.toFixed(2)}
             </p>
             <Button
-              className="mt-4 w-full"
+              className="mt-4 w-full bg-amber-600 hover:bg-amber-700 text-white font-bold border-0"
               onClick={() => setShowTransferDialog(true)}
+              style={{
+                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+              }}
             >
               <ArrowRightLeft className="w-4 h-4 mr-2" />
               余额转账
@@ -201,18 +220,20 @@ export default function PersonalCenter() {
       </div>
 
       {/* 游戏记录 */}
-      <Card>
+      <Card className="bg-transparent/20 backdrop-blur-sm border-amber-400/30 shadow-lg">
         <CardHeader
           className="cursor-pointer"
           onClick={() => setShowTransactions(!showTransactions)}
         >
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="w-5 h-5" />
-              最近交易记录
+              <History className="w-5 h-5 text-amber-400" />
+              <span className="text-amber-400 font-bold" style={{
+                textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
+              }}>最近交易记录</span>
             </div>
             <ChevronDown
-              className={`w-5 h-5 transition-transform ${
+              className={`w-5 h-5 text-amber-400 transition-transform ${
                 showTransactions ? 'rotate-180' : ''
               }`}
             />
@@ -222,29 +243,37 @@ export default function PersonalCenter() {
           <CardContent>
           {historyLoading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
+              <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
             </div>
           ) : transactionData?.transactions?.length > 0 ? (
             <div className="space-y-3">
               {transactionData.transactions.map((record: any) => (
                 <div
                   key={record.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-black/30 rounded-lg border border-amber-400/20"
                 >
                   <div className="flex-1">
-                    <p className="font-medium">{record.description || record.type}</p>
-                    <p className="text-sm text-gray-600">
+                    <p className="font-medium text-white" style={{
+                      textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+                    }}>{record.description || record.type}</p>
+                    <p className="text-sm text-amber-200" style={{
+                      textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+                    }}>
                       {new Date(record.createdAt).toLocaleString('zh-CN')}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className={`font-medium ${
-                      parseFloat(record.amount) > 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
+                      parseFloat(record.amount) > 0 ? 'text-green-400' : 'text-red-400'
+                    }`} style={{
+                      textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+                    }}>
                       {parseFloat(record.amount) > 0 ? '+' : ''}
                       ¥{Math.abs(parseFloat(record.amount)).toFixed(2)}
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-amber-200" style={{
+                      textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+                    }}>
                       余额: ¥{parseFloat(record.balanceAfter).toFixed(2)}
                     </p>
                   </div>
@@ -252,7 +281,9 @@ export default function PersonalCenter() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-amber-300" style={{
+              textShadow: '0 1px 2px rgba(0,0,0,0.8)'
+            }}>
               暂无交易记录
             </div>
           )}
