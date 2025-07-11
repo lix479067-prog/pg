@@ -72,7 +72,7 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
                   }
                 `}
                 style={{
-                  backgroundImage: 'url(/attached_assets/花瓣素材_矢量金色按钮免抠元素_193294574_1751730937499.png)',
+                  backgroundImage: 'url(/attached_assets/golden_button_compressed.png)',
                   backgroundSize: '120% 120%',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',

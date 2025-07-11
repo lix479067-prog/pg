@@ -106,7 +106,7 @@ export default function Home() {
             className="relative rounded-lg overflow-hidden text-center shadow-lg shadow-amber-400/30"
             style={{
               minHeight: '400px',
-              backgroundImage: 'url(/attached_assets/d7ed4a0133e329afdb7bc8a11884e446ddc9257b16d45e-4HnJH9_1752208068431.png)',
+              backgroundImage: 'url(/attached_assets/couple_bg_compressed.jpg)',
               backgroundPosition: 'center',
               backgroundSize: 'cover',
               backgroundRepeat: 'no-repeat'
