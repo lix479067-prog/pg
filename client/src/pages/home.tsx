@@ -131,7 +131,7 @@ export default function Home() {
 
         {currentSection === 'activity' && (
           <div className="w-full">
-            {activitySettings.isActive && (activitySettings.image1Url || activitySettings.image2Url || activitySettings.image3Url) ? (
+            {activitySettings.isActive && (activitySettings.image1Url || activitySettings.image2Url || activitySettings.image3Url) && (
               <div className="space-y-4">
                 {/* 显示活动图片 */}
                 {activitySettings.image1Url && (
@@ -181,37 +181,6 @@ export default function Home() {
                     />
                   </div>
                 )}
-                
-
-              </div>
-            ) : (
-              /* 默认显示（当没有活动或活动未启用时） */
-              <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30">
-                <div className="text-6xl mb-6">🎯</div>
-                <h3 
-                  className="text-2xl font-bold mb-4"
-                  style={{
-                    color: '#F59E0B',
-                    textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
-                    fontWeight: '900',
-                    letterSpacing: '1.5px'
-                  }}
-                >
-                  活动中心
-                </h3>
-                <p className="text-amber-700 text-lg mb-6 font-medium">
-                  精彩活动即将推出<br/>
-                  敬请期待更多惊喜
-                </p>
-                <div 
-                  className="rounded-lg p-4 inline-block"
-                  style={{
-                    background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                    boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
-                  }}
-                >
-                  <span className="text-white font-bold text-shadow">敬请期待</span>
-                </div>
               </div>
             )}
           </div>
