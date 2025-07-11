@@ -153,7 +153,7 @@ export default function Header() {
     <header className="bg-transparent backdrop-blur-none border-b-2 border-amber-500/30 h-20 flex items-center px-4 lg:px-6 shadow-lg">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
         {/* Logo Section */}
-        <div className="flex items-center ml-2 lg:ml-4">
+        <div className="flex items-center ml-4 lg:ml-8">
           <img 
             src="/attached_assets/5a7b52531cdf5b23c2a2f9f2af61c7967875680b5483c-E4E4yV_fw658webp_1752207744071.webp"
             alt="大富豪"
