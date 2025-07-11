@@ -153,10 +153,12 @@ export default function Header() {
     <header className="bg-transparent backdrop-blur-none border-b-2 border-amber-500/30 h-20 flex items-center px-4 lg:px-6 shadow-lg">
       <div className="flex items-center justify-between w-full max-w-7xl mx-auto">
         {/* Logo Section */}
-        <div className="flex items-center">
-          <div className="w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-amber-500 to-amber-600 border-2 border-amber-400 flex items-center justify-center text-white font-bold text-lg lg:text-xl rounded shadow-lg">
-            <span className="text-yellow-200">⚓</span>
-          </div>
+        <div className="flex items-center ml-2 lg:ml-4">
+          <img 
+            src="/attached_assets/5a7b52531cdf5b23c2a2f9f2af61c7967875680b5483c-E4E4yV_fw658webp_1752207744071.webp"
+            alt="大富豪"
+            className="w-16 h-16 lg:w-20 lg:h-20 object-contain drop-shadow-lg"
+          />
           <div className="ml-3 lg:ml-4">
             <h1 
               className="text-lg lg:text-2xl font-bold"
