@@ -171,6 +171,7 @@ export const rechargeSettings = pgTable("recharge_settings", {
   id: serial("id").primaryKey(),
   rechargeContent: text("recharge_content"), // 充值内容描述
   trc20Address: varchar("trc20_address", { length: 500 }), // TRC20 USDT地址
+  isRechargeEnabled: boolean("is_recharge_enabled").notNull().default(true), // 充值开关
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 

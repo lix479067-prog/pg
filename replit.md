@@ -89,6 +89,7 @@ Next steps for integration:
 
 ```
 Changelog:
+- January 11, 2025. Recharge Toggle Implementation - Successfully implemented recharge enable/disable functionality with new database field `is_recharge_enabled` in recharge_settings table. Admin can now control recharge availability through systems settings with elegant toggle switch UI. When disabled, users see "充值通道暂不可用，请联系在线客服或者您的游戏经理充值" warning message and cannot access recharge functionality. Server-side validation prevents recharge submissions when disabled.
 - January 9, 2025. Agent System Implementation - Successfully implemented complete agent/proxy system with agent registration, login, team management, and invite code functionality. Created agents table with proper database schema. Agent team members are correctly linked via invite codes and agent_id. Test agent created: username 'agent001' with invite code 'EXBY9Q'
 - January 9, 2025. Admin Password Update - Changed admin panel password from 'casino888' to '123456' per user preference
 - January 9, 2025. Deployment IP Whitelist Issue - Identified that game balance queries fail in production due to IP whitelist restrictions, development environment works normally, solution is to add deployment server IP to game API whitelist

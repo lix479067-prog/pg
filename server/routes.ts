@@ -864,7 +864,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const settings = await storage.getRechargeSettings();
       const defaultSettings = {
         rechargeContent: '',
-        trc20Address: ''
+        trc20Address: '',
+        isRechargeEnabled: true
       };
       
       res.json({ 
@@ -882,11 +883,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/settings/recharge', isAdmin, async (req: any, res) => {
     try {
-      const { rechargeContent, trc20Address } = req.body;
+      const { rechargeContent, trc20Address, isRechargeEnabled } = req.body;
       
       const updatedSettings = await storage.updateRechargeSettings({
         rechargeContent,
-        trc20Address
+        trc20Address,
+        isRechargeEnabled
       });
       
       res.json({ 
@@ -1044,6 +1046,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ 
           success: false, 
           message: "无效的充值金额" 
+        });
+      }
+      
+      // 检查充值是否开启
+      const settings = await storage.getRechargeSettings();
+      if (!settings || !settings.isRechargeEnabled) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "充值通道暂不可用，请联系在线客服或者您的游戏经理充值",
+          disabled: true
         });
       }
       

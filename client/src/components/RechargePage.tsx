@@ -134,38 +134,48 @@ export default function RechargePage() {
             {rechargeSettings?.settings?.rechargeContent || '请输入充值金额，系统将为您生成专属充值地址'}
           </div>
 
-          <div className="max-w-md mx-auto space-y-4">
-            <div>
-              <Label className="text-lg">充值金额 (USDT)</Label>
-              <Input
-                type="number"
-                placeholder="请输入充值金额"
-                value={rechargeAmount}
-                onChange={(e) => handleAmountChange(e.target.value)}
-                className="text-lg"
-              />
-            </div>
-
-            {finalAmount && (
-              <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-4">
-                <p className="text-sm text-amber-700 mb-1">实际充值金额：</p>
-                <p className="text-2xl font-bold text-amber-800">{finalAmount} USDT</p>
-                <p className="text-xs text-amber-600 mt-2">* 请按照此金额转账，以便系统自动识别</p>
+          {rechargeSettings?.settings?.isRechargeEnabled === false ? (
+            <div className="max-w-md mx-auto">
+              <div className="bg-red-50 border-2 border-red-300 rounded-lg p-6 text-center">
+                <div className="text-4xl mb-4">⚠️</div>
+                <p className="text-lg text-red-700 font-medium mb-2">充值通道暂不可用</p>
+                <p className="text-sm text-red-600">请联系在线客服或者您的游戏经理充值</p>
               </div>
-            )}
+            </div>
+          ) : (
+            <div className="max-w-md mx-auto space-y-4">
+              <div>
+                <Label className="text-lg">充值金额 (USDT)</Label>
+                <Input
+                  type="number"
+                  placeholder="请输入充值金额"
+                  value={rechargeAmount}
+                  onChange={(e) => handleAmountChange(e.target.value)}
+                  className="text-lg"
+                />
+              </div>
 
-            <Button
-              onClick={handleRecharge}
-              disabled={!rechargeAmount || !finalAmount}
-              className="w-full text-lg py-6"
-              style={{
-                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
-              }}
-            >
-              生成充值信息
-            </Button>
-          </div>
+              {finalAmount && (
+                <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-4">
+                  <p className="text-sm text-amber-700 mb-1">实际充值金额：</p>
+                  <p className="text-2xl font-bold text-amber-800">{finalAmount} USDT</p>
+                  <p className="text-xs text-amber-600 mt-2">* 请按照此金额转账，以便系统自动识别</p>
+                </div>
+              )}
+
+              <Button
+                onClick={handleRecharge}
+                disabled={!rechargeAmount || !finalAmount}
+                className="w-full text-lg py-6"
+                style={{
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                  boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+                }}
+              >
+                生成充值信息
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-6">

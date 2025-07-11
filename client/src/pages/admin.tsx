@@ -316,6 +316,7 @@ export default function AdminPanel() {
   // 充值设置状态
   const [rechargeContent, setRechargeContent] = useState("");
   const [trc20Address, setTrc20Address] = useState("");
+  const [isRechargeEnabled, setIsRechargeEnabled] = useState(true);
   
   // 活动设置状态
   const [activityImage1Url, setActivityImage1Url] = useState("");
@@ -444,6 +445,7 @@ export default function AdminPanel() {
       if (data.success && data.settings) {
         setRechargeContent(data.settings.rechargeContent || "");
         setTrc20Address(data.settings.trc20Address || "");
+        setIsRechargeEnabled(data.settings.isRechargeEnabled !== false);
       }
     } catch (error) {
       console.error("加载充值设置失败:", error);
@@ -455,7 +457,8 @@ export default function AdminPanel() {
     try {
       const res = await apiRequest("POST", "/api/admin/settings/recharge", {
         rechargeContent,
-        trc20Address
+        trc20Address,
+        isRechargeEnabled
       });
       const data = await res.json();
       if (data.success) {
@@ -1110,6 +1113,25 @@ export default function AdminPanel() {
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label className="text-base">充值功能开关</Label>
+                            <p className="text-sm text-gray-600">
+                              {isRechargeEnabled ? "充值功能已开启" : "充值功能已关闭，用户将看到暂不可用提示"}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input 
+                                type="checkbox" 
+                                checked={isRechargeEnabled}
+                                onChange={(e) => setIsRechargeEnabled(e.target.checked)}
+                                className="sr-only peer"
+                              />
+                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                          </div>
+                        </div>
                         <div>
                           <Label>充值内容</Label>
                           <textarea 
