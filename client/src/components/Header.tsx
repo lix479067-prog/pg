@@ -167,7 +167,7 @@ export default function Header() {
                 letterSpacing: '0.8px'
               }}
             >
-              大富豪电子娱乐城
+              {t.app.title}
             </h1>
           </div>
         </div>

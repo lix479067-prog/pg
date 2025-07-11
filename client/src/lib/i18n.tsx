@@ -5,6 +5,11 @@ export type Language = 'zh' | 'th';
 
 // 翻译内容类型
 export interface Translations {
+  // 应用信息
+  app: {
+    title: string;
+  };
+  
   // 通用
   common: {
     confirm: string;
@@ -198,6 +203,10 @@ export interface Translations {
 
 // 中文翻译
 const zhTranslations: Translations = {
+  app: {
+    title: '大富豪电子娱乐城',
+  },
+  
   common: {
     confirm: '确认',
     cancel: '取消',
@@ -382,6 +391,10 @@ const zhTranslations: Translations = {
 
 // 泰语翻译
 const thTranslations: Translations = {
+  app: {
+    title: 'คาสิโนออนไลน์มหาเศรษฐี',
+  },
+  
   common: {
     confirm: 'ยืนยัน',
     cancel: 'ยกเลิก',
