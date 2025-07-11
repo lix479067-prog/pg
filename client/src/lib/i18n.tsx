@@ -241,6 +241,7 @@ const zhTranslations: Translations = {
     view: '查看',
     details: '详情',
     refreshing: '刷新中',
+    refresh: '刷新',
     currency: '¥',
   },
   
@@ -429,6 +430,7 @@ const thTranslations: Translations = {
     view: 'ดู',
     details: 'รายละเอียด',
     refreshing: 'กำลังรีเฟรช',
+    refresh: 'รีเฟรช',
     currency: '฿',
   },
   

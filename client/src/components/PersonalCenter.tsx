@@ -74,7 +74,7 @@ export default function PersonalCenter() {
       setShowTransferDialog(false);
       setTransferAmount('');
       // 刷新余额
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       refetchGameBalance();
     },
     onError: (error: Error) => {
@@ -100,7 +100,7 @@ export default function PersonalCenter() {
       setShowTransferDialog(false);
       setTransferAmount('');
       // 刷新余额
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       refetchGameBalance();
     },
     onError: (error: Error) => {
@@ -345,7 +345,7 @@ export default function PersonalCenter() {
               {gameBalanceLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                t.common.refreshing
+                t.common.refresh
               )}
             </Button>
           </CardHeader>
