@@ -52,7 +52,7 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
 
       {/* 滑动侧边栏 */}
       <aside className={`
-        fixed top-0 left-0 h-full w-64 bg-black/80 backdrop-blur-sm z-50 
+        fixed top-0 left-0 h-full w-48 bg-black/80 backdrop-blur-sm z-50 
         transform transition-transform duration-300 ease-in-out
         ${isExpanded ? 'translate-x-0' : '-translate-x-full'}
       `}>
