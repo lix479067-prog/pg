@@ -46,7 +46,8 @@ export function AgentManagement() {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('获取代理列表失败');
-      return response.json();
+      const data = await response.json();
+      return data.agents || [];
     }
   });
 
