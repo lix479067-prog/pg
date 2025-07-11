@@ -1,8 +1,8 @@
 module.exports = {
   apps: [{
     name: 'casino',
-    script: './server/index.js',
-    cwd: 'D:/wwwroot/dfh123.xyz',
+    script: 'server/index.js',
+    cwd: './',
     instances: 1,
     autorestart: true,
     watch: false,
