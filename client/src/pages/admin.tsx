@@ -10,9 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
-import { RechargeOrdersTable } from '@/components/RechargeOrdersTable';
 import { WithdrawOrdersTable } from '@/components/WithdrawOrdersTable';
-import { PendingRechargeTable } from '@/components/PendingRechargeTable';
 import { AgentManagement } from '@/components/AgentManagement';
 
 // 管理后台页面
@@ -69,138 +67,6 @@ export default function AdminPanel() {
         variant: 'destructive'
       });
     }
-  };
-  
-  // RechargeOrdersTable component
-  const RechargeOrdersTable = ({ search, period }: { search: string; period: string }) => {
-    const { data: ordersData, isLoading } = useQuery({
-      queryKey: ['/api/admin/recharge-orders', search, period],
-      queryFn: async () => {
-        const params = new URLSearchParams({
-          ...(search && { search }),
-          period
-        });
-        const response = await fetch(`/api/admin/recharge-orders?${params}`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('adminToken')}`
-          },
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('Failed to fetch orders');
-        return response.json();
-      }
-    });
-
-    if (isLoading) {
-      return <div className="text-center py-4">加载中...</div>;
-    }
-
-    const orders = ordersData?.orders || [];
-
-    return (
-      <div className="rounded-md border">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b bg-gray-50">
-              <th className="text-left p-2">订单ID</th>
-              <th className="text-left p-2">用户名</th>
-              <th className="text-left p-2">原始金额</th>
-              <th className="text-left p-2">实际金额</th>
-              <th className="text-left p-2">状态</th>
-              <th className="text-left p-2">TRC20地址</th>
-              <th className="text-left p-2">交易哈希</th>
-              <th className="text-left p-2">创建时间</th>
-              <th className="text-left p-2">确认时间</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="text-center py-4 text-gray-500">
-                  暂无充值订单
-                </td>
-              </tr>
-            ) : (
-              orders.map((order: any) => (
-                <tr key={`${order.type}-${order.id}`} className="border-b hover:bg-gray-50">
-                  <td className="p-2">{order.id}</td>
-                  <td className="p-2">{order.username}</td>
-                  <td className="p-2">¥{order.originalAmount}</td>
-                  <td className="p-2 font-semibold">¥{order.finalAmount}</td>
-                  <td className="p-2">
-                    <span className={`px-2 py-1 rounded-full text-xs ${
-                      order.status === 'pending' 
-                        ? 'bg-yellow-100 text-yellow-800' 
-                        : order.status === 'confirmed' || order.status === 'completed'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {order.status === 'pending' ? '待确认' : 
-                       order.status === 'confirmed' ? '已确认' :
-                       order.status === 'completed' ? '已完成' : order.status}
-                    </span>
-                  </td>
-                  <td className="p-2">
-                    {order.trc20Address ? (
-                      <span className="text-xs font-mono" title={order.trc20Address}>
-                        {order.trc20Address.slice(0, 6)}...{order.trc20Address.slice(-4)}
-                      </span>
-                    ) : (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </td>
-                  <td className="p-2">
-                    {order.transactionHash ? (
-                      <div className="flex items-center gap-2">
-                        <span 
-                          className="text-xs font-mono cursor-pointer hover:text-blue-600" 
-                          title={order.transactionHash}
-                          onClick={() => {
-                            navigator.clipboard.writeText(order.transactionHash);
-                            toast({ 
-                              title: "复制成功",
-                              description: "交易哈希已复制到剪贴板"
-                            });
-                          }}
-                        >
-                          ...{order.transactionHash.slice(-8)}
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6 w-6 p-0"
-                          onClick={() => {
-                            navigator.clipboard.writeText(order.transactionHash);
-                            toast({ 
-                              title: "复制成功",
-                              description: "交易哈希已复制到剪贴板"
-                            });
-                          }}
-                        >
-                          <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    ) : order.isManualConfirm ? (
-                      <span className="text-gray-400 text-xs">MANUAL_CONFIRM</span>
-                    ) : (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </td>
-                  <td className="p-2 text-sm">
-                    {new Date(order.createdAt).toLocaleString('zh-CN')}
-                  </td>
-                  <td className="p-2 text-sm">
-                    {order.confirmedAt ? new Date(order.confirmedAt).toLocaleString('zh-CN') : '-'}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    );
   };
   
   // WithdrawOrdersTable component
@@ -687,10 +553,9 @@ export default function AdminPanel() {
         </div>
 
         <Tabs defaultValue="users" className="w-full">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="users">用户管理</TabsTrigger>
-            <TabsTrigger value="recharge-orders">充值订单</TabsTrigger>
-            <TabsTrigger value="pending-recharge">待确认充值</TabsTrigger>
+            <TabsTrigger value="recharge-orders">充值记录</TabsTrigger>
             <TabsTrigger value="withdraw-orders">提现管理</TabsTrigger>
             <TabsTrigger value="finance">财务管理</TabsTrigger>
             <TabsTrigger value="agents">代理管理</TabsTrigger>
@@ -794,16 +659,16 @@ export default function AdminPanel() {
           <TabsContent value="recharge-orders">
             <Card>
               <CardHeader>
-                <CardTitle>充值订单管理</CardTitle>
-                <CardDescription>查看所有充值订单的详细信息</CardDescription>
+                <CardTitle>充值记录</CardTitle>
+                <CardDescription>查看所有历史充值记录</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex gap-4">
                     <div className="flex-1">
-                      <Label>搜索订单</Label>
+                      <Label>搜索用户</Label>
                       <Input
-                        placeholder="用户名/交易哈希/金额..."
+                        placeholder="输入用户名搜索..."
                         value={orderSearchQuery}
                         onChange={(e) => setOrderSearchQuery(e.target.value)}
                       />
@@ -823,24 +688,97 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  {/* 充值订单表格 */}
-                  <RechargeOrdersTable 
-                    search={orderSearchQuery} 
-                    period={orderTimePeriod} 
-                  />
+                  {/* 充值记录表格 */}
+                  <div className="border rounded-lg overflow-hidden">
+                    <table className="w-full">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-4 py-2 text-left">用户名</th>
+                          <th className="px-4 py-2 text-right">充值金额</th>
+                          <th className="px-4 py-2 text-center">支付方式</th>
+                          <th className="px-4 py-2 text-center">充值时间</th>
+                          <th className="px-4 py-2 text-center">操作员</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {financeStats?.recharge?.records?.filter((record: any) => {
+                          const matchesSearch = !orderSearchQuery || 
+                            record.username.toLowerCase().includes(orderSearchQuery.toLowerCase());
+                          
+                          if (!matchesSearch) return false;
+                          
+                          const recordDate = new Date(record.createdAt);
+                          const now = new Date();
+                          
+                          switch(orderTimePeriod) {
+                            case 'today':
+                              return recordDate.toDateString() === now.toDateString();
+                            case 'week':
+                              const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                              return recordDate >= weekAgo;
+                            case 'month':
+                              const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                              return recordDate >= monthAgo;
+                            default:
+                              return true;
+                          }
+                        })?.map((record: any) => (
+                          <tr key={record.id} className="border-b hover:bg-gray-50">
+                            <td className="px-4 py-2 font-medium">{record.username}</td>
+                            <td className="px-4 py-2 text-right text-green-600 font-medium">
+                              ¥{record.amount}
+                            </td>
+                            <td className="px-4 py-2 text-center">
+                              <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                                {record.paymentMethod || '管理员手动'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2 text-center text-sm text-gray-600">
+                              {new Date(record.createdAt).toLocaleDateString('zh-CN')} {new Date(record.createdAt).toLocaleTimeString('zh-CN')}
+                            </td>
+                            <td className="px-4 py-2 text-center text-sm text-gray-600">
+                              管理员
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    
+                    {(!financeStats?.recharge?.records || financeStats.recharge.records.length === 0) && (
+                      <div className="text-center py-8 text-gray-500">
+                        暂无充值记录
+                      </div>
+                    )}
+                    
+                    {financeStats?.recharge?.records?.length > 0 && 
+                     financeStats.recharge.records.filter((record: any) => {
+                       const matchesSearch = !orderSearchQuery || 
+                         record.username.toLowerCase().includes(orderSearchQuery.toLowerCase());
+                       
+                       if (!matchesSearch) return false;
+                       
+                       const recordDate = new Date(record.createdAt);
+                       const now = new Date();
+                       
+                       switch(orderTimePeriod) {
+                         case 'today':
+                           return recordDate.toDateString() === now.toDateString();
+                         case 'week':
+                           const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                           return recordDate >= weekAgo;
+                         case 'month':
+                           const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                           return recordDate >= monthAgo;
+                         default:
+                           return true;
+                       }
+                     }).length === 0 && (
+                      <div className="text-center py-8 text-gray-500">
+                        没有找到符合条件的记录
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="pending-recharge">
-            <Card>
-              <CardHeader>
-                <CardTitle>待确认充值</CardTitle>
-                <CardDescription>处理等待确认的充值订单</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <PendingRechargeTable />
               </CardContent>
             </Card>
           </TabsContent>
