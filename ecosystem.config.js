@@ -10,8 +10,8 @@ module.exports = {
     env: {
       NODE_ENV: 'production',
       PORT: 5000,
-      DATABASE_URL: 'postgresql://postgres:Pg@123456@localhost:5432/casino_db',
-      PGDATABASE: 'casino_db',
+      DATABASE_URL: 'postgresql://postgres:Pg@123456@localhost:5432/dfh123',
+      PGDATABASE: 'dfh123',
       PGHOST: 'localhost',
       PGPASSWORD: 'Pg@123456',
       PGPORT: '5432',
