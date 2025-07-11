@@ -214,7 +214,7 @@ export default function AgentDashboard() {
     if (!agent) return;
     
     const baseUrl = window.location.origin;
-    const inviteLink = `${baseUrl}/register?code=${agent.inviteCode}`;
+    const inviteLink = `${baseUrl}/?code=${agent.inviteCode}`;
     
     navigator.clipboard.writeText(inviteLink).then(() => {
       toast({

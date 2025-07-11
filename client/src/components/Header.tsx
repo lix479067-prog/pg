@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,18 @@ export default function Header() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { t, language, setLanguage } = useI18n();
+  
+  // 检查URL参数中的邀请码
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteCode = urlParams.get('code');
+    if (inviteCode) {
+      setRegisterForm(prev => ({ ...prev, inviteCode }));
+      setRegisterOpen(true);
+      // 清除URL参数，避免刷新时重复打开
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   // Get current user
   const { data: user, isLoading } = useQuery<User>({
