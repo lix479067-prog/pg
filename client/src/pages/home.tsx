@@ -9,12 +9,14 @@ import { useGameState } from "@/contexts/GameContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
   const [currentSection, setCurrentSection] = useState("pg");
   const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const { t } = useI18n();
   
   // 客服设置状态
   const [customerServiceSettings, setCustomerServiceSettings] = useState({
@@ -69,10 +71,10 @@ export default function Home() {
     
     if (requiresAuth.includes(section) && !isAuthenticated) {
       console.log("Access denied, showing login prompt");
-      alert("请先登录 - 访问此功能需要先注册登录账号");
+      alert(`${t.auth.loginTitle} - ${t.auth.loginTitle}`);
       toast({
-        title: "请先登录",
-        description: "访问此功能需要先注册登录账号",
+        title: t.auth.loginTitle,
+        description: t.auth.loginTitle,
         variant: "destructive",
       });
       return;
@@ -111,11 +113,11 @@ export default function Home() {
                 letterSpacing: '1.5px'
               }}
             >
-              开发中 尽情期待
+              {t.activity.comingSoon}
             </h3>
             <p className="text-amber-700 text-lg mb-6 font-medium">
-              AG平台经典游戏正在精心开发中<br/>
-              敬请期待更多精彩内容
+              {t.activity.comingSoon}<br/>
+              {t.activity.comingSoon}
             </p>
             <div 
               className="rounded-lg p-4 inline-block"
@@ -124,7 +126,7 @@ export default function Home() {
                 boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
               }}
             >
-              <span className="text-white font-bold text-shadow">即将上线</span>
+              <span className="text-white font-bold text-shadow">{t.activity.comingSoon}</span>
             </div>
           </div>
         )}
@@ -138,7 +140,7 @@ export default function Home() {
                   <div className="relative w-full">
                     <img 
                       src={activitySettings.image1Url} 
-                      alt="活动图片1" 
+                      alt={`${t.activity.activityCenter}1`} 
                       className="w-full h-auto"
                       style={{ 
                         maxWidth: '100%',
@@ -154,7 +156,7 @@ export default function Home() {
                   <div className="relative w-full">
                     <img 
                       src={activitySettings.image2Url} 
-                      alt="活动图片2" 
+                      alt={`${t.activity.activityCenter}2`} 
                       className="w-full h-auto"
                       style={{ 
                         maxWidth: '100%',
@@ -170,7 +172,7 @@ export default function Home() {
                   <div className="relative w-full">
                     <img 
                       src={activitySettings.image3Url} 
-                      alt="活动图片3" 
+                      alt={`${t.activity.activityCenter}3`} 
                       className="w-full h-auto"
                       style={{ 
                         maxWidth: '100%',

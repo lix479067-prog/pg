@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { useI18n } from "@/lib/i18n";
 
 interface SidebarProps {
   currentSection: string;
@@ -10,14 +11,15 @@ interface SidebarProps {
 
 export default function Sidebar({ currentSection, onSectionChange }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { t } = useI18n();
   
   const navItems = [
-    { id: 'ag', label: 'AG游戏' },
-    { id: 'pg', label: 'PG游戏' },
-    { id: 'activity', label: '活动' },
-    { id: 'coins', label: '充值' },
-    { id: 'profile', label: '个人中心' },
-    { id: 'service', label: '客服' },
+    { id: 'ag', label: 'AG' + t.nav.games },
+    { id: 'pg', label: 'PG' + t.nav.games },
+    { id: 'activity', label: t.nav.activity },
+    { id: 'coins', label: t.nav.recharge },
+    { id: 'profile', label: t.nav.profile },
+    { id: 'service', label: t.nav.customerService },
   ];
 
   const handleSectionChange = (section: string) => {

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,10 +11,12 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowRightLeft, Loader2, Wallet, GamepadIcon, History, ChevronDown } from 'lucide-react';
+import { useI18n, languageOptions, Language } from '@/lib/i18n';
 
 export default function PersonalCenter() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t, language, setLanguage } = useI18n();
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [transferAmount, setTransferAmount] = useState('');
   const [transferMode, setTransferMode] = useState<'deposit' | 'withdraw'>('deposit');
@@ -65,8 +68,8 @@ export default function PersonalCenter() {
     },
     onSuccess: (data) => {
       toast({
-        title: '转入成功',
-        description: `成功转入 ¥${transferAmount} 到游戏账户`,
+        title: t.messages.operationSuccess,
+        description: `${t.profile.transferSuccess} ${t.common.currency}${transferAmount}`,
       });
       setShowTransferDialog(false);
       setTransferAmount('');
@@ -76,7 +79,7 @@ export default function PersonalCenter() {
     },
     onError: (error: Error) => {
       toast({
-        title: '转入失败',
+        title: t.profile.transferFailed,
         description: error.message,
         variant: 'destructive',
       });
@@ -91,8 +94,8 @@ export default function PersonalCenter() {
     },
     onSuccess: (data) => {
       toast({
-        title: '提取成功',
-        description: `成功提取 ¥${data.withdrawAmount} 到平台账户`,
+        title: t.messages.operationSuccess,
+        description: `${t.profile.transferSuccess} ${t.common.currency}${data.withdrawAmount}`,
       });
       setShowTransferDialog(false);
       setTransferAmount('');
@@ -102,7 +105,7 @@ export default function PersonalCenter() {
     },
     onError: (error: Error) => {
       toast({
-        title: '提取失败',
+        title: t.profile.transferFailed,
         description: error.message,
         variant: 'destructive',
       });
@@ -123,8 +126,8 @@ export default function PersonalCenter() {
     const amount = parseFloat(transferAmount);
     if (isNaN(amount) || amount <= 0) {
       toast({
-        title: '无效金额',
-        description: '请输入有效的转账金额',
+        title: t.errors.unknownError,
+        description: t.finance.invalidBankInfo,
         variant: 'destructive',
       });
       return;
@@ -134,8 +137,8 @@ export default function PersonalCenter() {
       // 检查平台余额是否足够
       if (user && amount > parseFloat(user.balance)) {
         toast({
-          title: '余额不足',
-          description: '平台余额不足，无法转入',
+          title: t.game.balanceInsufficient,
+          description: t.game.balanceInsufficient,
           variant: 'destructive',
         });
         return;
@@ -250,7 +253,7 @@ export default function PersonalCenter() {
   };
 
   if (!user) {
-    return <div>请先登录</div>;
+    return <div>{t.auth.loginTitle}</div>;
   }
 
   const gameBalance = gameBalanceData?.balance || 0;
@@ -263,15 +266,30 @@ export default function PersonalCenter() {
         <CardHeader>
           <CardTitle className="text-amber-400 font-bold" style={{
             textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
-          }}>账户信息</CardTitle>
+          }}>{t.profile.accountInfo}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex justify-center">
+          <div className="grid grid-cols-2 gap-6">
             <div className="text-center">
-              <Label className="text-amber-300 font-medium">用户名</Label>
+              <Label className="text-amber-300 font-medium">{t.common.username}</Label>
               <p className="text-lg font-semibold text-white" style={{
                 textShadow: '0 1px 2px rgba(0,0,0,0.8)'
               }}>{user.username}</p>
+            </div>
+            <div className="text-center">
+              <Label className="text-amber-300 font-medium">{t.profile.languageSettings}</Label>
+              <Select value={language} onValueChange={(value: Language) => setLanguage(value)}>
+                <SelectTrigger className="w-full mt-1 bg-black/30 border-amber-500/30">
+                  <SelectValue placeholder={t.auth.selectLanguage} />
+                </SelectTrigger>
+                <SelectContent>
+                  {languageOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.flag} {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </CardContent>
@@ -285,14 +303,14 @@ export default function PersonalCenter() {
               textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
             }}>
               <Wallet className="w-5 h-5" />
-              平台余额
+              {t.game.platformBalance}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-white" style={{
               textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,255,255,0.3)'
             }}>
-              ¥{platformBalance.toFixed(2)}
+              {t.common.currency}{platformBalance.toFixed(2)}
             </p>
             <Button
               className="mt-4 bg-amber-600 hover:bg-amber-700 text-white font-bold border-0 text-sm px-4 py-2"
@@ -302,7 +320,7 @@ export default function PersonalCenter() {
                 boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
               }}
             >
-              提现
+              {t.finance.withdraw}
             </Button>
           </CardContent>
         </Card>
@@ -313,7 +331,7 @@ export default function PersonalCenter() {
               textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
             }}>
               <GamepadIcon className="w-5 h-5" />
-              PG游戏余额
+              {t.game.gameBalance}
             </CardTitle>
             <Button
               size="sm"
@@ -325,7 +343,7 @@ export default function PersonalCenter() {
               {gameBalanceLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                '刷新'
+                t.common.refreshing
               )}
             </Button>
           </CardHeader>
@@ -333,7 +351,7 @@ export default function PersonalCenter() {
             <p className="text-3xl font-bold text-white" style={{
               textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(255,255,255,0.3)'
             }}>
-              ¥{gameBalance.toFixed(2)}
+              {t.common.currency}{gameBalance.toFixed(2)}
             </p>
             <Button
               className="mt-4 w-full bg-amber-600 hover:bg-amber-700 text-white font-bold border-0"
@@ -344,7 +362,7 @@ export default function PersonalCenter() {
               }}
             >
               <ArrowRightLeft className="w-4 h-4 mr-2" />
-              余额转账
+              {t.profile.balanceTransfer}
             </Button>
           </CardContent>
         </Card>
@@ -361,7 +379,7 @@ export default function PersonalCenter() {
               <History className="w-5 h-5 text-amber-400" />
               <span className="text-amber-400 font-bold" style={{
                 textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
-              }}>最近交易记录</span>
+              }}>{t.profile.transactionHistory}</span>
             </div>
             <ChevronDown
               className={`w-5 h-5 text-amber-400 transition-transform ${
@@ -400,12 +418,12 @@ export default function PersonalCenter() {
                       textShadow: '0 1px 2px rgba(0,0,0,0.8)'
                     }}>
                       {parseFloat(record.amount) > 0 ? '+' : ''}
-                      ¥{Math.abs(parseFloat(record.amount)).toFixed(2)}
+                      {t.common.currency}{Math.abs(parseFloat(record.amount)).toFixed(2)}
                     </p>
                     <p className="text-sm text-amber-200" style={{
                       textShadow: '0 1px 2px rgba(0,0,0,0.8)'
                     }}>
-                      余额: ¥{parseFloat(record.balanceAfter).toFixed(2)}
+                      {t.common.balance}: {t.common.currency}{parseFloat(record.balanceAfter).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -415,7 +433,7 @@ export default function PersonalCenter() {
             <div className="text-center py-8 text-amber-300" style={{
               textShadow: '0 1px 2px rgba(0,0,0,0.8)'
             }}>
-              暂无交易记录
+              {t.errors.notFound}
             </div>
           )}
           </CardContent>
@@ -426,77 +444,77 @@ export default function PersonalCenter() {
       <Dialog open={showWithdrawDialog} onOpenChange={setShowWithdrawDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>申请提现</DialogTitle>
+            <DialogTitle>{t.finance.withdraw}</DialogTitle>
             <DialogDescription>
-              提现到您的TRC20钱包地址或银行卡
+              {t.finance.withdrawInstruction}
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>提现方式</Label>
+              <Label>{t.finance.withdrawMethod}</Label>
               <Tabs value={withdrawMethod} onValueChange={(v) => setWithdrawMethod(v as 'trc20' | 'bankCard')}>
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="trc20">TRC20钱包</TabsTrigger>
-                  <TabsTrigger value="bankCard">银行卡</TabsTrigger>
+                  <TabsTrigger value="trc20">{t.finance.trc20Address}</TabsTrigger>
+                  <TabsTrigger value="bankCard">{t.finance.bankCard}</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
 
             <div className="space-y-2">
-              <Label>提现金额</Label>
+              <Label>{t.finance.withdrawAmount}</Label>
               <Input
                 type="number"
                 step="0.01"
-                placeholder="请输入提现金额"
+                placeholder={t.finance.withdrawAmount}
                 value={withdrawAmount}
                 onChange={(e) => setWithdrawAmount(e.target.value)}
               />
               <p className="text-sm text-gray-600">
-                可提现余额: ¥{platformBalance.toFixed(2)}
+                {t.common.balance}: {t.common.currency}{platformBalance.toFixed(2)}
               </p>
             </div>
             
             {withdrawMethod === 'trc20' ? (
               <div className="space-y-2">
-                <Label>TRC20钱包地址</Label>
+                <Label>{t.finance.trc20Address}</Label>
                 <Input
                   type="text"
-                  placeholder="请输入TRC20钱包地址 (T开头)"
+                  placeholder={t.finance.trc20Address}
                   value={trc20Address}
                   onChange={(e) => setTrc20Address(e.target.value)}
                 />
                 <p className="text-sm text-gray-600">
-                  请确保地址正确，错误地址将导致资金丢失
+                  {t.finance.invalidAddress}
                 </p>
               </div>
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label>银行卡号</Label>
+                  <Label>{t.finance.bankCardNumber}</Label>
                   <Input
                     type="text"
-                    placeholder="请输入银行卡号"
+                    placeholder={t.finance.bankCardNumber}
                     value={bankCardNumber}
                     onChange={(e) => setBankCardNumber(e.target.value)}
                   />
                 </div>
                 
                 <div className="space-y-2">
-                  <Label>开户姓名</Label>
+                  <Label>{t.finance.accountName}</Label>
                   <Input
                     type="text"
-                    placeholder="请输入开户姓名"
+                    placeholder={t.finance.accountName}
                     value={bankCardName}
                     onChange={(e) => setBankCardName(e.target.value)}
                   />
                 </div>
                 
                 <div className="space-y-2">
-                  <Label>开户银行</Label>
+                  <Label>{t.finance.bankName}</Label>
                   <Input
                     type="text"
-                    placeholder="请输入开户银行名称"
+                    placeholder={t.finance.bankName}
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
                   />
@@ -512,7 +530,7 @@ export default function PersonalCenter() {
               {platformWithdrawMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
               ) : null}
-              确认提现
+              {t.common.confirm}
             </Button>
           </div>
         </DialogContent>
@@ -522,30 +540,30 @@ export default function PersonalCenter() {
       <Dialog open={showTransferDialog} onOpenChange={setShowTransferDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>余额转账</DialogTitle>
+            <DialogTitle>{t.profile.balanceTransfer}</DialogTitle>
             <DialogDescription>
-              在平台账户和PG游戏账户之间转移余额
+              {t.profile.balanceTransfer}
             </DialogDescription>
           </DialogHeader>
           
           <Tabs value={transferMode} onValueChange={(v) => setTransferMode(v as 'deposit' | 'withdraw')}>
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="deposit">转入游戏</TabsTrigger>
-              <TabsTrigger value="withdraw">提取到平台</TabsTrigger>
+              <TabsTrigger value="deposit">{t.profile.transferIn}</TabsTrigger>
+              <TabsTrigger value="withdraw">{t.profile.transferOut}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="deposit" className="space-y-4">
               <div className="space-y-2">
-                <Label>转入金额</Label>
+                <Label>{t.profile.transferAmount}</Label>
                 <Input
                   type="number"
                   step="0.01"
-                  placeholder="请输入转入金额"
+                  placeholder={t.profile.transferAmount}
                   value={transferAmount}
                   onChange={(e) => setTransferAmount(e.target.value)}
                 />
                 <p className="text-sm text-gray-600">
-                  平台余额: ¥{platformBalance.toFixed(2)}
+                  {t.game.platformBalance}: {t.common.currency}{platformBalance.toFixed(2)}
                 </p>
               </div>
               <Button
@@ -556,22 +574,22 @@ export default function PersonalCenter() {
                 {depositMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
                 ) : null}
-                确认转入
+                {t.common.confirm}
               </Button>
             </TabsContent>
             
             <TabsContent value="withdraw" className="space-y-4">
               <div className="space-y-2">
-                <Label>提取金额</Label>
+                <Label>{t.profile.transferAmount}</Label>
                 <Input
                   type="number"
                   step="0.01"
-                  placeholder="请输入提取金额"
+                  placeholder={t.profile.transferAmount}
                   value={transferAmount}
                   onChange={(e) => setTransferAmount(e.target.value)}
                 />
                 <p className="text-sm text-gray-600">
-                  游戏余额: ¥{gameBalance.toFixed(2)}
+                  {t.game.gameBalance}: {t.common.currency}{gameBalance.toFixed(2)}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -583,14 +601,14 @@ export default function PersonalCenter() {
                   {withdrawMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin mr-2" />
                   ) : null}
-                  确认提取
+                  {t.common.confirm}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handleWithdrawAll}
                   disabled={withdrawMutation.isPending || gameBalance <= 0}
                 >
-                  全部提取
+                  {t.common.all}
                 </Button>
               </div>
             </TabsContent>

@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useI18n, languageOptions, Language } from "@/lib/i18n";
 
 interface User {
   id: number;
@@ -25,6 +27,7 @@ export default function Header() {
   const [registerForm, setRegisterForm] = useState({ username: "", password: "", confirmPassword: "", inviteCode: "" });
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t, language, setLanguage } = useI18n();
 
   // Get current user
   const { data: user, isLoading } = useQuery<User>({
@@ -45,14 +48,14 @@ export default function Header() {
       setLoginOpen(false);
       setLoginForm({ username: "", password: "" });
       toast({
-        title: "登录成功",
-        description: `欢迎回来，${data.user.username}！`,
+        title: t.auth.loginSuccess,
+        description: `${t.auth.loginSubtitle}，${data.user.username}！`,
       });
     },
     onError: () => {
       toast({
-        title: "登录失败",
-        description: "用户名或密码错误",
+        title: t.auth.loginFailed,
+        description: t.auth.loginFailed,
         variant: "destructive",
       });
     },
@@ -70,14 +73,14 @@ export default function Header() {
       setRegisterOpen(false);
       setRegisterForm({ username: "", password: "", confirmPassword: "", inviteCode: "" });
       toast({
-        title: "注册成功",
-        description: `欢迎加入，${data.user.username}！开始您的游戏之旅`,
+        title: t.auth.registerSuccess,
+        description: `${t.auth.registerSubtitle}，${data.user.username}！`,
       });
     },
     onError: () => {
       toast({
-        title: "注册失败",
-        description: "用户名已存在或注册信息有误",
+        title: t.auth.registerFailed,
+        description: t.auth.userExists,
         variant: "destructive",
       });
     },
@@ -93,8 +96,8 @@ export default function Header() {
       queryClient.setQueryData(["/api/auth/me"], null);
       queryClient.clear();
       toast({
-        title: "退出成功",
-        description: "期待您的下次光临！",
+        title: t.messages.operationSuccess,
+        description: t.common.logout + "!",
       });
     },
   });
@@ -103,7 +106,8 @@ export default function Header() {
     e.preventDefault();
     if (!loginForm.username || !loginForm.password) {
       toast({
-        title: "请填写完整信息",
+        title: t.errors.unknownError,
+        description: t.auth.usernameRequired + ", " + t.auth.passwordRequired,
         variant: "destructive",
       });
       return;
@@ -115,15 +119,16 @@ export default function Header() {
     e.preventDefault();
     if (!registerForm.username || !registerForm.password || !registerForm.confirmPassword) {
       toast({
-        title: "请填写完整信息",
+        title: t.errors.unknownError,
+        description: t.auth.usernameRequired + ", " + t.auth.passwordRequired,
         variant: "destructive",
       });
       return;
     }
     if (registerForm.password !== registerForm.confirmPassword) {
       toast({
-        title: "密码不匹配",
-        description: "请确认两次输入的密码相同",
+        title: t.auth.passwordMismatch,
+        description: t.auth.passwordMismatch,
         variant: "destructive",
       });
       return;
@@ -170,7 +175,7 @@ export default function Header() {
         {/* Auth Section */}
         <div className="flex items-center space-x-2 lg:space-x-3">
           {isLoading ? (
-            <div className="text-sm text-amber-200">加载中...</div>
+            <div className="text-sm text-amber-200">{t.common.loading}</div>
           ) : user ? (
             <div className="flex items-center space-x-3">
               <div className="text-right">
@@ -193,7 +198,7 @@ export default function Header() {
                     fontWeight: '700'
                   }}
                 >
-                  金币: {user.balance}
+                  {t.common.balance}: {t.common.currency}{user.balance}
                 </div>
               </div>
               <Button
@@ -202,7 +207,7 @@ export default function Header() {
                 className="border-amber-500 text-amber-700 hover:bg-amber-500 hover:text-white transition-all duration-300"
                 disabled={logoutMutation.isPending}
               >
-                退出
+                {t.common.logout}
               </Button>
             </div>
           ) : (
@@ -221,7 +226,7 @@ export default function Header() {
                       outline: 'none'
                     }}
                   >
-                    登录
+                    {t.common.login}
                   </Button>
                 </DialogTrigger>
                 <DialogContent 
@@ -234,26 +239,41 @@ export default function Header() {
                 >
                   <div className="bg-black/20 backdrop-blur-none p-6 rounded-lg">
                     <DialogHeader>
-                      <DialogTitle className="text-white text-center text-lg font-bold">用户登录</DialogTitle>
+                      <DialogTitle className="text-white text-center text-lg font-bold">{t.auth.loginTitle}</DialogTitle>
                     </DialogHeader>
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                      <Label htmlFor="login-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">用户名</Label>
+                      <Label htmlFor="login-language" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.auth.selectLanguage}</Label>
+                      <Select value={language} onValueChange={(value: Language) => setLanguage(value)}>
+                        <SelectTrigger id="login-language" className="w-full">
+                          <SelectValue placeholder={t.auth.selectLanguage} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {languageOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.flag} {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="login-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.common.username}</Label>
                       <Input
                         id="login-username"
                         value={loginForm.username}
                         onChange={(e) => setLoginForm(prev => ({ ...prev, username: e.target.value }))}
-                        placeholder="请输入用户名"
+                        placeholder={t.auth.usernameRequired}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="login-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">密码</Label>
+                      <Label htmlFor="login-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.common.password}</Label>
                       <Input
                         id="login-password"
                         type="password"
                         value={loginForm.password}
                         onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
-                        placeholder="请输入密码"
+                        placeholder={t.auth.passwordRequired}
                       />
                     </div>
                     <Button 
@@ -269,7 +289,7 @@ export default function Header() {
                       }}
                       disabled={loginMutation.isPending}
                     >
-                      {loginMutation.isPending ? "登录中..." : "登录"}
+                      {loginMutation.isPending ? t.common.loading + "..." : t.common.login}
                     </Button>
                   </form>
                   </div>
@@ -291,7 +311,7 @@ export default function Header() {
                       outline: 'none'
                     }}
                   >
-                    注册
+                    {t.common.register}
                   </Button>
                 </DialogTrigger>
                 <DialogContent 
@@ -304,45 +324,45 @@ export default function Header() {
                 >
                   <div className="bg-black/20 backdrop-blur-none p-6 rounded-lg">
                     <DialogHeader>
-                      <DialogTitle className="text-white text-center text-lg font-bold">用户注册</DialogTitle>
+                      <DialogTitle className="text-white text-center text-lg font-bold">{t.auth.registerTitle}</DialogTitle>
                     </DialogHeader>
                   <form onSubmit={handleRegister} className="space-y-4">
                     <div>
-                      <Label htmlFor="register-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">用户名</Label>
+                      <Label htmlFor="register-username" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.common.username}</Label>
                       <Input
                         id="register-username"
                         value={registerForm.username}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, username: e.target.value }))}
-                        placeholder="请输入用户名"
+                        placeholder={t.auth.usernameRequired}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">密码</Label>
+                      <Label htmlFor="register-password" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.common.password}</Label>
                       <Input
                         id="register-password"
                         type="password"
                         value={registerForm.password}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, password: e.target.value }))}
-                        placeholder="请输入密码"
+                        placeholder={t.auth.passwordRequired}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-confirm" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">确认密码</Label>
+                      <Label htmlFor="register-confirm" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.auth.confirmPassword}</Label>
                       <Input
                         id="register-confirm"
                         type="password"
                         value={registerForm.confirmPassword}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                        placeholder="请再次输入密码"
+                        placeholder={t.auth.confirmPassword}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="register-inviteCode" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">邀请码（选填）</Label>
+                      <Label htmlFor="register-inviteCode" className="text-white font-bold bg-black/40 px-2 py-1 rounded inline-block">{t.profile.inviteCode}</Label>
                       <Input
                         id="register-inviteCode"
                         value={registerForm.inviteCode}
                         onChange={(e) => setRegisterForm(prev => ({ ...prev, inviteCode: e.target.value }))}
-                        placeholder="请输入邀请码（可选）"
+                        placeholder={t.profile.inviteCode}
                       />
                     </div>
                     <Button 
@@ -358,7 +378,7 @@ export default function Header() {
                       }}
                       disabled={registerMutation.isPending}
                     >
-                      {registerMutation.isPending ? "注册中..." : "注册"}
+                      {registerMutation.isPending ? t.common.loading + "..." : t.common.register}
                     </Button>
                   </form>
                   </div>

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useGameState } from "@/contexts/GameContext";
 import { apiRequest } from "@/lib/queryClient";
+import { useI18n } from "@/lib/i18n";
 
 interface GameGridProps {
   category: string;
@@ -21,6 +22,7 @@ interface Game {
 
 export default function GameGrid({ category }: GameGridProps) {
   const { openGame } = useGameState();
+  const { t } = useI18n();
   
   // 获取游戏列表
   const { data: games, isLoading, error } = useQuery<Game[]>({
@@ -50,7 +52,7 @@ export default function GameGrid({ category }: GameGridProps) {
     return (
       <div className="text-center py-12">
         <p className="text-amber-400 font-bold">
-          暂无游戏数据
+          {t.errors.notFound}
         </p>
       </div>
     );

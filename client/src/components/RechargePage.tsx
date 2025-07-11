@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Copy, Loader2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export default function RechargePage() {
   const [rechargeAmount, setRechargeAmount] = useState("");
@@ -14,6 +15,7 @@ export default function RechargePage() {
   const [isChecking, setIsChecking] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   // Load recharge settings
   const { data: rechargeSettings } = useQuery({
@@ -37,7 +39,7 @@ export default function RechargePage() {
     },
     onError: (error: Error) => {
       toast({
-        title: "生成金额失败",
+        title: t.errors.unknownError,
         description: error.message,
         variant: "destructive",
       });
@@ -57,8 +59,8 @@ export default function RechargePage() {
     onSuccess: (data) => {
       if (data.success) {
         toast({
-          title: "生成订单成功",
-          description: "请等待到账",
+          title: t.messages.operationSuccess,
+          description: t.finance.processing,
         });
         // Reset form
         setShowRechargeInfo(false);
@@ -67,15 +69,15 @@ export default function RechargePage() {
         // No need to refresh balance immediately as it's pending
       } else {
         toast({
-          title: "未查询到转账记录",
-          description: "请确认转账已完成，稍后再试",
+          title: t.errors.notFound,
+          description: t.errors.tryAgain,
           variant: "destructive",
         });
       }
     },
     onError: (error: Error) => {
       toast({
-        title: "查询失败",
+        title: t.errors.unknownError,
         description: error.message,
         variant: "destructive",
       });
@@ -96,8 +98,8 @@ export default function RechargePage() {
     if (rechargeSettings?.settings?.trc20Address) {
       navigator.clipboard.writeText(rechargeSettings.settings.trc20Address);
       toast({
-        title: "复制成功",
-        description: "TRC20地址已复制到剪贴板",
+        title: t.messages.copySuccess,
+        description: t.messages.copySuccess,
       });
     }
   };
@@ -105,7 +107,7 @@ export default function RechargePage() {
   const handleRecharge = () => {
     if (!rechargeAmount || !finalAmount) {
       toast({
-        title: "请输入充值金额",
+        title: t.errors.invalidInput,
         variant: "destructive",
       });
       return;
@@ -125,30 +127,30 @@ export default function RechargePage() {
           letterSpacing: '1.5px'
         }}
       >
-        充值方式
+        {t.nav.recharge}
       </h3>
 
       {!showRechargeInfo ? (
         <div className="space-y-6">
           <div className="text-amber-700 text-lg text-center font-medium whitespace-pre-line">
-            {rechargeSettings?.settings?.rechargeContent || '请输入充值金额，系统将为您生成专属充值地址'}
+            {rechargeSettings?.settings?.rechargeContent || t.finance.rechargeNote}
           </div>
 
           {rechargeSettings?.settings?.isRechargeEnabled === false ? (
             <div className="max-w-md mx-auto">
               <div className="bg-red-50 border-2 border-red-300 rounded-lg p-6 text-center">
                 <div className="text-4xl mb-4">⚠️</div>
-                <p className="text-lg text-red-700 font-medium mb-2">充值通道暂不可用</p>
-                <p className="text-sm text-red-600">请联系在线客服或者您的游戏经理充值</p>
+                <p className="text-lg text-red-700 font-medium mb-2">{t.finance.rechargeChannelUnavailable}</p>
+                <p className="text-sm text-red-600">{t.finance.contactService}</p>
               </div>
             </div>
           ) : (
             <div className="max-w-md mx-auto space-y-4">
               <div>
-                <Label className="text-lg">充值金额 (USDT)</Label>
+                <Label className="text-lg">{t.finance.rechargeAmount} (USDT)</Label>
                 <Input
                   type="number"
-                  placeholder="请输入充值金额"
+                  placeholder={t.finance.rechargeAmount}
                   value={rechargeAmount}
                   onChange={(e) => handleAmountChange(e.target.value)}
                   className="text-lg"
@@ -157,9 +159,9 @@ export default function RechargePage() {
 
               {finalAmount && (
                 <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-4">
-                  <p className="text-sm text-amber-700 mb-1">实际充值金额：</p>
+                  <p className="text-sm text-amber-700 mb-1">{t.finance.actualAmount}：</p>
                   <p className="text-2xl font-bold text-amber-800">{finalAmount} USDT</p>
-                  <p className="text-xs text-amber-600 mt-2">* 请按照此金额转账，以便系统自动识别</p>
+                  <p className="text-xs text-amber-600 mt-2">* {t.finance.transferNote}</p>
                 </div>
               )}
 
@@ -172,7 +174,7 @@ export default function RechargePage() {
                   boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
                 }}
               >
-                生成充值信息
+                {t.finance.generateRechargeInfo}
               </Button>
             </div>
           )}
@@ -180,17 +182,17 @@ export default function RechargePage() {
       ) : (
         <div className="space-y-6">
           <div className="text-center">
-            <p className="text-amber-700 text-lg mb-2">请向以下地址转账</p>
+            <p className="text-amber-700 text-lg mb-2">{t.finance.transferToAddress}</p>
             <p className="text-3xl font-bold text-amber-800 mb-1">{finalAmount} USDT</p>
-            <p className="text-sm text-amber-600">充值比例：1 USDT = 1 金币</p>
+            <p className="text-sm text-amber-600">{t.finance.exchangeRate}：1 USDT = 1 {t.common.currency}</p>
           </div>
 
           <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-6 space-y-4">
             <div>
-              <p className="text-sm text-amber-700 mb-2">TRC20-USDT 收款地址：</p>
+              <p className="text-sm text-amber-700 mb-2">TRC20-USDT {t.finance.receivingAddress}：</p>
               <div className="flex items-center gap-2">
                 <p className="text-sm font-mono bg-white p-3 rounded border border-amber-200 flex-1 break-all">
-                  {rechargeSettings?.settings?.trc20Address || '请联系管理员配置收款地址'}
+                  {rechargeSettings?.settings?.trc20Address || t.finance.contactAdmin}
                 </p>
                 <Button
                   size="sm"
@@ -204,21 +206,21 @@ export default function RechargePage() {
             </div>
 
             <div className="text-xs text-amber-600 space-y-1">
-              <p>⚠️ 请确认转账金额为 <strong>{finalAmount} USDT</strong></p>
-              <p>⚠️ 请确认转账网络为 <strong>TRC20</strong></p>
-              <p>⚠️ 转账成功后，余额将在1-3分钟内到账</p>
+              <p>⚠️ {t.finance.confirmAmount} <strong>{finalAmount} USDT</strong></p>
+              <p>⚠️ {t.finance.confirmNetwork} <strong>TRC20</strong></p>
+              <p>⚠️ {t.finance.transferTime}</p>
             </div>
           </div>
 
           <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 text-center">
             <p className="text-blue-800 font-medium mb-2">
-              转账完成后，请务必回到此页面点击确认
+              {t.finance.completeTransferNote}
             </p>
             <p className="text-sm text-blue-600">
-              系统将自动查询区块链确认您的转账，订单将在后台处理
+              {t.finance.autoQueryNote}
             </p>
             <p className="text-xs text-blue-500 mt-2">
-              高峰期查询可能需要等待几秒钟
+              {t.finance.waitNote}
             </p>
           </div>
 
@@ -233,7 +235,7 @@ export default function RechargePage() {
               className="flex-1"
               disabled={checkTransactionMutation.isPending}
             >
-              返回重新输入
+              {t.common.back}
             </Button>
             <Button
               onClick={() => checkTransactionMutation.mutate()}
@@ -247,10 +249,10 @@ export default function RechargePage() {
               {checkTransactionMutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  正在创建订单...
+                  {t.finance.creatingOrder}...
                 </>
               ) : (
-                "确认转账"
+                t.finance.confirmTransfer
               )}
             </Button>
           </div>
