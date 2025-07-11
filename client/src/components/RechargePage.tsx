@@ -116,22 +116,31 @@ export default function RechargePage() {
   };
 
   return (
-    <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 shadow-lg shadow-amber-400/30">
-      <div className="text-6xl mb-6 text-center">💰</div>
-      <h3 
-        className="text-2xl font-bold mb-4 text-center"
-        style={{
-          color: '#F59E0B',
-          textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
-          fontWeight: '900',
-          letterSpacing: '1.5px'
-        }}
-      >
-        {t.nav.recharge}
-      </h3>
+    <div 
+      className="relative border-2 border-amber-400 rounded-lg p-8 shadow-lg shadow-amber-400/30 overflow-hidden"
+      style={{
+        backgroundImage: 'url(/attached_assets/recharge_bg_compressed.jpg)',
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
+      <div className="absolute inset-0 bg-white/85 backdrop-blur-sm" />
+      <div className="relative z-10">
+        <h3 
+          className="text-2xl font-bold mb-4 text-center"
+          style={{
+            color: '#F59E0B',
+            textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
+            fontWeight: '900',
+            letterSpacing: '1.5px'
+          }}
+        >
+          {t.nav.recharge}
+        </h3>
 
-      {!showRechargeInfo ? (
-        <div className="space-y-6">
+        {!showRechargeInfo ? (
+          <div className="space-y-6">
           <div className="text-amber-700 text-lg text-center font-medium whitespace-pre-line">
             {rechargeSettings?.settings?.rechargeContent || t.finance.rechargeNote}
           </div>
@@ -258,6 +267,7 @@ export default function RechargePage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
