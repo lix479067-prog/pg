@@ -1034,36 +1034,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  app.post('/api/recharge/check-transaction', isAuthenticated, async (req: any, res) => {
+  // 用户充值提交（仅创建充值记录，等待管理员手动确认）
+  app.post('/api/recharge/submit', isAuthenticated, async (req: any, res) => {
     try {
-      const { expectedAmount, originalAmount } = req.body;
+      const { amount, paymentMethod = 'TRC20-USDT' } = req.body;
       const userId = req.userId;
       
-      // 查找对应的待确认订单
-      const order = await storage.getPendingRechargeOrder(userId, expectedAmount);
-      if (!order) {
-        return res.json({ 
+      if (!amount || parseFloat(amount) <= 0) {
+        return res.status(400).json({ 
           success: false, 
-          message: "未找到充值订单" 
+          message: "无效的充值金额" 
         });
       }
       
-      // 立即创建待确认的充值记录
+      // 创建充值记录（等待管理员确认）
       const rechargeRecord = await storage.createRechargeRecord({
         userId,
-        amount: originalAmount,
-        paymentMethod: 'TRC20-USDT',
-        transactionId: null,
+        amount: amount.toString(),
+        paymentMethod,
+        transactionId: `R-${Date.now()}`,
         status: 'pending'
       });
       
-      // 添加到查询队列（使用排队机制）
-      addToBlockchainQueryQueue(userId, expectedAmount, originalAmount, order.id, rechargeRecord.id);
-      
       res.json({ 
         success: true, 
-        message: "充值订单已创建，正在验证区块链交易...",
-        status: 'pending',
+        message: "充值申请已提交，请联系管理员确认",
         orderId: rechargeRecord.id
       });
     } catch (error) {
@@ -1075,192 +1070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 区块链查询队列
-  const blockchainQueryQueue: Array<{
-    userId: number;
-    expectedAmount: string;
-    originalAmount: string;
-    pendingOrderId: number;
-    rechargeRecordId: number;
-    addedAt: number;
-  }> = [];
-  
-  let isProcessingQueue = false;
-  
-  // 添加到查询队列
-  function addToBlockchainQueryQueue(
-    userId: number, 
-    expectedAmount: string, 
-    originalAmount: string, 
-    pendingOrderId: number,
-    rechargeRecordId: number
-  ) {
-    blockchainQueryQueue.push({
-      userId,
-      expectedAmount,
-      originalAmount,
-      pendingOrderId,
-      rechargeRecordId,
-      addedAt: Date.now()
-    });
-    
-    console.log(`添加到查询队列 - 用户: ${userId}, 金额: ${expectedAmount}, 队列长度: ${blockchainQueryQueue.length}`);
-    
-    // 如果队列处理器未运行，则启动它
-    if (!isProcessingQueue) {
-      console.log('启动区块链查询处理器 - 每30秒查询一次');
-      processBlockchainQueryQueue();
-    } else {
-      console.log('查询处理器已在运行中');
-    }
-  }
-  
-  // 处理区块链查询队列（只在有订单时运行）
-  async function processBlockchainQueryQueue() {
-    if (isProcessingQueue) return;
-    isProcessingQueue = true;
-    
-    console.log(`开始处理充值查询队列 - 当前有 ${blockchainQueryQueue.length} 个订单等待查询`);
-    
-    const processInterval = setInterval(async () => {
-      if (blockchainQueryQueue.length === 0) {
-        clearInterval(processInterval);
-        isProcessingQueue = false;
-        console.log('充值查询队列已清空，停止区块链查询 - 等待新的充值订单');
-        return;
-      }
-      
-      // 获取队列中的第一个任务
-      const task = blockchainQueryQueue[0];
-      if (!task) return;
-      
-      // 检查是否超时（超过10分钟）
-      if (Date.now() - task.addedAt > 10 * 60 * 1000) {
-        blockchainQueryQueue.shift(); // 移除超时任务，用户会主动联系客服
-        return;
-      }
-      
-      console.log(`处理查询任务 - 用户: ${task.userId}, 金额: ${task.expectedAmount}`);
-      
-      try {
-        const found = await queryBlockchainTransaction(
-          task.expectedAmount,
-          task.originalAmount,
-          task.userId,
-          task.pendingOrderId,
-          task.rechargeRecordId
-        );
-        
-        if (found) {
-          // 找到交易，移除任务
-          blockchainQueryQueue.shift();
-          console.log(`查询成功，移除任务 - 用户: ${task.userId}`);
-        }
-      } catch (error) {
-        console.error(`查询失败 - 用户: ${task.userId}:`, error);
-      }
-    }, 30000); // 每30秒处理一个查询
-  }
-  
-  // 执行单次区块链查询
-  async function queryBlockchainTransaction(
-    expectedAmount: string,
-    originalAmount: string,
-    userId: number,
-    pendingOrderId: number,
-    rechargeRecordId: number
-  ): Promise<boolean> {
-    try {
-      // 查询TRC20交易
-      const settings = await storage.getRechargeSettings();
-      if (!settings || !settings.trc20Address) {
-        throw new Error('未配置TRC20地址');
-      }
-      
-      // 使用TronGrid API查询交易
-      const tronGridApiKey = process.env.TRONGRID_API_KEY;
-      const headers: any = {
-        'Content-Type': 'application/json'
-      };
-      if (tronGridApiKey) {
-        headers['TRON-PRO-API-KEY'] = tronGridApiKey;
-      }
-      
-      // 查询接收地址的最近交易
-      const url = `https://api.trongrid.io/v1/accounts/${settings.trc20Address}/transactions/trc20?limit=20&contract_address=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`;
-      
-      // 实现重试机制以处理速率限制
-      let retries = 0;
-      const maxRetries = 3;
-      let response;
-      let data;
-      
-      while (retries < maxRetries) {
-        try {
-          response = await fetch(url, { headers });
-          
-          if (response.status === 429) {
-            const retryAfter = parseInt(response.headers.get('Retry-After') || '1');
-            console.log(`速率限制，等待 ${retryAfter} 秒后重试...`);
-            await new Promise(resolve => setTimeout(resolve, (retryAfter + retries) * 1000));
-            retries++;
-            continue;
-          }
-          
-          if (!response.ok) {
-            throw new Error(`查询TronGrid API失败: ${response.status}`);
-          }
-          
-          data = await response.json();
-          break;
-        } catch (fetchError) {
-          if (retries === maxRetries - 1) {
-            throw fetchError;
-          }
-          retries++;
-          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
-        }
-      }
-      
-      // 查找匹配的交易
-      let transactionFound = false;
-      let transactionHash = '';
-      
-      if (data.data && Array.isArray(data.data)) {
-        const currentTime = Date.now();
-        const thirtyMinutesAgo = currentTime - 30 * 60 * 1000;
-        
-        for (const tx of data.data) {
-          if (tx.block_timestamp < thirtyMinutesAgo) {
-            continue;
-          }
-          
-          const txAmount = (parseInt(tx.value) / 1000000).toFixed(2);
-          if (txAmount === expectedAmount) {
-            // 检查是否已经处理过这笔交易
-            const existingTx = await storage.getRechargeRecordByTransactionId(tx.transaction_id);
-            if (!existingTx) {
-              transactionFound = true;
-              transactionHash = tx.transaction_id;
-              break;
-            }
-          }
-        }
-      }
-      
-      if (transactionFound) {
-        // 找到交易，自动完成订单
-        await completeRechargeOrder(userId, originalAmount, transactionHash, pendingOrderId, rechargeRecordId);
-        console.log(`充值订单自动完成 - 用户: ${userId}, 金额: ${originalAmount}, 交易哈希: ${transactionHash}`);
-        return true;
-      }
-      
-      return false;
-    } catch (error) {
-      console.error('区块链查询失败:', error);
-      throw error;
-    }
-  }
+  // 删除了区块链查询相关代码，现在只支持管理员手动确认充值
 
   // 完成充值订单的通用函数
   async function completeRechargeOrder(
