@@ -134,6 +134,10 @@ export default function PersonalCenter() {
     }
 
     if (transferMode === 'deposit') {
+      // "转入平台" - 从游戏转入平台
+      withdrawMutation.mutate(amount);
+    } else {
+      // "转出到游戏" - 从平台转出到游戏
       // 检查平台余额是否足够
       if (user && amount > parseFloat(user.balance)) {
         toast({
@@ -144,8 +148,6 @@ export default function PersonalCenter() {
         return;
       }
       depositMutation.mutate(amount);
-    } else {
-      withdrawMutation.mutate(amount);
     }
   };
 
