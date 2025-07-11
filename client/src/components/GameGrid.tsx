@@ -24,6 +24,26 @@ export default function GameGrid({ category }: GameGridProps) {
   const { openGame } = useGameState();
   const { t } = useI18n();
   
+  // 如果不是PG游戏，显示即将上线
+  if (category !== 'pg') {
+    return (
+      <div className="text-center py-20">
+        <div className="inline-block">
+          <h3 className="text-2xl font-bold text-amber-400 mb-4" style={{
+            textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
+          }}>
+            {category.toUpperCase()} {t.game.pgGames}
+          </h3>
+          <p className="text-amber-300 text-lg" style={{
+            textShadow: '0 2px 4px rgba(0,0,0,0.8)'
+          }}>
+            {t.activity.comingSoon}...
+          </p>
+        </div>
+      </div>
+    );
+  }
+  
   // 获取游戏列表
   const { data: games, isLoading, error } = useQuery<Game[]>({
     queryKey: [`/api/games/list/${category}`],
