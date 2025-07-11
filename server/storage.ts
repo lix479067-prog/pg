@@ -1329,7 +1329,7 @@ export class DatabaseStorage implements IStorage {
     const memberStats = await Promise.all(
       teamMembers.map(async (user) => {
         // 获取充值总额
-        const rechargeRecords = await db
+        const userRechargeRecords = await db
           .select({ amount: rechargeRecords.amount })
           .from(rechargeRecords)
           .where(
@@ -1341,12 +1341,12 @@ export class DatabaseStorage implements IStorage {
             )
           );
         
-        const recharge = rechargeRecords.reduce((sum, record) => 
+        const recharge = userRechargeRecords.reduce((sum, record) => 
           sum + parseFloat(record.amount), 0
         ).toFixed(2);
         
         // 获取提现总额
-        const withdrawalRecords = await db
+        const userWithdrawalRecords = await db
           .select({ amount: withdrawalRecords.amount })
           .from(withdrawalRecords)
           .where(
@@ -1358,7 +1358,7 @@ export class DatabaseStorage implements IStorage {
             )
           );
         
-        const withdrawal = withdrawalRecords.reduce((sum, record) => 
+        const withdrawal = userWithdrawalRecords.reduce((sum, record) => 
           sum + parseFloat(record.amount), 0
         ).toFixed(2);
         
