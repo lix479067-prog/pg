@@ -1,7 +1,7 @@
 const express = require('express');
 const session = require('express-session');
 const MemoryStore = require('memorystore')(session);
-const { Pool } = require('@neondatabase/serverless');
+const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const path = require('path');
