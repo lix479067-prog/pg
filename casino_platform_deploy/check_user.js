@@ -1,4 +1,10 @@
+const path = require('path');
 require('dotenv').config();
+
+// 确保使用正确的模块路径
+const modulePath = path.join(__dirname, 'node_modules');
+require('module').Module._nodeModulePaths = () => [modulePath];
+
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 
