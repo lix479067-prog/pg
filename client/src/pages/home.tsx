@@ -213,23 +213,34 @@ export default function Home() {
         )}
 
         {currentSection === 'service' && (
-          <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30">
-            <div className="text-6xl mb-6">🎧</div>
-            <h3 
-              className="text-2xl font-bold mb-4"
-              style={{
-                color: '#F59E0B',
-                textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
-                fontWeight: '900',
-                letterSpacing: '1.5px'
-              }}
-            >
-              客服中心
-            </h3>
-            <div className="text-amber-700 text-lg mb-6 font-medium whitespace-pre-line">
-              {customerServiceSettings.serviceContent || '如需帮助，请联系我们的专业客服团队\n我们将为您提供专业的技术支持'}
-            </div>
-            <div className="flex gap-4 justify-center">
+          <div 
+            className="relative border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30 overflow-hidden"
+            style={{
+              backgroundImage: 'url(/attached_assets/service_bg_compressed.jpg)',
+              backgroundPosition: 'center',
+              backgroundSize: 'contain',
+              backgroundRepeat: 'no-repeat',
+              backgroundColor: '#f0f9ff',
+              minHeight: '400px'
+            }}
+          >
+            <div className="absolute inset-0 bg-white/80 backdrop-blur-sm" />
+            <div className="relative z-10">
+              <h3 
+                className="text-2xl font-bold mb-4"
+                style={{
+                  color: '#F59E0B',
+                  textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
+                  fontWeight: '900',
+                  letterSpacing: '1.5px'
+                }}
+              >
+                客服中心
+              </h3>
+              <div className="text-amber-700 text-lg mb-6 font-medium whitespace-pre-line">
+                {customerServiceSettings.serviceContent || '如需帮助，请联系我们的专业客服团队\n我们将为您提供专业的技术支持'}
+              </div>
+              <div className="flex gap-4 justify-center">
               {customerServiceSettings.onlineServiceUrl && (
                 <a 
                   href={customerServiceSettings.onlineServiceUrl}
@@ -258,6 +269,7 @@ export default function Home() {
                   Telegram客服
                 </a>
               )}
+              </div>
             </div>
           </div>
         )}
