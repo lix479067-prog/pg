@@ -153,10 +153,18 @@ export function setupAgentAuth(app: Express) {
       // 设置session
       req.session.agentId = agent.id;
       
-      res.json({
-        id: agent.id,
-        username: agent.username,
-        inviteCode: agent.inviteCode,
+      // 确保session保存后再响应
+      req.session.save((err) => {
+        if (err) {
+          console.error('Session save error:', err);
+          return res.status(500).json({ message: "登录失败" });
+        }
+        
+        res.json({
+          id: agent.id,
+          username: agent.username,
+          inviteCode: agent.inviteCode,
+        });
       });
     } catch (error) {
       console.error("代理登录失败:", error);
@@ -167,7 +175,12 @@ export function setupAgentAuth(app: Express) {
   // 代理登出
   app.post("/api/agent/logout", (req, res) => {
     req.session.agentId = undefined;
-    res.json({ success: true });
+    req.session.save((err) => {
+      if (err) {
+        console.error('Session save error during logout:', err);
+      }
+      res.json({ success: true });
+    });
   });
   
   // 获取当前代理信息

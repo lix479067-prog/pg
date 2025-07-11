@@ -113,11 +113,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      secure: isProduction, // 生产环境使用HTTPS
+      secure: false, // 改为false以支持HTTP
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: isProduction ? 'none' : 'lax', // 生产环境允许跨域
-      domain: isProduction ? '.replit.app' : undefined // 设置域名以支持子域名
+      sameSite: 'lax', // 使用lax以支持同站请求
+      path: '/', // 确保路径正确
     }
   }));
 
