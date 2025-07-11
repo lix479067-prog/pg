@@ -250,7 +250,62 @@ async function withdrawFromGame(username, amount, orderNo) {
 }
 
 /**
- * 启动游戏
+ * 生成游戏启动URL
+ */
+async function generateGameUrl(gameCode, username, vendorCode = 'casino-evolution', language = 'zh-CN', lobbyUrl, userId) {
+  const userCode = generateGameUserCode(username);
+  
+  try {
+    const token = await getGameToken();
+    
+    // 使用实际的服务器地址
+    const actualLobbyUrl = lobbyUrl || 'https://dfh123.xyz';
+    
+    // 构建请求体
+    const requestBody = {
+      vendorCode,
+      gameCode,
+      userCode,
+      language,
+      lobbyUrl: actualLobbyUrl,
+      theme: 1,
+      callbackUrl: actualLobbyUrl,
+      balanceUrl: `${actualLobbyUrl}/api/balance`,
+      transactionUrl: `${actualLobbyUrl}/api/transaction`
+    };
+    
+    console.log('游戏启动请求:', {
+      url: `${GOLDENGGATEX_API_URL}/game/launch-url`,
+      ...requestBody
+    });
+    
+    // 调用游戏启动API
+    const response = await axios.post(
+      `${GOLDENGGATEX_API_URL}/game/launch-url`,
+      requestBody,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    console.log('游戏启动响应:', response.data);
+    
+    if (response.data.success && response.data.message) {
+      return response.data.message; // message字段包含游戏URL
+    } else {
+      throw new Error(response.data.message || 'Failed to generate game URL');
+    }
+  } catch (error) {
+    console.error('生成游戏URL失败:', error.response?.data || error.message);
+    throw new Error(error.response?.data?.message || '生成游戏URL失败');
+  }
+}
+
+/**
+ * 启动游戏（兼容旧接口）
  */
 async function launchGame(username, gameCode, isDemo = false, isMobile = false) {
   const userCode = generateGameUserCode(username);
@@ -265,7 +320,7 @@ async function launchGame(username, gameCode, isDemo = false, isMobile = false) 
       lang: 'zh-CN'
     };
     
-    console.log('启动游戏请求:', {
+    console.log('启动游戏请求（旧接口）:', {
       url: `${GOLDENGGATEX_API_URL}/game/login`,
       ...requestBody
     });
@@ -360,6 +415,7 @@ async function getGameList() {
 module.exports = {
   getGameToken,
   generateGameUserCode,
+  generateGameUrl,
   createGameUser,
   getGameBalance,
   depositToGame,

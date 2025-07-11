@@ -449,19 +449,54 @@ app.get('/api/agent/team', isAgentAuthenticated, async (req, res) => {
 // 获取游戏列表
 app.post('/api/games/list', isAuthenticated, async (req, res) => {
   try {
-    // 返回示例游戏列表
-    const games = [
-      { id: 'pg001', name: 'Fortune Tiger', provider: 'PG', category: 'slot', enabled: true },
-      { id: 'pg002', name: 'Dragon Hatch', provider: 'PG', category: 'slot', enabled: true },
-      { id: 'pg003', name: 'Mahjong Ways', provider: 'PG', category: 'slot', enabled: true },
-      { id: 'wg001', name: 'Fishing War', provider: 'WG', category: 'fishing', enabled: true },
-      { id: 'wg002', name: 'Dragon Fishing', provider: 'WG', category: 'fishing', enabled: true }
-    ];
-    
+    console.log('获取游戏列表请求');
+    const games = await gameAPI.getGameList();
+    console.log('获取到游戏数量:', games.length);
     res.json({ success: true, games });
   } catch (error) {
     console.error('获取游戏列表错误:', error);
-    res.status(500).json({ message: "获取游戏列表失败" });
+    res.status(500).json({ error: error.message || "获取游戏列表失败" });
+  }
+});
+
+// 启动游戏
+app.post('/api/games/launch', isAuthenticated, async (req, res) => {
+  try {
+    const { gameCode, vendorCode = 'casino-evolution' } = req.body;
+    const user = await pool.query('SELECT * FROM users WHERE id = $1', [req.userId]);
+    
+    if (!user.rows[0]) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    
+    if (!gameCode) {
+      return res.status(400).json({ message: "游戏代码不能为空" });
+    }
+    
+    console.log('启动游戏:', gameCode, '用户:', user.rows[0].username);
+    
+    // 生成游戏URL
+    const lobbyUrl = `${req.protocol}://${req.get('host')}`;
+    const gameUrl = await gameAPI.generateGameUrl(
+      gameCode, 
+      user.rows[0].username,
+      vendorCode,
+      'zh-CN',
+      lobbyUrl,
+      user.rows[0].id
+    );
+    
+    res.json({ 
+      success: true, 
+      gameUrl,
+      message: "游戏URL生成成功"
+    });
+  } catch (error) {
+    console.error('启动游戏失败:', error);
+    res.status(500).json({ 
+      success: false,
+      message: error.message || "启动游戏失败，请稍后再试" 
+    });
   }
 });
 
