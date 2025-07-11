@@ -224,7 +224,6 @@ export default function Home() {
               minHeight: '400px'
             }}
           >
-            <div className="absolute inset-0 bg-white/80 backdrop-blur-sm" />
             <div className="relative z-10">
               <h3 
                 className="text-2xl font-bold mb-4"
