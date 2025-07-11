@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, UserPlus, Users, DollarSign, TrendingUp } from "lucide-react";
+import { Copy, UserPlus, Users, DollarSign, TrendingUp, Search } from "lucide-react";
 
 interface Agent {
   id: number;
@@ -16,10 +16,20 @@ interface Agent {
   createdAt: string;
 }
 
+interface TeamMember {
+  id: number;
+  username: string;
+  balance: string;
+  gameBalance: string;
+  totalBalance: string;
+  createdAt: string;
+}
+
 interface AgentStats {
   totalMembers: number;
   totalRecharge: string;
   totalWithdrawal: string;
+  members?: TeamMember[];
 }
 
 export function AgentManagement() {
@@ -31,6 +41,7 @@ export function AgentManagement() {
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [showStatsDialog, setShowStatsDialog] = useState(false);
   const [agentStats, setAgentStats] = useState<AgentStats | null>(null);
+  const [memberSearch, setMemberSearch] = useState("");
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -301,7 +312,7 @@ export function AgentManagement() {
 
       {/* 代理统计对话框 */}
       <Dialog open={showStatsDialog} onOpenChange={setShowStatsDialog}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {selectedAgent?.username} - 团队统计
@@ -344,11 +355,63 @@ export function AgentManagement() {
                   </CardContent>
                 </Card>
               </div>
+              
               <div className="text-sm text-gray-600">
                 邀请链接：
                 <code className="bg-gray-100 px-2 py-1 rounded ml-2">
-                  {window.location.origin}?invite={selectedAgent?.inviteCode}
+                  {window.location.origin}?code={selectedAgent?.inviteCode}
                 </code>
+              </div>
+
+              {/* 团队成员列表 */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold">团队成员</h3>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="搜索用户名..."
+                      value={memberSearch}
+                      onChange={(e) => setMemberSearch(e.target.value)}
+                      className="pl-10 w-64"
+                    />
+                  </div>
+                </div>
+                
+                {agentStats.members && agentStats.members.length > 0 ? (
+                  <div className="border rounded-lg overflow-hidden">
+                    <table className="w-full">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="p-3 text-left text-sm font-medium text-gray-700">用户名</th>
+                          <th className="p-3 text-right text-sm font-medium text-gray-700">平台余额</th>
+                          <th className="p-3 text-right text-sm font-medium text-gray-700">游戏余额</th>
+                          <th className="p-3 text-right text-sm font-medium text-gray-700">总余额</th>
+                          <th className="p-3 text-left text-sm font-medium text-gray-700">注册时间</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200">
+                        {agentStats.members
+                          .filter(member => !memberSearch || member.username.toLowerCase().includes(memberSearch.toLowerCase()))
+                          .map((member) => (
+                          <tr key={member.id} className="hover:bg-gray-50">
+                            <td className="p-3 text-sm">{member.username}</td>
+                            <td className="p-3 text-sm text-right">¥{member.balance}</td>
+                            <td className="p-3 text-sm text-right">¥{member.gameBalance}</td>
+                            <td className="p-3 text-sm text-right font-semibold">¥{member.totalBalance}</td>
+                            <td className="p-3 text-sm text-gray-600">
+                              {new Date(member.createdAt).toLocaleDateString('zh-CN')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-gray-500">
+                    暂无团队成员
+                  </div>
+                )}
               </div>
             </div>
           )}

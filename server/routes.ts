@@ -1350,7 +1350,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const agentId = parseInt(id);
       
       const stats = await storage.getAgentTeamStats(agentId);
-      res.json(stats);
+      
+      // 获取每个成员的游戏余额
+      const { getGameBalance } = await import('./transferAPI');
+      const membersWithGameBalance = await Promise.all(
+        stats.memberStats.map(async (memberStat) => {
+          try {
+            // 查找游戏用户代码映射
+            const gameUserCode = await storage.getGameCodeByUserId(memberStat.user.id);
+            if (gameUserCode) {
+              const gameBalance = await getGameBalance(gameUserCode);
+              const totalBalance = (parseFloat(memberStat.user.balance) + gameBalance).toFixed(2);
+              return {
+                id: memberStat.user.id,
+                username: memberStat.user.username,
+                balance: memberStat.user.balance,
+                gameBalance: gameBalance.toFixed(2),
+                totalBalance,
+                createdAt: memberStat.user.createdAt,
+                recharge: memberStat.recharge,
+                withdrawal: memberStat.withdrawal
+              };
+            }
+          } catch (error) {
+            console.error(`获取用户${memberStat.user.username}游戏余额失败:`, error);
+          }
+          
+          // 如果获取游戏余额失败，返回默认值
+          return {
+            id: memberStat.user.id,
+            username: memberStat.user.username,
+            balance: memberStat.user.balance,
+            gameBalance: "0.00",
+            totalBalance: memberStat.user.balance,
+            createdAt: memberStat.user.createdAt,
+            recharge: memberStat.recharge,
+            withdrawal: memberStat.withdrawal
+          };
+        })
+      );
+      
+      res.json({
+        totalMembers: stats.totalMembers,
+        totalRecharge: stats.totalRecharge,
+        totalWithdrawal: stats.totalWithdrawal,
+        members: membersWithGameBalance
+      });
     } catch (error) {
       console.error('获取代理统计失败:', error);
       res.status(500).json({ success: false, message: "获取代理统计失败" });
