@@ -25,6 +25,8 @@ interface TeamMember {
   createdAt: string;
   totalRecharge: string;
   totalWithdrawal: string;
+  gameBalance?: string;
+  totalBalance?: string;
 }
 
 interface TeamStats {
@@ -428,7 +430,9 @@ export default function AgentDashboard() {
                     <thead>
                       <tr className="border-b border-amber-500/20">
                         <th className="text-left py-3 px-4 text-gray-400">用户名</th>
-                        <th className="text-right py-3 px-4 text-gray-400">余额</th>
+                        <th className="text-right py-3 px-4 text-gray-400">平台余额</th>
+                        <th className="text-right py-3 px-4 text-gray-400">游戏余额</th>
+                        <th className="text-right py-3 px-4 text-gray-400">总余额</th>
                         <th className="text-right py-3 px-4 text-gray-400">总充值</th>
                         <th className="text-right py-3 px-4 text-gray-400">总提现</th>
                         <th className="text-right py-3 px-4 text-gray-400">注册时间</th>
@@ -439,6 +443,8 @@ export default function AgentDashboard() {
                         <tr key={member.id} className="border-b border-amber-500/10">
                           <td className="py-3 px-4 text-white">{member.username}</td>
                           <td className="py-3 px-4 text-right text-amber-400">¥{member.balance}</td>
+                          <td className="py-3 px-4 text-right text-blue-400">¥{member.gameBalance || "0.00"}</td>
+                          <td className="py-3 px-4 text-right text-purple-400 font-bold">¥{member.totalBalance || member.balance}</td>
                           <td className="py-3 px-4 text-right text-green-400">¥{member.totalRecharge}</td>
                           <td className="py-3 px-4 text-right text-red-400">¥{member.totalWithdrawal}</td>
                           <td className="py-3 px-4 text-right text-gray-400">
@@ -448,7 +454,7 @@ export default function AgentDashboard() {
                       ))}
                       {teamMembers.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="py-8 text-center text-gray-400">
+                          <td colSpan={7} className="py-8 text-center text-gray-400">
                             暂无团队成员
                           </td>
                         </tr>

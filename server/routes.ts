@@ -428,10 +428,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log(`获取用户 ${user.username} 游戏余额失败:`, error);
           }
           
+          // 获取代理信息
+          let agent = null;
+          if (user.agentId) {
+            agent = await storage.getAgent(user.agentId);
+          }
+          
           return {
             ...user,
             totalRecharge,
-            gameBalance
+            gameBalance,
+            agent: agent ? { id: agent.id, username: agent.username } : null
           };
         })
       );

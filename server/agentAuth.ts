@@ -220,16 +220,28 @@ export function setupAgentAuth(app: Express) {
     try {
       const members = await storage.getAgentTeamMembers(req.agent!.id);
       
-      // 获取每个成员的充值和提现总额
+      // 获取每个成员的充值、提现总额和游戏余额
       const membersWithStats = await Promise.all(
         members.map(async (member) => {
           const totalRecharge = await storage.getTotalRecharge(member.id);
           const totalWithdrawal = await storage.getTotalWithdrawal(member.id);
           
+          // 获取游戏余额
+          let gameBalance = "0.00";
+          try {
+            const { getGameBalance } = await import('./transferAPI.js');
+            const balance = await getGameBalance(member.username);
+            gameBalance = balance.toFixed(2);
+          } catch (error) {
+            console.error(`获取用户 ${member.username} 游戏余额失败:`, error);
+          }
+          
           return {
             ...member,
             totalRecharge,
             totalWithdrawal,
+            gameBalance,
+            totalBalance: (parseFloat(member.balance) + parseFloat(gameBalance)).toFixed(2),
           };
         })
       );
