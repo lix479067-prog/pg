@@ -148,8 +148,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         agentId = agent.id;
       }
 
-      // Hash password (in production, use proper hashing)
-      const hashedPassword = crypto.createHash('sha256').update(userData.password).digest('hex');
+      // Hash password using bcrypt
+      const bcrypt = require('bcryptjs');
+      const hashedPassword = await bcrypt.hash(userData.password, 10);
       
       const user = await storage.createUser({
         ...userData,
@@ -183,8 +184,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "用户名或密码错误" });
       }
 
-      const hashedPassword = crypto.createHash('sha256').update(password).digest('hex');
-      if (user.password !== hashedPassword) {
+      const bcrypt = require('bcryptjs');
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
         return res.status(401).json({ message: "用户名或密码错误" });
       }
 
