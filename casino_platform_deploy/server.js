@@ -225,8 +225,25 @@ app.post('/api/auth/login', async (req, res) => {
     
     const user = userResult.rows[0];
     
-    // 使用bcrypt验证密码
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    // 兼容SHA256和bcrypt两种密码格式
+    let isPasswordValid = false;
+    
+    // 先尝试bcrypt验证
+    if (user.password.startsWith('$2a$') || user.password.startsWith('$2b$')) {
+      isPasswordValid = await bcrypt.compare(password, user.password);
+    } else {
+      // SHA256验证（旧密码格式）
+      const hash = crypto.createHash('sha256').update(password).digest('hex');
+      isPasswordValid = hash === user.password;
+      
+      // 如果SHA256验证成功，更新为bcrypt格式
+      if (isPasswordValid) {
+        const newHashedPassword = await bcrypt.hash(password, 10);
+        await pool.query('UPDATE users SET password = $1 WHERE id = $2', [newHashedPassword, user.id]);
+        console.log(`用户 ${username} 密码已升级为bcrypt格式`);
+      }
+    }
+    
     if (!isPasswordValid) {
       return res.status(401).json({ message: "用户名或密码错误" });
     }

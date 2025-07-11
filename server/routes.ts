@@ -149,7 +149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Hash password using bcrypt
-      const bcrypt = require('bcryptjs');
+      const bcrypt = await import('bcryptjs');
       const hashedPassword = await bcrypt.hash(userData.password, 10);
       
       const user = await storage.createUser({
@@ -179,13 +179,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = req.body;
       
+      console.log('登录尝试:', username);
+      
       const user = await storage.getUserByUsername(username);
       if (!user) {
+        console.log('用户不存在:', username);
         return res.status(401).json({ message: "用户名或密码错误" });
       }
+      
+      console.log('用户密码前缀:', user.password.substring(0, 10));
 
-      const bcrypt = require('bcryptjs');
-      const isPasswordValid = await bcrypt.compare(password, user.password);
+      // 兼容SHA256和bcrypt两种密码格式
+      const bcrypt = await import('bcryptjs');
+      const crypto = await import('crypto');
+      
+      let isPasswordValid = false;
+      
+      // 先尝试bcrypt验证
+      if (user.password.startsWith('$2a$') || user.password.startsWith('$2b$')) {
+        isPasswordValid = await bcrypt.compare(password, user.password);
+      } else {
+        // SHA256验证（旧密码格式）
+        const hash = crypto.createHash('sha256').update(password).digest('hex');
+        isPasswordValid = hash === user.password;
+        
+        // 如果SHA256验证成功，更新为bcrypt格式
+        if (isPasswordValid) {
+          const newHashedPassword = await bcrypt.hash(password, 10);
+          await storage.updateUserPassword(user.id, newHashedPassword);
+          console.log(`用户 ${username} 密码已升级为bcrypt格式`);
+        }
+      }
+      
       if (!isPasswordValid) {
         return res.status(401).json({ message: "用户名或密码错误" });
       }
@@ -205,6 +230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token 
       });
     } catch (error) {
+      console.error('登录错误:', error);
       res.status(400).json({ message: "登录失败" });
     }
   });

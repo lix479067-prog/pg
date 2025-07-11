@@ -41,6 +41,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUserBalance(userId: number, newBalance: string): Promise<void>;
   getAllUsers(username?: string): Promise<User[]>;
+  updateUserPassword(userId: number, password: string): Promise<void>;
 
   // Session operations
   createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession>;
@@ -234,6 +235,13 @@ export class DatabaseStorage implements IStorage {
     }));
     
     return usersWithAgentInfo as any;
+  }
+
+  async updateUserPassword(userId: number, password: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ password })
+      .where(eq(users.id, userId));
   }
 
   async createSession(userId: number, token: string, expiresAt: Date): Promise<UserSession> {
