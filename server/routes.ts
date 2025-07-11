@@ -102,9 +102,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const MemStore = MemoryStore(session);
   const isProduction = process.env.NODE_ENV === 'production';
   
-  // 信任代理设置（重要）
+  // 信任代理设置（适用于任何反向代理环境）
   app.set('trust proxy', 1);
   
+  // Session配置 - 适用于任何服务器环境
   app.use(session({
     secret: process.env.SESSION_SECRET || 'casino-session-secret-key-change-in-production',
     resave: false,
@@ -113,10 +114,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      secure: false, // 改为false以支持HTTP
+      // 根据环境自动判断是否使用HTTPS
+      secure: process.env.USE_HTTPS === 'true' || process.env.NODE_ENV === 'production' && process.env.FORCE_HTTP !== 'true',
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: 'lax', // 使用lax以支持同站请求
+      sameSite: 'lax', // 兼容大多数场景
       path: '/', // 确保路径正确
     }
   }));
