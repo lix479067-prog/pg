@@ -102,31 +102,47 @@ export default function Home() {
         )}
 
         {currentSection === 'ag' && (
-          <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30">
-            <div className="text-6xl mb-6">🚧</div>
-            <h3 
-              className="text-2xl font-bold mb-4"
-              style={{
-                color: '#F59E0B',
-                textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
-                fontWeight: '900',
-                letterSpacing: '1.5px'
-              }}
-            >
-              {t.activity.comingSoon}
-            </h3>
-            <p className="text-amber-700 text-lg mb-6 font-medium">
-              {t.activity.comingSoon}<br/>
-              {t.activity.comingSoon}
-            </p>
+          <div 
+            className="relative rounded-lg overflow-hidden text-center shadow-lg shadow-amber-400/30"
+            style={{
+              minHeight: '400px',
+              backgroundImage: 'url(/attached_assets/d7ed4a0133e329afdb7bc8a11884e446ddc9257b16d45e-4HnJH9_1752208068431.png)',
+              backgroundPosition: 'center',
+              backgroundSize: 'cover',
+              backgroundRepeat: 'no-repeat'
+            }}
+          >
             <div 
-              className="rounded-lg p-4 inline-block"
+              className="absolute inset-0"
               style={{
-                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+                background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%)'
               }}
-            >
-              <span className="text-white font-bold text-shadow">{t.activity.comingSoon}</span>
+            />
+            <div className="relative z-10 p-8 flex flex-col items-center justify-center h-full" style={{ minHeight: '400px' }}>
+              <h3 
+                className="text-4xl lg:text-5xl font-bold mb-6"
+                style={{
+                  color: '#FFFFFF',
+                  textShadow: '0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
+                  fontWeight: '900',
+                  letterSpacing: '2px'
+                }}
+              >
+                {t.activity.comingSoon}
+              </h3>
+              <p className="text-white text-xl lg:text-2xl mb-8 font-medium">
+                {t.activity.comingSoon}<br/>
+                {t.activity.comingSoon}
+              </p>
+              <div 
+                className="rounded-lg px-8 py-4 inline-block"
+                style={{
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
+                  boxShadow: '0 4px 12px rgba(245,158,11,0.6)'
+                }}
+              >
+                <span className="text-white font-bold text-xl">{t.activity.comingSoon}</span>
+              </div>
             </div>
           </div>
         )}
