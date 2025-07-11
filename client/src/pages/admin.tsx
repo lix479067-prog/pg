@@ -107,7 +107,8 @@ export default function AdminPanel() {
               <th className="text-left p-2">订单ID</th>
               <th className="text-left p-2">用户名</th>
               <th className="text-left p-2">提现金额</th>
-              <th className="text-left p-2">TRC20地址</th>
+              <th className="text-left p-2">提现方式</th>
+              <th className="text-left p-2">账户信息</th>
               <th className="text-left p-2">状态</th>
               <th className="text-left p-2">创建时间</th>
               <th className="text-left p-2">操作</th>
@@ -116,7 +117,7 @@ export default function AdminPanel() {
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-4 text-gray-500">
+                <td colSpan={8} className="text-center py-4 text-gray-500">
                   暂无提现订单
                 </td>
               </tr>
@@ -127,8 +128,20 @@ export default function AdminPanel() {
                   <td className="p-2">{order.username}</td>
                   <td className="p-2 font-semibold">¥{order.amount}</td>
                   <td className="p-2">
+                    <span className={`px-2 py-1 rounded-full text-xs ${
+                      order.withdrawalMethod === '银行卡' 
+                        ? 'bg-blue-100 text-blue-800' 
+                        : 'bg-purple-100 text-purple-800'
+                    }`}>
+                      {order.withdrawalMethod || 'TRC20'}
+                    </span>
+                  </td>
+                  <td className="p-2">
                     <span className="text-xs font-mono" title={order.bankAccount}>
-                      {order.bankAccount?.slice(0, 10)}...{order.bankAccount?.slice(-8)}
+                      {order.withdrawalMethod === '银行卡' 
+                        ? order.bankAccount?.split(' ')[0]?.slice(0, 6) + '****' + order.bankAccount?.split(' ')[0]?.slice(-4)
+                        : order.bankAccount?.slice(0, 10) + '...' + order.bankAccount?.slice(-8)
+                      }
                     </span>
                   </td>
                   <td className="p-2">
@@ -1387,28 +1400,46 @@ export default function AdminPanel() {
                 </div>
                 
                 <div>
-                  <Label className="text-gray-600">TRC20钱包地址</Label>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Input 
-                      value={selectedWithdrawOrder.bankAccount} 
-                      readOnly 
-                      className="font-mono text-sm"
-                    />
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        navigator.clipboard.writeText(selectedWithdrawOrder.bankAccount);
-                        toast({
-                          title: "复制成功",
-                          description: "钱包地址已复制到剪贴板"
-                        });
-                      }}
-                    >
-                      复制
-                    </Button>
-                  </div>
+                  <Label className="text-gray-600">提现方式</Label>
+                  <p className="font-medium">{selectedWithdrawOrder.withdrawalMethod || 'TRC20'}</p>
                 </div>
+                
+                {selectedWithdrawOrder.withdrawalMethod === 'TRC20' || !selectedWithdrawOrder.withdrawalMethod ? (
+                  <div>
+                    <Label className="text-gray-600">TRC20钱包地址</Label>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Input 
+                        value={selectedWithdrawOrder.bankAccount} 
+                        readOnly 
+                        className="font-mono text-sm"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          navigator.clipboard.writeText(selectedWithdrawOrder.bankAccount);
+                          toast({
+                            title: "复制成功",
+                            description: "钱包地址已复制到剪贴板"
+                          });
+                        }}
+                      >
+                        复制
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <Label className="text-gray-600">银行卡信息</Label>
+                      <p className="font-medium">{selectedWithdrawOrder.bankAccount}</p>
+                    </div>
+                    <div>
+                      <Label className="text-gray-600">开户银行</Label>
+                      <p className="font-medium">{selectedWithdrawOrder.bankName}</p>
+                    </div>
+                  </>
+                )}
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>

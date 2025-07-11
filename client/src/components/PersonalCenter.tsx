@@ -21,6 +21,10 @@ export default function PersonalCenter() {
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [trc20Address, setTrc20Address] = useState('');
+  const [withdrawMethod, setWithdrawMethod] = useState<'trc20' | 'bankCard'>('trc20');
+  const [bankCardNumber, setBankCardNumber] = useState('');
+  const [bankCardName, setBankCardName] = useState('');
+  const [bankName, setBankName] = useState('');
   
   // 客服设置状态
   const [customerServiceSettings, setCustomerServiceSettings] = useState({
@@ -148,7 +152,14 @@ export default function PersonalCenter() {
   
   // 平台余额提现mutation
   const platformWithdrawMutation = useMutation({
-    mutationFn: async (data: { amount: number; trc20Address: string }) => {
+    mutationFn: async (data: { 
+      amount: number; 
+      withdrawalMethod: 'trc20' | 'bankCard';
+      trc20Address?: string;
+      bankAccount?: string;
+      bankName?: string;
+      accountName?: string;
+    }) => {
       const res = await apiRequest('POST', '/api/user/withdraw', data);
       return await res.json();
     },
@@ -160,6 +171,9 @@ export default function PersonalCenter() {
       setShowWithdrawDialog(false);
       setWithdrawAmount('');
       setTrc20Address('');
+      setBankCardNumber('');
+      setBankCardName('');
+      setBankName('');
       // 刷新余额
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
     },
@@ -185,14 +199,27 @@ export default function PersonalCenter() {
       return;
     }
     
-    // 验证TRC20地址
-    if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
-      toast({
-        title: '无效地址',
-        description: '请输入有效的TRC20钱包地址',
-        variant: 'destructive',
-      });
-      return;
+    // 根据提现方式验证
+    if (withdrawMethod === 'trc20') {
+      // 验证TRC20地址
+      if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
+        toast({
+          title: '无效地址',
+          description: '请输入有效的TRC20钱包地址',
+          variant: 'destructive',
+        });
+        return;
+      }
+    } else {
+      // 验证银行卡信息
+      if (!bankCardNumber || !bankCardName || !bankName) {
+        toast({
+          title: '信息不完整',
+          description: '请填写完整的银行卡信息',
+          variant: 'destructive',
+        });
+        return;
+      }
     }
     
     // 检查余额
@@ -205,10 +232,21 @@ export default function PersonalCenter() {
       return;
     }
     
-    platformWithdrawMutation.mutate({
-      amount,
-      trc20Address
-    });
+    const withdrawData = withdrawMethod === 'trc20' 
+      ? {
+          amount,
+          withdrawalMethod: 'trc20' as const,
+          trc20Address
+        }
+      : {
+          amount,
+          withdrawalMethod: 'bankCard' as const,
+          bankAccount: bankCardNumber,
+          bankName: bankName,
+          accountName: bankCardName
+        };
+    
+    platformWithdrawMutation.mutate(withdrawData);
   };
 
   if (!user) {
@@ -390,11 +428,21 @@ export default function PersonalCenter() {
           <DialogHeader>
             <DialogTitle>申请提现</DialogTitle>
             <DialogDescription>
-              提现到您的TRC20钱包地址
+              提现到您的TRC20钱包地址或银行卡
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>提现方式</Label>
+              <Tabs value={withdrawMethod} onValueChange={(v) => setWithdrawMethod(v as 'trc20' | 'bankCard')}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="trc20">TRC20钱包</TabsTrigger>
+                  <TabsTrigger value="bankCard">银行卡</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
             <div className="space-y-2">
               <Label>提现金额</Label>
               <Input
@@ -409,18 +457,52 @@ export default function PersonalCenter() {
               </p>
             </div>
             
-            <div className="space-y-2">
-              <Label>TRC20钱包地址</Label>
-              <Input
-                type="text"
-                placeholder="请输入TRC20钱包地址 (T开头)"
-                value={trc20Address}
-                onChange={(e) => setTrc20Address(e.target.value)}
-              />
-              <p className="text-sm text-gray-600">
-                请确保地址正确，错误地址将导致资金丢失
-              </p>
-            </div>
+            {withdrawMethod === 'trc20' ? (
+              <div className="space-y-2">
+                <Label>TRC20钱包地址</Label>
+                <Input
+                  type="text"
+                  placeholder="请输入TRC20钱包地址 (T开头)"
+                  value={trc20Address}
+                  onChange={(e) => setTrc20Address(e.target.value)}
+                />
+                <p className="text-sm text-gray-600">
+                  请确保地址正确，错误地址将导致资金丢失
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <Label>银行卡号</Label>
+                  <Input
+                    type="text"
+                    placeholder="请输入银行卡号"
+                    value={bankCardNumber}
+                    onChange={(e) => setBankCardNumber(e.target.value)}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>开户姓名</Label>
+                  <Input
+                    type="text"
+                    placeholder="请输入开户姓名"
+                    value={bankCardName}
+                    onChange={(e) => setBankCardName(e.target.value)}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>开户银行</Label>
+                  <Input
+                    type="text"
+                    placeholder="请输入开户银行名称"
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                  />
+                </div>
+              </>
+            )}
             
             <Button
               className="w-full"

@@ -248,15 +248,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 用户提现申请
   app.post('/api/user/withdraw', isAuthenticated, async (req: any, res) => {
     try {
-      const { amount, trc20Address } = req.body;
+      const { amount, withdrawalMethod, trc20Address, bankAccount, bankName, accountName } = req.body;
       const userId = req.userId;
       
       if (!amount || parseFloat(amount) <= 0) {
         return res.status(400).json({ message: "提现金额必须大于0" });
       }
       
-      if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
-        return res.status(400).json({ message: "请输入有效的TRC20钱包地址" });
+      // 根据提现方式验证数据
+      if (withdrawalMethod === 'trc20') {
+        if (!trc20Address || !trc20Address.startsWith('T') || trc20Address.length !== 34) {
+          return res.status(400).json({ message: "请输入有效的TRC20钱包地址" });
+        }
+      } else if (withdrawalMethod === 'bankCard') {
+        if (!bankAccount || !bankName || !accountName) {
+          return res.status(400).json({ message: "请填写完整的银行卡信息" });
+        }
+      } else {
+        return res.status(400).json({ message: "无效的提现方式" });
       }
       
       const user = await storage.getUser(userId);
@@ -272,14 +281,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // 创建提现记录（保持pending状态，不立即扣除余额）
-      const withdrawal = await storage.createWithdrawalRecord({
-        userId,
-        amount: amount.toString(),
-        withdrawalMethod: 'TRC20',
-        bankAccount: trc20Address,
-        bankName: 'USDT-TRC20',
-        transactionId: `W-${Date.now()}`,
-      });
+      const withdrawalData = withdrawalMethod === 'trc20' 
+        ? {
+            userId,
+            amount: amount.toString(),
+            withdrawalMethod: 'TRC20',
+            bankAccount: trc20Address,
+            bankName: 'USDT-TRC20',
+            transactionId: `W-${Date.now()}`,
+          }
+        : {
+            userId,
+            amount: amount.toString(),
+            withdrawalMethod: '银行卡',
+            bankAccount: `${bankAccount} (${accountName})`,
+            bankName: bankName,
+            transactionId: `W-${Date.now()}`,
+          };
+      
+      const withdrawal = await storage.createWithdrawalRecord(withdrawalData);
       
       res.json({ 
         message: "提现申请已提交", 
