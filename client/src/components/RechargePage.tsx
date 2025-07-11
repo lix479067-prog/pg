@@ -119,10 +119,11 @@ export default function RechargePage() {
     <div 
       className="relative border-2 border-amber-400 rounded-lg p-8 shadow-lg shadow-amber-400/30 overflow-hidden"
       style={{
-        backgroundImage: 'url(/attached_assets/recharge_bg_compressed.jpg)',
+        backgroundImage: 'url(/attached_assets/recharge_bg_correct.png)',
         backgroundPosition: 'center',
-        backgroundSize: 'cover',
-        backgroundRepeat: 'no-repeat'
+        backgroundSize: 'contain',
+        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#1a1a2e'
       }}
     >
       <div className="absolute inset-0 bg-white/85 backdrop-blur-sm" />
