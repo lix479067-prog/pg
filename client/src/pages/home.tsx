@@ -135,74 +135,54 @@ export default function Home() {
               <div className="space-y-4">
                 {/* 显示活动图片 */}
                 {activitySettings.image1Url && (
-                  <div className="bg-white/90 border-2 border-amber-400 rounded-lg shadow-lg shadow-amber-400/30 overflow-hidden">
+                  <div className="relative w-full">
                     <img 
                       src={activitySettings.image1Url} 
                       alt="活动图片1" 
-                      className="w-full h-auto object-contain"
-                      style={{ maxHeight: '80vh' }}
+                      className="w-full h-auto"
+                      style={{ 
+                        maxWidth: '100%',
+                        display: 'block',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                      }}
                     />
                   </div>
                 )}
                 
                 {activitySettings.image2Url && (
-                  <div className="bg-white/90 border-2 border-amber-400 rounded-lg shadow-lg shadow-amber-400/30 overflow-hidden">
+                  <div className="relative w-full">
                     <img 
                       src={activitySettings.image2Url} 
                       alt="活动图片2" 
-                      className="w-full h-auto object-contain"
-                      style={{ maxHeight: '80vh' }}
+                      className="w-full h-auto"
+                      style={{ 
+                        maxWidth: '100%',
+                        display: 'block',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                      }}
                     />
                   </div>
                 )}
                 
                 {activitySettings.image3Url && (
-                  <div className="bg-white/90 border-2 border-amber-400 rounded-lg shadow-lg shadow-amber-400/30 overflow-hidden">
+                  <div className="relative w-full">
                     <img 
                       src={activitySettings.image3Url} 
                       alt="活动图片3" 
-                      className="w-full h-auto object-contain"
-                      style={{ maxHeight: '80vh' }}
+                      className="w-full h-auto"
+                      style={{ 
+                        maxWidth: '100%',
+                        display: 'block',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                      }}
                     />
                   </div>
                 )}
                 
-                {/* 显示活动标题、描述和按钮（如果有） */}
-                {(activitySettings.title || activitySettings.description || activitySettings.buttonText) && (
-                  <div className="bg-white/90 border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30">
-                    {activitySettings.title && (
-                      <h3 
-                        className="text-2xl font-bold mb-4"
-                        style={{
-                          color: '#F59E0B',
-                          textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
-                          fontWeight: '900',
-                          letterSpacing: '1.5px'
-                        }}
-                      >
-                        {activitySettings.title}
-                      </h3>
-                    )}
-                    
-                    {activitySettings.description && (
-                      <p className="text-amber-700 text-lg mb-6 font-medium whitespace-pre-line">
-                        {activitySettings.description}
-                      </p>
-                    )}
-                    
-                    {activitySettings.buttonText && (
-                      <div 
-                        className="rounded-lg p-4 inline-block cursor-pointer hover:opacity-90 transition-opacity"
-                        style={{
-                          background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                          boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
-                        }}
-                      >
-                        <span className="text-white font-bold text-shadow">{activitySettings.buttonText}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+
               </div>
             ) : (
               /* 默认显示（当没有活动或活动未启用时） */

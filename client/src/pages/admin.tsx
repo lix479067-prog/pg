@@ -357,9 +357,6 @@ export default function AdminPanel() {
         setActivityImage1Url(data.settings.image1Url || "");
         setActivityImage2Url(data.settings.image2Url || "");
         setActivityImage3Url(data.settings.image3Url || "");
-        setActivityTitle(data.settings.title || "");
-        setActivityDescription(data.settings.description || "");
-        setActivityButtonText(data.settings.buttonText || "");
         setActivityIsActive(data.settings.isActive !== false);
       }
     } catch (error) {
@@ -374,9 +371,9 @@ export default function AdminPanel() {
         image1Url: activityImage1Url,
         image2Url: activityImage2Url,
         image3Url: activityImage3Url,
-        title: activityTitle,
-        description: activityDescription,
-        buttonText: activityButtonText,
+        title: null,
+        description: null,
+        buttonText: null,
         isActive: activityIsActive
       });
       const data = await res.json();
@@ -1106,60 +1103,172 @@ export default function AdminPanel() {
                     <CardContent>
                       <div className="space-y-4">
                         <div>
-                          <Label>活动图片1 URL</Label>
-                          <Input 
-                            placeholder="请输入第一张活动图片的URL" 
-                            value={activityImage1Url}
-                            onChange={(e) => setActivityImage1Url(e.target.value)}
+                          <Label>活动图片1</Label>
+                          {activityImage1Url && (
+                            <div className="mb-2 relative">
+                              <img 
+                                src={activityImage1Url} 
+                                alt="活动图片1预览" 
+                                className="w-full h-32 object-cover rounded border"
+                              />
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="absolute top-2 right-2"
+                                onClick={() => setActivityImage1Url('')}
+                              >
+                                删除
+                              </Button>
+                            </div>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onload = async (event) => {
+                                  try {
+                                    const res = await apiRequest('POST', '/api/admin/upload/activity-image', {
+                                      image: event.target?.result,
+                                      position: 1
+                                    });
+                                    const data = await res.json();
+                                    if (data.success) {
+                                      setActivityImage1Url(data.imageUrl);
+                                      toast({
+                                        title: "上传成功",
+                                        description: "活动图片1已上传"
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "上传失败",
+                                      description: "图片上传失败，请重试",
+                                      variant: "destructive"
+                                    });
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="w-full p-2 border border-gray-300 rounded-md"
                           />
-                          <p className="text-xs text-gray-500 mt-1">建议尺寸：750x1334px，将自适应显示</p>
+                          <p className="text-xs text-gray-500 mt-1">建议尺寸：宽度750px以上，将自适应移动设备</p>
                         </div>
                         
                         <div>
-                          <Label>活动图片2 URL（可选）</Label>
-                          <Input 
-                            placeholder="请输入第二张活动图片的URL" 
-                            value={activityImage2Url}
-                            onChange={(e) => setActivityImage2Url(e.target.value)}
+                          <Label>活动图片2（可选）</Label>
+                          {activityImage2Url && (
+                            <div className="mb-2 relative">
+                              <img 
+                                src={activityImage2Url} 
+                                alt="活动图片2预览" 
+                                className="w-full h-32 object-cover rounded border"
+                              />
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="absolute top-2 right-2"
+                                onClick={() => setActivityImage2Url('')}
+                              >
+                                删除
+                              </Button>
+                            </div>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onload = async (event) => {
+                                  try {
+                                    const res = await apiRequest('POST', '/api/admin/upload/activity-image', {
+                                      image: event.target?.result,
+                                      position: 2
+                                    });
+                                    const data = await res.json();
+                                    if (data.success) {
+                                      setActivityImage2Url(data.imageUrl);
+                                      toast({
+                                        title: "上传成功",
+                                        description: "活动图片2已上传"
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "上传失败",
+                                      description: "图片上传失败，请重试",
+                                      variant: "destructive"
+                                    });
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="w-full p-2 border border-gray-300 rounded-md"
                           />
                         </div>
                         
                         <div>
-                          <Label>活动图片3 URL（可选）</Label>
-                          <Input 
-                            placeholder="请输入第三张活动图片的URL" 
-                            value={activityImage3Url}
-                            onChange={(e) => setActivityImage3Url(e.target.value)}
+                          <Label>活动图片3（可选）</Label>
+                          {activityImage3Url && (
+                            <div className="mb-2 relative">
+                              <img 
+                                src={activityImage3Url} 
+                                alt="活动图片3预览" 
+                                className="w-full h-32 object-cover rounded border"
+                              />
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="absolute top-2 right-2"
+                                onClick={() => setActivityImage3Url('')}
+                              >
+                                删除
+                              </Button>
+                            </div>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onload = async (event) => {
+                                  try {
+                                    const res = await apiRequest('POST', '/api/admin/upload/activity-image', {
+                                      image: event.target?.result,
+                                      position: 3
+                                    });
+                                    const data = await res.json();
+                                    if (data.success) {
+                                      setActivityImage3Url(data.imageUrl);
+                                      toast({
+                                        title: "上传成功",
+                                        description: "活动图片3已上传"
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast({
+                                      title: "上传失败",
+                                      description: "图片上传失败，请重试",
+                                      variant: "destructive"
+                                    });
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="w-full p-2 border border-gray-300 rounded-md"
                           />
                         </div>
                         
-                        <div>
-                          <Label>活动标题</Label>
-                          <Input 
-                            placeholder="请输入活动标题" 
-                            value={activityTitle}
-                            onChange={(e) => setActivityTitle(e.target.value)}
-                          />
-                        </div>
-                        
-                        <div>
-                          <Label>活动描述</Label>
-                          <textarea 
-                            className="w-full p-2 border rounded-md min-h-[100px]" 
-                            placeholder="请输入活动描述内容，支持多行文本"
-                            value={activityDescription}
-                            onChange={(e) => setActivityDescription(e.target.value)}
-                          />
-                        </div>
-                        
-                        <div>
-                          <Label>按钮文字</Label>
-                          <Input 
-                            placeholder="请输入按钮显示文字（如：立即参与）" 
-                            value={activityButtonText}
-                            onChange={(e) => setActivityButtonText(e.target.value)}
-                          />
-                        </div>
+
                         
                         <div className="flex items-center space-x-2">
                           <input

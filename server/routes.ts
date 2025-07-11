@@ -966,6 +966,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 上传活动图片
+  app.post('/api/admin/upload/activity-image', isAdmin, async (req: any, res) => {
+    try {
+      const { image, position } = req.body;
+      
+      if (!image || !position) {
+        return res.status(400).json({ message: "缺少图片数据或位置信息" });
+      }
+      
+      // 将base64图片数据保存为文件
+      const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+      const buffer = Buffer.from(base64Data, 'base64');
+      
+      // 生成文件名
+      const fileName = `activity_${position}_${Date.now()}.png`;
+      const filePath = `attached_assets/${fileName}`;
+      
+      // 保存文件
+      const fs = await import('fs/promises');
+      await fs.writeFile(filePath, buffer);
+      
+      // 返回文件URL（相对路径）
+      const imageUrl = `/${filePath}`;
+      
+      res.json({ 
+        success: true, 
+        imageUrl 
+      });
+    } catch (error) {
+      console.error('上传活动图片失败:', error);
+      res.status(500).json({ message: "上传活动图片失败" });
+    }
+  });
+
   // 充值相关API
   app.post('/api/recharge/generate-amount', isAuthenticated, async (req: any, res) => {
     try {
