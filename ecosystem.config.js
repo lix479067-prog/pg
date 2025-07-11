@@ -9,7 +9,7 @@ module.exports = {
     max_memory_restart: '1G',
     env: {
       NODE_ENV: 'production',
-      PORT: 8080,
+      PORT: 5000,
       DATABASE_URL: 'postgresql://postgres:Pg@123456@localhost:5432/casino_db',
       PGDATABASE: 'casino_db',
       PGHOST: 'localhost',
