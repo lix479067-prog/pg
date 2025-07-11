@@ -236,7 +236,11 @@ export default function Home() {
               >
                 客服中心
               </h3>
-              <div className="text-amber-700 text-lg mb-6 font-medium whitespace-pre-line">
+              <div className="text-white text-lg mb-6 font-bold whitespace-pre-line"
+                style={{
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6)'
+                }}
+              >
                 {customerServiceSettings.serviceContent || '如需帮助，请联系我们的专业客服团队\n我们将为您提供专业的技术支持'}
               </div>
               <div className="flex gap-4 justify-center">
