@@ -204,7 +204,7 @@ export interface Translations {
 // 中文翻译
 const zhTranslations: Translations = {
   app: {
-    title: '大富豪电子娱乐城',
+    title: '大富豪娱乐',
   },
   
   common: {
@@ -392,7 +392,7 @@ const zhTranslations: Translations = {
 // 泰语翻译
 const thTranslations: Translations = {
   app: {
-    title: 'คาสิโนออนไลน์มหาเศรษฐี',
+    title: 'มหาเศรษฐีเกม',
   },
   
   common: {
