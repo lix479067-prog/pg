@@ -9,6 +9,9 @@ const cors = require('cors');
 const { z } = require('zod');
 require('dotenv').config();
 
+// 引入游戏API模块
+const gameAPI = require('./gameAPI');
+
 // 数据库连接池配置
 const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
@@ -395,7 +398,29 @@ app.get('/api/agent/team', isAgentAuthenticated, async (req, res) => {
       [req.agent.id]
     );
     
-    res.json({ members: membersResult.rows });
+    // 为每个成员获取游戏余额
+    const membersWithGameBalance = await Promise.all(
+      membersResult.rows.map(async (member) => {
+        let gameBalance = '0.00';
+        try {
+          const balance = await gameAPI.getGameBalance(member.username);
+          gameBalance = balance.toFixed(2);
+        } catch (error) {
+          console.log(`获取用户 ${member.username} 游戏余额失败`);
+        }
+        
+        const platformBalance = parseFloat(member.balance);
+        const totalBalance = (platformBalance + parseFloat(gameBalance)).toFixed(2);
+        
+        return {
+          ...member,
+          gameBalance,
+          totalBalance
+        };
+      })
+    );
+    
+    res.json({ members: membersWithGameBalance });
   } catch (error) {
     console.error('获取团队成员失败:', error);
     res.status(500).json({ message: "获取团队成员失败" });
@@ -572,6 +597,194 @@ app.post('/api/user/withdraw', isAuthenticated, async (req, res) => {
   } catch (error) {
     console.error('提现申请错误:', error);
     res.status(500).json({ message: "提现申请失败" });
+  }
+});
+
+// ============= 游戏相关API =============
+
+// 获取游戏余额
+app.get('/api/game/balance', isAuthenticated, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const user = await getUserById(userId);
+    
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    
+    const balance = await gameAPI.getGameBalance(user.username);
+    res.json({ 
+      success: true,
+      balance: balance.toFixed(2),
+      username: user.username
+    });
+  } catch (error) {
+    console.error('获取游戏余额失败:', error);
+    res.status(500).json({ message: "获取游戏余额失败" });
+  }
+});
+
+// 转入游戏
+app.post('/api/game/deposit', isAuthenticated, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { amount } = req.body;
+    
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ message: "转入金额必须大于0" });
+    }
+    
+    const user = await getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    
+    // 检查平台余额
+    const currentBalance = parseFloat(user.balance);
+    if (currentBalance < amount) {
+      return res.status(400).json({ message: "平台余额不足" });
+    }
+    
+    // 生成订单号
+    const orderNo = `D${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    
+    // 先扣除平台余额
+    const newBalance = (currentBalance - amount).toFixed(2);
+    await updateUserBalance(userId, newBalance);
+    
+    // 转入游戏
+    const success = await gameAPI.depositToGame(user.username, amount, orderNo);
+    
+    if (success) {
+      // 记录交易
+      await createCreditHistory({
+        userId,
+        amount: `-${amount}`,
+        type: '转入游戏',
+        description: `转入游戏金额: ¥${amount}`
+      });
+      
+      res.json({ 
+        success: true,
+        message: "转入成功",
+        platformBalance: newBalance,
+        orderNo
+      });
+    } else {
+      // 转入失败，恢复余额
+      await updateUserBalance(userId, currentBalance.toFixed(2));
+      res.status(500).json({ message: "转入游戏失败，请稍后重试" });
+    }
+  } catch (error) {
+    console.error('转入游戏错误:', error);
+    res.status(500).json({ message: "转入游戏失败" });
+  }
+});
+
+// 从游戏提取
+app.post('/api/game/withdraw', isAuthenticated, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { amount } = req.body;
+    
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ message: "提取金额必须大于0" });
+    }
+    
+    const user = await getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    
+    // 生成订单号
+    const orderNo = `W${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    
+    // 从游戏提取
+    const success = await gameAPI.withdrawFromGame(user.username, amount, orderNo);
+    
+    if (success) {
+      // 增加平台余额
+      const currentBalance = parseFloat(user.balance);
+      const newBalance = (currentBalance + amount).toFixed(2);
+      await updateUserBalance(userId, newBalance);
+      
+      // 记录交易
+      await createCreditHistory({
+        userId,
+        amount: `+${amount}`,
+        type: '从游戏提取',
+        description: `从游戏提取金额: ¥${amount}`
+      });
+      
+      res.json({ 
+        success: true,
+        message: "提取成功",
+        platformBalance: newBalance,
+        orderNo
+      });
+    } else {
+      res.status(500).json({ message: "提取失败，请检查游戏余额" });
+    }
+  } catch (error) {
+    console.error('从游戏提取错误:', error);
+    res.status(500).json({ message: "提取失败" });
+  }
+});
+
+// 启动游戏
+app.post('/api/game/launch', isAuthenticated, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { gameCode, isDemo, isMobile } = req.body;
+    
+    if (!gameCode) {
+      return res.status(400).json({ message: "游戏代码不能为空" });
+    }
+    
+    const user = await getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    
+    // 非试玩模式下检查余额
+    if (!isDemo) {
+      const gameBalance = await gameAPI.getGameBalance(user.username);
+      const platformBalance = parseFloat(user.balance);
+      
+      if (gameBalance <= 0 && platformBalance <= 0) {
+        return res.status(400).json({ 
+          message: "余额不足，请先充值或从平台转入游戏",
+          gameBalance: gameBalance.toFixed(2),
+          platformBalance: platformBalance.toFixed(2)
+        });
+      }
+    }
+    
+    // 启动游戏
+    const result = await gameAPI.launchGame(user.username, gameCode, isDemo, isMobile);
+    
+    if (result.success) {
+      res.json(result);
+    } else {
+      res.status(500).json({ message: result.message || "启动游戏失败" });
+    }
+  } catch (error) {
+    console.error('启动游戏错误:', error);
+    res.status(500).json({ message: "启动游戏失败" });
+  }
+});
+
+// 获取游戏列表
+app.get('/api/game/list', async (req, res) => {
+  try {
+    const games = await gameAPI.getGameList();
+    res.json({ 
+      success: true,
+      games 
+    });
+  } catch (error) {
+    console.error('获取游戏列表失败:', error);
+    res.status(500).json({ message: "获取游戏列表失败" });
   }
 });
 
