@@ -22,18 +22,32 @@ async function getGameToken() {
   }
 
   try {
+    const requestUrl = `${GOLDENGGATEX_API_URL}/gametoken`;
+    const requestBody = {
+      clientId: GAME_CLIENT_ID,
+      clientSecret: GAME_CLIENT_SECRET
+    };
+    
+    console.log('=== 获取Token请求详情 ===');
+    console.log('请求URL:', requestUrl);
+    console.log('请求方法: POST');
+    console.log('请求头:', {
+      'Content-Type': 'application/json'
+    });
+    console.log('请求体:', JSON.stringify(requestBody, null, 2));
+    
     const response = await axios.post(
-      `${GOLDENGGATEX_API_URL}/gametoken`,
-      {
-        clientId: GAME_CLIENT_ID,
-        clientSecret: GAME_CLIENT_SECRET
-      },
+      requestUrl,
+      requestBody,
       {
         headers: {
           'Content-Type': 'application/json'
         }
       }
     );
+
+    console.log('响应状态码:', response.status);
+    console.log('响应数据:', JSON.stringify(response.data, null, 2));
 
     if (response.data.success && response.data.token) {
       tokenCache.token = response.data.token;
@@ -44,7 +58,11 @@ async function getGameToken() {
 
     throw new Error('获取token失败');
   } catch (error) {
-    console.error('获取游戏token失败:', error.response?.data || error.message);
+    console.error('=== 获取Token错误详情 ===');
+    console.error('错误状态码:', error.response?.status);
+    console.error('错误响应:', error.response?.data);
+    console.error('错误信息:', error.message);
+    console.error('完整错误:', error);
     throw error;
   }
 }
