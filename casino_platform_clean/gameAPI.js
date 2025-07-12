@@ -259,7 +259,7 @@ async function generateGameUrl(gameCode, username, vendorCode = 'casino-evolutio
     const token = await getGameToken();
     
     // 使用实际的服务器地址
-    const actualLobbyUrl = lobbyUrl || 'https://dfh123.xyz';
+    const actualLobbyUrl = lobbyUrl || `http://${process.env.SERVER_HOST || 'localhost'}:${process.env.PORT || 5000}`;
     
     // 构建请求体
     const requestBody = {
