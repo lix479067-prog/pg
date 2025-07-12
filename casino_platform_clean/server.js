@@ -878,7 +878,7 @@ process.on('SIGINT', async () => {
 });
 
 // 启动服务器
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, () => {
   console.log(`🚀 大富豪电子娱乐城服务器启动成功`);
   console.log(`📍 访问地址: http://localhost:${PORT}`);
   console.log(`🗄️  数据库: ${process.env.DATABASE_URL ? '已连接' : '未配置'}`);
