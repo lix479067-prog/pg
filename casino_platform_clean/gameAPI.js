@@ -409,8 +409,20 @@ async function getGameList() {
   try {
     const token = await getGameToken();
     
+    const requestUrl = `${GOLDENGGATEX_API_URL}/game/list`;
+    
+    console.log('=== 获取游戏列表请求详情 ===');
+    console.log('请求URL:', requestUrl);
+    console.log('请求方法: GET');
+    console.log('请求头:', {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+    console.log('API Base URL:', GOLDENGGATEX_API_URL);
+    console.log('Token:', token ? '已获取' : '未获取');
+    
     const response = await axios.get(
-      `${GOLDENGGATEX_API_URL}/game/list`,
+      requestUrl,
       {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -419,13 +431,20 @@ async function getGameList() {
       }
     );
     
+    console.log('响应状态码:', response.status);
+    console.log('响应数据:', JSON.stringify(response.data, null, 2));
+    
     if (response.data.success && response.data.data) {
       return response.data.data;
     }
     
     return [];
   } catch (error) {
-    console.error('获取游戏列表失败:', error.response?.data || error.message);
+    console.error('=== 获取游戏列表错误详情 ===');
+    console.error('错误状态码:', error.response?.status);
+    console.error('错误响应:', JSON.stringify(error.response?.data, null, 2));
+    console.error('错误信息:', error.message);
+    console.error('请求配置:', error.config);
     return [];
   }
 }
