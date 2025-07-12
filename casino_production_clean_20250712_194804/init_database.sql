@@ -206,18 +206,19 @@ VALUES (1, true)
 ON CONFLICT (id) DO NOTHING;
 
 -- 创建默认管理员账户 (admin/123456)
--- 密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
+-- 密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
 INSERT INTO users (username, password, balance) 
 VALUES ('admin', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00)
 ON CONFLICT (username) DO NOTHING;
 
 -- 创建默认代理账户 (agent001/123456)
--- 邀请码: EXBY9Q
+-- 邀请码: EXBY9Q，密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
 INSERT INTO agents (username, password, invite_code, status) 
 VALUES ('agent001', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'EXBY9Q', 'active')
 ON CONFLICT (username) DO NOTHING;
 
 -- 创建测试用户 (testuser/123456)
+-- 密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
 INSERT INTO users (username, password, balance) 
 VALUES ('testuser', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 100.00)
 ON CONFLICT (username) DO NOTHING;
