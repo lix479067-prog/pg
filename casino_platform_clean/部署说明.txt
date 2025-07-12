@@ -1,0 +1,79 @@
+大富豪电子娱乐城 - Windows部署包 v1.0.0
+=====================================
+
+一、文件清单
+- server.js          主服务器文件（已修复所有已知问题）
+- package.json       项目依赖配置
+- .env              环境变量配置（已预填所有必要信息）
+- init_database.js   数据库初始化脚本
+- start.bat         Windows启动脚本
+- init_db.bat       数据库初始化批处理
+- public/           前端文件目录（包含测试页面）
+- README.md         详细部署指南
+- 故障排查指南.md    常见问题解决方案
+
+二、快速部署步骤
+
+1. 上传到服务器
+   将整个 casino_platform_deploy 文件夹上传到：
+   D:\wwwroot\dfh123.xyz\
+
+2. 安装依赖
+   双击运行 start.bat 或执行：
+   npm install
+
+3. 初始化数据库（仅首次）
+   双击运行 init_db.bat 或执行：
+   node init_database.js
+
+4. 启动服务器
+   双击运行 start.bat 或执行：
+   node server.js
+
+5. 访问测试
+   http://localhost:5000
+
+三、重要说明
+
+✅ 已解决的问题：
+1. 密码验证使用bcrypt（非SHA256）
+2. 数据库存储使用DatabaseStorage（非MemStorage）
+3. Windows环境兼容性优化
+4. Session配置适配本地环境
+5. 所有环境变量已正确配置
+
+📌 环境信息：
+- 数据库：postgresql://postgres:Pg@123456@localhost:5432/dfh123
+- 游戏API：已配置
+- 端口：5000
+- 管理员：admin / 123456
+- 测试代理：agent001 / 123456
+
+⚠️ 注意事项：
+1. 确保PostgreSQL已安装并运行
+2. 确保Node.js版本 >= 18.0
+3. 首次部署必须运行数据库初始化
+4. 防火墙需开放5000端口
+
+四、宝塔面板配置
+
+1. 进程守护：
+   - 启动命令：node server.js
+   - 运行目录：D:\wwwroot\dfh123.xyz\casino_platform_deploy
+
+2. 反向代理（可选）：
+   - 目标URL：http://127.0.0.1:5000
+
+五、前端文件说明
+
+当前public目录包含测试页面。
+请将实际的React前端构建文件（index.html, js, css等）复制到public目录。
+
+六、联系支持
+
+如遇到问题，请查看"故障排查指南.md"或收集以下信息：
+- 错误日志
+- .env配置
+- node和npm版本
+
+祝您部署顺利！
