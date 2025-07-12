@@ -1,0 +1,46 @@
+🎰 大富豪电子娱乐城 - Windows 一键部署包
+========================================
+
+📋 部署前准备：
+1. 安装 Node.js 18 或更高版本
+   下载地址：https://nodejs.org/
+   
+2. 安装 PostgreSQL 数据库
+   下载地址：https://www.postgresql.org/download/windows/
+   
+3. 创建数据库（用户名：postgres，密码：123456，数据库名：casino_db）
+
+🚀 一键部署：
+1. 双击运行 "一键部署.bat"
+2. 等待自动完成所有安装和配置
+
+📱 访问地址：
+- 网站首页：http://localhost:3000
+- 管理后台：http://localhost:3000/admin
+- 管理员账号：admin / 123456
+
+⚙️ 配置文件说明：
+- .env 文件包含所有环境变量配置
+- 数据库配置：DATABASE_URL
+- 游戏API配置：GAME_CLIENT_ID, GAME_CLIENT_SECRET
+
+🔧 重要配置：
+1. 修改 .env 文件中的游戏API密钥：
+   GAME_CLIENT_ID=你的客户端ID
+   GAME_CLIENT_SECRET=你的客户端密钥
+
+2. 如需修改端口，编辑 .env 文件：
+   PORT=3000
+
+🛠️ 常用命令：
+- 启动服务器：双击 "启动服务器.bat"
+- 重新初始化数据库：node init_database.js
+- 手动安装依赖：npm install
+
+📞 技术支持：
+如遇到问题，请提供详细错误信息以便快速解决。
+
+注意事项：
+- 确保防火墙允许 3000 端口
+- 数据库用户需要有创建表的权限
+- 建议使用管理员权限运行部署脚本
