@@ -192,35 +192,53 @@ CREATE TABLE IF NOT EXISTS credit_history (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 插入默认数据
+-- 插入系统配置数据（从当前环境平移）
 INSERT INTO customer_service_settings (id, online_service_url, telegram_url, service_content) 
-VALUES (1, '', '', '点击联系客服')
-ON CONFLICT (id) DO NOTHING;
+VALUES (1, 'https://ip.900cha.com/', 'https://ip.900cha.com/', '33333333333333333')
+ON CONFLICT (id) DO UPDATE SET 
+    online_service_url = EXCLUDED.online_service_url,
+    telegram_url = EXCLUDED.telegram_url,
+    service_content = EXCLUDED.service_content;
 
-INSERT INTO activity_settings (id, is_active, title, description, button_text) 
-VALUES (1, false, '精彩活动', '更多精彩活动，敬请期待！', '立即参与')
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO activity_settings (id, image1_url, image2_url, image3_url, title, description, button_text, is_active) 
+VALUES (1, '/attached_assets/activity_1_1752203704452.png', '', '', '', '', '', true)
+ON CONFLICT (id) DO UPDATE SET 
+    image1_url = EXCLUDED.image1_url,
+    image2_url = EXCLUDED.image2_url,
+    image3_url = EXCLUDED.image3_url,
+    title = EXCLUDED.title,
+    description = EXCLUDED.description,
+    button_text = EXCLUDED.button_text,
+    is_active = EXCLUDED.is_active;
 
-INSERT INTO recharge_settings (id, is_recharge_enabled) 
-VALUES (1, true)
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO recharge_settings (id, recharge_content, is_recharge_enabled) 
+VALUES (1, '充值通道暂不可用 请联系客服充值', true)
+ON CONFLICT (id) DO UPDATE SET 
+    recharge_content = EXCLUDED.recharge_content,
+    is_recharge_enabled = EXCLUDED.is_recharge_enabled;
 
--- 创建默认管理员账户 (admin/123456)
--- 密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
+-- 创建所有现有用户账户（从当前环境平移）
+-- 管理员账户 (admin/123456)
 INSERT INTO users (username, password, balance) 
 VALUES ('admin', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00)
 ON CONFLICT (username) DO NOTHING;
 
--- 创建默认代理账户 (agent001/123456)
--- 邀请码: EXBY9Q，密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
-INSERT INTO agents (username, password, invite_code, status) 
-VALUES ('agent001', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'EXBY9Q', 'active')
+-- 现有用户账户（密码统一设置为123456方便管理）
+INSERT INTO users (username, password, balance) VALUES 
+('l1653869940', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('战神999', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('star199406', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('Star199406', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('testuser001', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('test_user_1752210937', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('test_1752210991', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00),
+('哈喽123', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0.00)
 ON CONFLICT (username) DO NOTHING;
 
--- 创建测试用户 (testuser/123456)
--- 密码哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi (123456)
-INSERT INTO users (username, password, balance) 
-VALUES ('testuser', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 100.00)
+-- 创建所有现有代理账户（从当前环境平移）
+INSERT INTO agents (username, password, invite_code, status) VALUES 
+('agent001', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'EXBY9Q', 'active'),
+('代理001', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'JT9TT3', 'active')
 ON CONFLICT (username) DO NOTHING;
 
 COMMIT;
