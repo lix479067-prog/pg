@@ -284,8 +284,8 @@ app.get('/api/auth/me', isAuthenticated, async (req, res) => {
   }
 });
 
-// 用户登出
-app.post('/api/auth/logout', isAuthenticated, async (req, res) => {
+// 用户登出 - 修复版本，不需要认证即可退出
+app.post('/api/auth/logout', async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
