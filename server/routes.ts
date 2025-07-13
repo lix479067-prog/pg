@@ -150,6 +150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if user already exists
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
+        console.log(`注册失败: 用户名 "${userData.username}" 已存在`);
         return res.status(400).json({ message: "用户名已存在" });
       }
 
