@@ -23,6 +23,11 @@ Preferred communication style: Simple, everyday language.
    - Home page now defaults to AG section to allow PG games time to preload
    - Improves user experience by ensuring game list is ready when switching tabs
 
+4. **Game List Caching Optimization**
+   - Increased cache time from 5 to 10 minutes to reduce server load
+   - Disabled automatic refetch on component mount to use cached data
+   - Significantly reduces unnecessary API calls when switching between tabs
+
 ## System Architecture
 
 ### Frontend Architecture
