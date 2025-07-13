@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
-  const [currentSection, setCurrentSection] = useState("ag"); // 默认显示AG页面
+  const [currentSection, setCurrentSection] = useState("slot-pgsoft"); // 默认显示PG电子游戏
   const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -97,8 +97,19 @@ export default function Home() {
       
       <main className="w-full p-4 lg:p-6 bg-transparent">
 
-        {currentSection === 'pg' && (
-          <GameGrid category={currentSection} />
+        {/* 电子游戏（老虎机）供应商 */}
+        {currentSection.startsWith('slot-') && (
+          <GameGrid category={currentSection} vendorCode={currentSection} />
+        )}
+        
+        {/* 捕鱼游戏 */}
+        {currentSection === 'fishing' && (
+          <GameGrid category={currentSection} vendorCode="fishing-jdb" />
+        )}
+        
+        {/* 迷你游戏 */}
+        {currentSection === 'mini' && (
+          <GameGrid category={currentSection} vendorCode="mini-aviator" />
         )}
 
         {currentSection === 'ag' && (

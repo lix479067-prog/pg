@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 
 interface GameGridProps {
   category: string;
+  vendorCode?: string; // 添加可选的vendorCode属性
 }
 
 interface Game {
@@ -20,43 +21,51 @@ interface Game {
   underMaintenance: boolean;
 }
 
-export default function GameGrid({ category }: GameGridProps) {
+// 供应商名称映射
+const vendorNames: Record<string, string> = {
+  'slot-pgsoft': 'PG电子',
+  'slot-cq9': 'CQ9',
+  'slot-jili': 'JILI',
+  'slot-jdb': 'JDB',
+  'slot-pragmatic': 'Pragmatic',
+  'slot-habanero': 'Habanero',
+  'slot-dreamtech': 'DreamTech',
+  'slot-booongo': 'Booongo',
+  'slot-hacksaw': 'Hacksaw',
+  'slot-evoplay': 'Evoplay',
+  'slot-fachai': 'FaChai',
+  'slot-3oaks': '3Oaks',
+  'slot-rubyplay': 'Ruby',
+  'slot-playson': 'Playson',
+  'slot-tada': 'TADA',
+  'slot-popiplay': 'Popiplay',
+  'slot-mascot': 'Mascot',
+  'slot-popok': 'PopOk',
+  'slot-homeslot': '金鸡报喜',
+  'fishing-jdb': 'JDB捕鱼',
+  'mini-aviator': 'Aviator'
+};
+
+export default function GameGrid({ category, vendorCode }: GameGridProps) {
   const { openGame } = useGameState();
   const { t } = useI18n();
   
-  // 如果不是PG游戏，显示即将上线
-  if (category !== 'pg') {
-    return (
-      <div className="text-center py-20">
-        <div className="inline-block">
-          <h3 className="text-2xl font-bold text-amber-400 mb-4" style={{
-            textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(251,191,36,0.5)'
-          }}>
-            {category.toUpperCase()} {t.game.pgGames}
-          </h3>
-          <p className="text-amber-300 text-lg" style={{
-            textShadow: '0 2px 4px rgba(0,0,0,0.8)'
-          }}>
-            {t.activity.comingSoon}...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  // 获取当前供应商的实际代码
+  const actualVendorCode = vendorCode || (category === 'pg' ? 'slot-pgsoft' : category);
+  const vendorName = vendorNames[actualVendorCode] || actualVendorCode;
   
   // 获取游戏列表
   const { data: games, isLoading, error } = useQuery<Game[]>({
-    queryKey: [`/api/games/list/${category}`],
+    queryKey: [`/api/games/list/${actualVendorCode}`],
     queryFn: async () => {
-      const vendorCode = 'slot-pgsoft';
       const res = await apiRequest('POST', `/api/games/list`, {
-        vendorCode,
+        vendorCode: actualVendorCode,
         language: 'zh'
       });
       const data = await res.json();
       return data.games || [];
     },
-    enabled: category === 'pg', // 目前只支持PG游戏
+    enabled: !!actualVendorCode, // 当有vendorCode时才启用
     staleTime: 10 * 60 * 1000, // 10分钟缓存
     refetchOnMount: false, // 组件挂载时不重新获取，使用缓存
     refetchOnWindowFocus: false, // 窗口聚焦时不重新获取

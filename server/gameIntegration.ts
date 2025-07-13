@@ -219,15 +219,15 @@ export async function generateGameUrl(
 /**
  * 获取游戏列表
  */
-export async function getGameList(): Promise<any[]> {
+export async function getGameList(vendorCode: string = "slot-pgsoft", language: string = "zh"): Promise<any[]> {
   try {
     const token = await getGameToken();
     const url = `${GOLDENGGATEX_API_URL}/games/list`;
     
     // 准备请求数据
     const requestData = {
-      vendorCode: "slot-pgsoft",  // PG Soft
-      language: "zh"              // 中文
+      vendorCode: vendorCode,      // 供应商代码
+      language: language            // 语言
     };
     
     // 记录请求信息

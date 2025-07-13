@@ -811,15 +811,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // 获取游戏列表
-      const games = await getGameList();
-      
-      // 过滤指定供应商的游戏
-      const filteredGames = games.filter(game => game.vendorCode === vendorCode);
+      // 获取指定供应商的游戏列表
+      const games = await getGameList(vendorCode, language);
       
       res.json({ 
         success: true,
-        games: filteredGames 
+        games: games 
       });
     } catch (error: any) {
       console.error("获取游戏列表失败:", error);

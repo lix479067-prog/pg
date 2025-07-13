@@ -10,20 +10,39 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (July 13, 2025)
 
-1. **Toast Notifications with Countdown**
+1. **Multi-Provider Game Support**
+   - Expanded from PG-only to support all 21 game providers
+   - Reorganized navigation using type-based categorization:
+     - 电子游戏 (Slot Games): 19 providers with expandable submenu
+     - 捕鱼游戏 (Fishing Games): Direct access to JDB Fishing
+     - 迷你游戏 (Mini Games): Direct access to Aviator
+   - Fixed game API to dynamically fetch games from any vendor
+
+2. **Sidebar UI Enhancement**
+   - Replaced "PG游戏" with "电子游戏" (Electronic Games)
+   - Added expandable submenu for 19 slot game providers
+   - Added new categories for fishing and mini games
+   - Each provider shows game count where available
+
+3. **Backend API Fix**
+   - Modified `getGameList` to accept vendorCode parameter
+   - Fixed routes to pass correct vendor code to API
+   - All 21 providers now accessible through unified API
+
+4. **Toast Notifications with Countdown**
    - All system notifications now auto-dismiss after 5 seconds
    - Added visual countdown timer (5, 4, 3, 2, 1) in the top-right corner
    - Applied to all alerts: login, logout, success messages, errors
 
-2. **Mobile Game Launch Fix**
+5. **Mobile Game Launch Fix**
    - Mobile devices now directly navigate to games instead of opening new tabs
    - Desktop devices continue to open games in new windows
 
-3. **Default Page Changed**
-   - Home page now defaults to AG section to allow PG games time to preload
-   - Improves user experience by ensuring game list is ready when switching tabs
+6. **Default Page Changed**
+   - Home page now defaults to PG电子 games to show actual content
+   - Improves user experience by displaying games immediately
 
-4. **Game List Caching Optimization**
+7. **Game List Caching Optimization**
    - Increased cache time from 5 to 10 minutes to reduce server load
    - Disabled automatic refetch on component mount to use cached data
    - Significantly reduces unnecessary API calls when switching between tabs
