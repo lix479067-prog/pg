@@ -37,8 +37,8 @@ Preferred communication style: Simple, everyday language.
 - **Settings**: Customer service, recharge, and activity configuration
 
 ### Authentication System
-- **User Authentication**: Username/password with session management
-- **Admin Authentication**: Separate admin authentication with token-based access
+- **User Authentication**: Username/password with session management (bcrypt hashing)
+- **Admin Authentication**: Separate admin authentication with token-based access (username: admin, password: 123456)
 - **Agent Authentication**: Agent-specific login with invitation code management
 - **Session Security**: Secure session configuration with proper cookie settings
 

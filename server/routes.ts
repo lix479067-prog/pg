@@ -25,6 +25,9 @@ declare module 'express-session' {
   }
 }
 
+// 管理员令牌存储（内存中）
+const adminTokens = new Set<string>();
+
 function generateToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
@@ -63,9 +66,9 @@ function isAdmin(req: any, res: any, next: any) {
   }
 
   // Check for admin token in authorization header
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  if (token && token.startsWith('admin_')) {
-    // 验证这是有效的管理员token（在实际应用中应该验证token的真实性）
+  const token = req.headers.authorization;
+  if (token && adminTokens.has(token)) {
+    // 有效的管理员令牌
     req.session = req.session || {};
     req.session.isAdmin = true;
     req.session.adminToken = token;
@@ -371,6 +374,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // 生成管理员令牌
       const adminToken = 'admin_' + generateToken();
       
+      // 将令牌添加到有效令牌集合
+      adminTokens.add(adminToken);
+      
       // 简化会话设置
       if (req.session) {
         req.session.isAdmin = true;
@@ -395,9 +401,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // 管理员登出
   app.post('/api/admin/logout', (req, res) => {
+    // 从有效令牌集合中移除令牌
+    const token = req.headers.authorization;
+    if (token && adminTokens.has(token)) {
+      adminTokens.delete(token);
+    }
+    
     if (req.session) {
       req.session.isAdmin = false;
       req.session.adminId = null;
+      req.session.adminToken = null;
     }
     res.json({ message: '管理员已登出' });
   });
@@ -412,11 +425,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
     
     // 检查会话或令牌
-    const token = req.headers.authorization?.replace('Bearer ', '');
+    const token = req.headers.authorization;
     
     if (req.session && req.session.isAdmin) {
       res.json({ isAdmin: true });
-    } else if (token && token.startsWith('admin_') && req.session && req.session.adminToken === token) {
+    } else if (token && adminTokens.has(token)) {
       res.json({ isAdmin: true });
     } else {
       res.status(401).json({ message: '未登录' });
