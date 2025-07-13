@@ -1330,7 +1330,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/agents', isAdminAuthenticated, async (req, res) => {
     try {
       const agents = await storage.getAllAgents();
-      console.log('返回的代理列表:', agents); // 调试日志
       res.json({ success: true, agents });
     } catch (error) {
       console.error('获取代理列表失败:', error);
