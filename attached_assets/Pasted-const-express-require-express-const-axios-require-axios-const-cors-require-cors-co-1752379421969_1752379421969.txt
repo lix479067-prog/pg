@@ -1,0 +1,98 @@
+const express = require('express');
+const axios = require('axios');
+const cors = require('cors');
+const app = express();
+
+// 游戏API凭据
+const GAME_CLIENT_ID = 'top0013-thb';
+const GAME_CLIENT_SECRET = 'kekNW92EmWcobibglYnTMNEbm9B5vjde';
+const GAME_API_BASE = 'https://dcyqv8f2id.com/api/v2';
+
+// CORS配置
+app.use(cors({
+  origin: [
+    'https://b7ef0fa8-34a6-4878-9e11-0896a95b269e-00-2nmspzl4j2vin.kirk.replit.dev',
+    'https://casino-gaming-platform.replit.app',
+    'https://dfh123.xyz',
+    'http://dfh123.xyz',
+    'http://localhost:3000',
+    'http://localhost:5000'
+  ],
+  credentials: true
+}));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// 健康检查
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    ip: req.ip,
+    time: new Date().toISOString()
+  });
+});
+
+// 代理所有请求
+app.all('/*', async (req, res) => {
+  try {
+    const gameUrl = GAME_API_BASE + req.path;
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+    
+    // 处理认证请求
+    let requestData = req.body;
+    if (req.path === '/auth/createtoken') {
+      requestData = {
+        clientId: GAME_CLIENT_ID,
+        clientSecret: GAME_CLIENT_SECRET
+      };
+      console.log('Injecting API credentials for auth request');
+    }
+    
+    // 准备请求头，转发必要的头信息
+    const headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    };
+    
+    // 转发Authorization头
+    if (req.headers.authorization) {
+      headers['Authorization'] = req.headers.authorization;
+      console.log('Forwarding Authorization header');
+    }
+    
+    // 发送请求
+    const response = await axios({
+      method: req.method,
+      url: gameUrl,
+      data: requestData,
+      headers: headers,
+      validateStatus: () => true
+    });
+    
+    console.log(`Response: ${response.status}`);
+    res.status(response.status).json(response.data);
+    
+  } catch (error) {
+    console.error('Proxy error:', error.message);
+    if (error.response) {
+      res.status(error.response.status).json(error.response.data);
+    } else {
+      res.status(500).json({ 
+        error: 'Proxy error',
+        message: error.message 
+      });
+    }
+  }
+});
+
+const PORT = 5000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`=================================`);
+  console.log(`Game API Proxy Started`);
+  console.log(`Port: ${PORT}`);
+  console.log(`Server IP: 134.122.207.42`);
+  console.log(`Client ID: ${GAME_CLIENT_ID}`);
+  console.log(`API Base: ${GAME_API_BASE}`);
+  console.log(`=================================`);
+});
