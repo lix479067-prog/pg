@@ -77,6 +77,10 @@ export default function Header() {
   const registerMutation = useMutation({
     mutationFn: async (userData: { username: string; password: string; inviteCode?: string }) => {
       const response = await apiRequest("POST", "/api/auth/register", userData);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "注册失败");
+      }
       return response.json() as Promise<AuthResponse>;
     },
     onSuccess: (data) => {
@@ -89,10 +93,10 @@ export default function Header() {
         description: `${t.auth.registerSubtitle}，${data.user.username}！`,
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: t.auth.registerFailed,
-        description: t.auth.userExists,
+        description: error.message || t.auth.userExists,
         variant: "destructive",
       });
     },

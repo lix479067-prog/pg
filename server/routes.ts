@@ -190,7 +190,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token 
       });
     } catch (error) {
-      res.status(400).json({ message: "注册失败" });
+      console.error('注册错误:', error);
+      res.status(400).json({ message: "注册失败，请检查输入信息" });
     }
   });
 
