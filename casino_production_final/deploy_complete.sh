@@ -53,7 +53,7 @@ echo "✓ 新版本文件已部署"
 # 进入应用目录
 cd /root/casino_app
 
-# 安装依赖
+# 安装依赖（仅生产依赖）
 echo "[7/8] 安装生产依赖..."
 npm install --production
 echo "✓ 依赖安装完成"
