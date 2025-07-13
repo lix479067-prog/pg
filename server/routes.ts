@@ -82,12 +82,27 @@ function isAdmin(req: any, res: any, next: any) {
 const isAdminAuthenticated = isAdmin;
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // CORS配置 - 支持生产环境
+  // CORS配置 - 支持生产环境和自定义域名
   app.use((req, res, next) => {
     const origin = req.headers.origin;
     
-    // 在生产环境中允许所有 .replit.app 域名
-    if (origin && (origin.includes('.replit.app') || origin.includes('localhost'))) {
+    // 允许的域名列表
+    const allowedOrigins = [
+      'https://dfh123.xyz',
+      'http://dfh123.xyz',
+      'https://dfh123.replit.app',
+      'http://localhost:3000',
+      'http://localhost:5000'
+    ];
+    
+    // 检查是否是允许的域名
+    const isAllowed = origin && (
+      allowedOrigins.includes(origin) ||
+      origin.includes('.replit.app') ||
+      origin.includes('localhost')
+    );
+    
+    if (isAllowed) {
       res.header('Access-Control-Allow-Origin', origin);
       res.header('Access-Control-Allow-Credentials', 'true');
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
