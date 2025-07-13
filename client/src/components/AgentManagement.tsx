@@ -58,6 +58,7 @@ export function AgentManagement() {
       });
       if (!response.ok) throw new Error('获取代理列表失败');
       const data = await response.json();
+      console.log('代理列表数据:', data.agents); // 调试日志
       return data.agents || [];
     }
   });
@@ -208,7 +209,11 @@ export function AgentManagement() {
               agents.map((agent: Agent) => (
                 <tr key={agent.id} className="border-b hover:bg-gray-50">
                   <td className="p-3">{agent.id}</td>
-                  <td className="p-3 font-medium">{agent.username}</td>
+                  <td className="p-3 font-medium">
+                    {agent.username}
+                    {/* 调试信息 */}
+                    <span className="text-xs text-gray-400 ml-2">(ID: {agent.id})</span>
+                  </td>
                   <td className="p-3">
                     <div className="flex items-center gap-2">
                       <code className="bg-gray-100 px-2 py-1 rounded text-sm">
