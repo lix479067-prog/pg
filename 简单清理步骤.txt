@@ -1,0 +1,18 @@
+=== 在Ubuntu服务器上执行以下命令 ===
+
+第1步：清理旧文件
+cd /root
+rm -rf attached_assets client server shared
+rm -f *.sh *.json *.ts *.md *.sql *.txt *.conf
+ls -la
+
+第2步：上传新文件
+上传 casino_production_v2.tar.gz 到 /root 目录
+
+第3步：解压并部署
+tar -xzf casino_production_v2.tar.gz
+cd casino_production_deploy
+chmod +x deploy.sh
+./deploy.sh
+
+完成！
