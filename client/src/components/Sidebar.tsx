@@ -88,10 +88,10 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
       {/* 滑动侧边栏 */}
       <aside className={`
         fixed top-0 left-0 h-full w-48 bg-black/80 backdrop-blur-sm z-50 
-        transform transition-transform duration-300 ease-in-out
+        transform transition-transform duration-300 ease-in-out overflow-y-auto
         ${isExpanded ? 'translate-x-0' : '-translate-x-full'}
       `}>
-        <div className="pt-20 px-4">
+        <div className="pt-20 px-4 pb-8">
           <nav className="space-y-4">
             {navItems.map((item) => (
               <div key={item.id}>
@@ -127,7 +127,7 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
                 
                 {/* 电子游戏子菜单 */}
                 {item.id === 'electronic' && isElectronicExpanded && (
-                  <div className="mt-2 ml-4 space-y-2">
+                  <div className="mt-2 ml-4 space-y-2 max-h-96 overflow-y-auto">
                     {slotVendors.map((vendor) => (
                       <button
                         key={vendor.code}
