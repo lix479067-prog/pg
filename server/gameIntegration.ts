@@ -12,6 +12,9 @@ let tokenCache: {
   expiration: number;
 } | null = null;
 
+// 防止并发请求的Promise
+let tokenRequestPromise: Promise<string> | null = null;
+
 // 清除token缓存
 export function clearTokenCache() {
   tokenCache = null;
@@ -29,16 +32,53 @@ function generateGameUserCode(username: string): string {
 
 /**
  * 获取GoldenGateX访问token
- * 实现了token缓存，避免频繁请求
+ * 实现了智能token缓存，避免频繁请求
  */
 export async function getGameToken(): Promise<string> {
-  // 检查缓存的token是否还有效
-  if (tokenCache && tokenCache.expiration > Date.now() / 1000) {
+  const now = Date.now() / 1000;
+  const REFRESH_THRESHOLD = 900; // 15分钟（900秒）
+  
+  // 1. 如果有正在进行的token请求，等待并共享结果
+  if (tokenRequestPromise) {
+    console.log('等待正在进行的token请求...');
+    return await tokenRequestPromise;
+  }
+  
+  // 2. 检查缓存的token是否还有效
+  if (tokenCache && tokenCache.expiration > now) {
+    const remainingTime = tokenCache.expiration - now;
+    console.log(`使用缓存的token，剩余有效时间: ${Math.floor(remainingTime / 60)}分钟`);
+    
+    // 3. 如果token即将过期（少于15分钟），触发新token请求
+    if (remainingTime < REFRESH_THRESHOLD) {
+      console.log('Token即将过期，开始获取新token...');
+      // 异步获取新token，但返回当前仍有效的token
+      tokenRequestPromise = requestNewToken().finally(() => {
+        tokenRequestPromise = null;
+      });
+    }
+    
     return tokenCache.token;
   }
 
+  // 4. 需要立即获取新token
+  console.log('Token已过期或不存在，获取新token...');
+  tokenRequestPromise = requestNewToken();
+  
   try {
-    // 请求新的token
+    const token = await tokenRequestPromise;
+    return token;
+  } finally {
+    tokenRequestPromise = null;
+  }
+}
+
+/**
+ * 请求新的token（内部方法）
+ */
+async function requestNewToken(): Promise<string> {
+  try {
+    console.log('正在请求新的token...');
     const response = await axios.post(
       `${GOLDENGGATEX_API_URL}/auth/createtoken`,
       {
@@ -56,13 +96,16 @@ export async function getGameToken(): Promise<string> {
     console.log('Token请求响应:', response.data);
 
     if (response.data && response.data.token) {
-      // 缓存token，提前5分钟过期以确保安全
+      // 缓存token，使用完整的过期时间
       tokenCache = {
         token: response.data.token,
-        expiration: response.data.expiration - 300
+        expiration: response.data.expiration
       };
       
-      console.log('获取游戏token成功，过期时间:', new Date(response.data.expiration * 1000));
+      const expirationDate = new Date(response.data.expiration * 1000);
+      const validMinutes = Math.floor((response.data.expiration - Date.now() / 1000) / 60);
+      console.log(`获取游戏token成功，过期时间: ${expirationDate}，有效期: ${validMinutes}分钟`);
+      
       return response.data.token;
     } else {
       throw new Error('Invalid token response');
