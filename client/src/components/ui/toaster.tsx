@@ -14,10 +14,10 @@ export function Toaster() {
 
   return (
     <ToastProvider>
-      {toasts.map(function ({ id, title, description, action, ...props }) {
+      {toasts.map(function ({ id, title, description, action, countdown, ...props }) {
         return (
           <Toast key={id} {...props}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 relative">
               <img 
                 src={pandaIcon} 
                 alt="Toast icon" 
@@ -29,6 +29,12 @@ export function Toaster() {
                   <ToastDescription>{description}</ToastDescription>
                 )}
               </div>
+              {/* 倒计时显示 */}
+              {countdown !== undefined && countdown > 0 && (
+                <div className="absolute top-1 right-8 text-amber-400 font-bold text-lg animate-pulse">
+                  {countdown}
+                </div>
+              )}
             </div>
             {action}
             <ToastClose />

@@ -6,13 +6,14 @@ import type {
 } from "@/components/ui/toast"
 
 const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+const TOAST_REMOVE_DELAY = 5000 // 5秒后自动关闭
 
 type ToasterToast = ToastProps & {
   id: string
   title?: React.ReactNode
   description?: React.ReactNode
   action?: ToastActionElement
+  countdown?: number // 倒计时秒数
 }
 
 const actionTypes = {
@@ -141,6 +142,7 @@ type Toast = Omit<ToasterToast, "id">
 
 function toast({ ...props }: Toast) {
   const id = genId()
+  let countdown = 5 // 初始倒计时5秒
 
   const update = (props: ToasterToast) =>
     dispatch({
@@ -149,21 +151,40 @@ function toast({ ...props }: Toast) {
     })
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
 
+  // 创建倒计时定时器
+  const countdownInterval = setInterval(() => {
+    countdown--
+    if (countdown >= 0) {
+      update({ ...props, countdown })
+    }
+    if (countdown <= 0) {
+      clearInterval(countdownInterval)
+      dismiss()
+    }
+  }, 1000)
+
   dispatch({
     type: "ADD_TOAST",
     toast: {
       ...props,
       id,
+      countdown: 5,
       open: true,
       onOpenChange: (open) => {
-        if (!open) dismiss()
+        if (!open) {
+          clearInterval(countdownInterval)
+          dismiss()
+        }
       },
     },
   })
 
   return {
     id: id,
-    dismiss,
+    dismiss: () => {
+      clearInterval(countdownInterval)
+      dismiss()
+    },
     update,
   }
 }

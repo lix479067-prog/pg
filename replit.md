@@ -8,6 +8,21 @@ This is a comprehensive casino gaming platform built with React (frontend) and E
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Updates (July 13, 2025)
+
+1. **Toast Notifications with Countdown**
+   - All system notifications now auto-dismiss after 5 seconds
+   - Added visual countdown timer (5, 4, 3, 2, 1) in the top-right corner
+   - Applied to all alerts: login, logout, success messages, errors
+
+2. **Mobile Game Launch Fix**
+   - Mobile devices now directly navigate to games instead of opening new tabs
+   - Desktop devices continue to open games in new windows
+
+3. **Default Page Changed**
+   - Home page now defaults to AG section to allow PG games time to preload
+   - Improves user experience by ensuring game list is ready when switching tabs
+
 ## System Architecture
 
 ### Frontend Architecture
