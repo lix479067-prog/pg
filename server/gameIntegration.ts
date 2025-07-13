@@ -12,6 +12,12 @@ let tokenCache: {
   expiration: number;
 } | null = null;
 
+// 清除token缓存
+export function clearTokenCache() {
+  tokenCache = null;
+  console.log('Token缓存已清除');
+}
+
 /**
  * 生成唯一的游戏用户标识
  * 使用用户名的MD5哈希值前8位，确保唯一性
