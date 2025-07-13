@@ -48,7 +48,7 @@ const vendorNames: Record<string, string> = {
 
 export default function GameGrid({ category, vendorCode }: GameGridProps) {
   const { openGame } = useGameState();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   
   // 获取当前供应商的实际代码
   const actualVendorCode = vendorCode || (category === 'pg' ? 'slot-pgsoft' : category);
