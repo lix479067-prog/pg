@@ -23,6 +23,7 @@ Preferred communication style: Simple, everyday language.
    - Added expandable submenu for 19 slot game providers
    - Added new categories for fishing and mini games
    - Each provider shows game count where available
+   - Fixed submenu scrolling with custom golden scrollbar
 
 3. **Backend API Fix**
    - Modified `getGameList` to accept vendorCode parameter
@@ -46,6 +47,11 @@ Preferred communication style: Simple, everyday language.
    - Increased cache time from 5 to 10 minutes to reduce server load
    - Disabled automatic refetch on component mount to use cached data
    - Significantly reduces unnecessary API calls when switching between tabs
+
+8. **Language Support for Game Names**
+   - Game names now correctly update when switching languages (中文/ภาษาไทย)
+   - API requests now include proper language parameter (zh/th)
+   - Cache keys include language to ensure correct content display
 
 ## System Architecture
 

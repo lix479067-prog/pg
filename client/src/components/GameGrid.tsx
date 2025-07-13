@@ -56,11 +56,11 @@ export default function GameGrid({ category, vendorCode }: GameGridProps) {
   
   // 获取游戏列表
   const { data: games, isLoading, error } = useQuery<Game[]>({
-    queryKey: [`/api/games/list/${actualVendorCode}`],
+    queryKey: [`/api/games/list/${actualVendorCode}/${language}`], // 添加语言到缓存键
     queryFn: async () => {
       const res = await apiRequest('POST', `/api/games/list`, {
         vendorCode: actualVendorCode,
-        language: 'zh'
+        language: language // 使用当前选择的语言
       });
       const data = await res.json();
       return data.games || [];
