@@ -58,6 +58,8 @@ export default function GameGrid({ category }: GameGridProps) {
     },
     enabled: category === 'pg', // 目前只支持PG游戏
     staleTime: 5 * 60 * 1000, // 5分钟缓存
+    refetchOnMount: true, // 组件挂载时重新获取
+    refetchOnWindowFocus: false, // 窗口聚焦时不重新获取
   });
 
   if (isLoading) {
