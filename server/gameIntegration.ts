@@ -2,9 +2,9 @@ import axios from 'axios';
 import crypto from 'crypto';
 
 // GoldenGateX API配置
-const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'https://dcyqv8f2id.com/api/v2';
-const CLIENT_ID = process.env.GAME_CLIENT_ID!;
-const CLIENT_SECRET = process.env.GAME_CLIENT_SECRET!;
+const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'http://134.122.207.42:5000';
+const CLIENT_ID = process.env.GAME_CLIENT_ID || 'ZJngX8vQlvxuQa4S';
+const CLIENT_SECRET = process.env.GAME_CLIENT_SECRET || 'Fk7g91cVs3Lm5yPx8hW4jZ6qRt2dN0aB';
 
 // Token缓存
 let tokenCache: {
