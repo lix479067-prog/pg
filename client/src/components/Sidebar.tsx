@@ -39,9 +39,9 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
   
   const navItems = [
     { id: 'ag', label: 'AG' + t.nav.games },
-    { id: 'electronic', label: '电子游戏', hasSubmenu: true },
-    { id: 'fishing', label: '捕鱼游戏' },
-    { id: 'mini', label: '迷你游戏' },
+    { id: 'electronic', label: t.nav.electronicGames, hasSubmenu: true },
+    { id: 'fishing', label: t.nav.fishingGames },
+    { id: 'mini', label: t.nav.miniGames },
     { id: 'activity', label: t.nav.activity },
     { id: 'coins', label: t.nav.recharge },
     { id: 'profile', label: t.nav.profile },

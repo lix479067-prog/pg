@@ -53,6 +53,16 @@ Preferred communication style: Simple, everyday language.
    - API requests now include proper language parameter (zh/th)
    - Cache keys include language to ensure correct content display
 
+9. **Sidebar Navigation Multi-language Support**
+   - Fixed hardcoded Chinese text for game categories
+   - "电子游戏", "捕鱼游戏", "迷你游戏" now properly translate to Thai
+   - Added translations: electronicGames, fishingGames, miniGames in i18n
+
+10. **Transaction History Language Fix**
+    - Transaction types now display in the selected language
+    - Date formatting follows language setting (zh-CN or th-TH locale)
+    - Fixed issue where Chinese text appeared in Thai interface
+
 ## System Architecture
 
 ### Frontend Architecture

@@ -82,6 +82,9 @@ export interface Translations {
     customerService: string;
     onlineService: string;
     telegramService: string;
+    electronicGames: string;
+    fishingGames: string;
+    miniGames: string;
   };
   
   // 游戏
@@ -277,6 +280,9 @@ const zhTranslations: Translations = {
     customerService: '客服',
     onlineService: '在线客服',
     telegramService: 'Telegram客服',
+    electronicGames: '电子游戏',
+    fishingGames: '捕鱼游戏',
+    miniGames: '迷你游戏',
   },
   
   game: {
@@ -466,6 +472,9 @@ const thTranslations: Translations = {
     customerService: 'ฝ่ายบริการลูกค้า',
     onlineService: 'บริการออนไลน์',
     telegramService: 'บริการ Telegram',
+    electronicGames: 'เกมอิเล็กทรอนิกส์',
+    fishingGames: 'เกมตกปลา',
+    miniGames: 'มินิเกม',
   },
   
   game: {

@@ -406,11 +406,20 @@ export default function PersonalCenter() {
                   <div className="flex-1">
                     <p className="font-medium text-white" style={{
                       textShadow: '0 1px 2px rgba(0,0,0,0.8)'
-                    }}>{record.description || record.type}</p>
+                    }}>
+                      {(() => {
+                        // 根据type字段显示对应的翻译
+                        if (record.type === 'recharge') return t.finance.recharge;
+                        if (record.type === 'withdraw') return t.finance.withdraw;
+                        if (record.type === 'transfer_in') return t.profile.transferIn;
+                        if (record.type === 'transfer_out') return t.profile.transferOut;
+                        return record.description || record.type;
+                      })()}
+                    </p>
                     <p className="text-sm text-amber-200" style={{
                       textShadow: '0 1px 2px rgba(0,0,0,0.8)'
                     }}>
-                      {new Date(record.createdAt).toLocaleString('zh-CN')}
+                      {new Date(record.createdAt).toLocaleString(language === 'th' ? 'th-TH' : 'zh-CN')}
                     </p>
                   </div>
                   <div className="text-right">
