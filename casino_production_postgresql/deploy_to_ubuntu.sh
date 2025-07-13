@@ -89,6 +89,13 @@ EOF
 # 创建日志目录
 mkdir -p "$DEPLOY_DIR/logs"
 
+# 安装依赖
+echo ""
+echo "=== 安装依赖包 ==="
+cd "$DEPLOY_DIR"
+npm install --production
+echo "依赖安装完成"
+
 echo ""
 echo "=== 部署完成 ==="
 echo "部署位置: $DEPLOY_DIR"
