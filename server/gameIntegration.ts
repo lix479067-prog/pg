@@ -10,10 +10,14 @@ const CLIENT_SECRET = process.env.GAME_CLIENT_SECRET || 'kekNW92EmWcobibglYnTMNE
 let tokenCache: {
   token: string;
   expiration: number;
+  usageCount: number;  // 添加使用计数
 } | null = null;
 
 // 防止并发请求的Promise
 let tokenRequestPromise: Promise<string> | null = null;
+
+// 最大使用次数
+const MAX_TOKEN_USAGE = 400;
 
 // 清除token缓存
 export function clearTokenCache() {
@@ -36,7 +40,7 @@ function generateGameUserCode(username: string): string {
  */
 export async function getGameToken(): Promise<string> {
   const now = Date.now() / 1000;
-  const REFRESH_THRESHOLD = 900; // 15分钟（900秒）
+  const REFRESH_THRESHOLD = 180; // 3分钟（180秒）
   
   // 1. 如果有正在进行的token请求，等待并共享结果
   if (tokenRequestPromise) {
@@ -47,16 +51,25 @@ export async function getGameToken(): Promise<string> {
   // 2. 检查缓存的token是否还有效
   if (tokenCache && tokenCache.expiration > now) {
     const remainingTime = tokenCache.expiration - now;
-    console.log(`使用缓存的token，剩余有效时间: ${Math.floor(remainingTime / 60)}分钟`);
+    const shouldRefresh = remainingTime < REFRESH_THRESHOLD || tokenCache.usageCount >= MAX_TOKEN_USAGE;
     
-    // 3. 如果token即将过期（少于15分钟），触发新token请求
-    if (remainingTime < REFRESH_THRESHOLD) {
-      console.log('Token即将过期，开始获取新token...');
+    console.log(`使用缓存的token，剩余有效时间: ${Math.floor(remainingTime / 60)}分钟，使用次数: ${tokenCache.usageCount}`);
+    
+    // 3. 如果token即将过期或使用次数超限，触发新token请求
+    if (shouldRefresh) {
+      if (remainingTime < REFRESH_THRESHOLD) {
+        console.log('Token即将过期（剩余不足3分钟），开始获取新token...');
+      } else {
+        console.log(`Token使用次数已达${tokenCache.usageCount}次，超过上限${MAX_TOKEN_USAGE}，开始获取新token...`);
+      }
       // 异步获取新token，但返回当前仍有效的token
       tokenRequestPromise = requestNewToken().finally(() => {
         tokenRequestPromise = null;
       });
     }
+    
+    // 增加使用计数
+    tokenCache.usageCount++;
     
     return tokenCache.token;
   }
@@ -109,7 +122,8 @@ async function requestNewToken(): Promise<string> {
       
       tokenCache = {
         token: response.data.token,
-        expiration: cacheExpiration
+        expiration: cacheExpiration,
+        usageCount: 0  // 初始化使用计数
       };
       
       const expirationDate = new Date(actualExpiration * 1000);
