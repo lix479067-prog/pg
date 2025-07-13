@@ -96,15 +96,28 @@ async function requestNewToken(): Promise<string> {
     console.log('Token请求响应:', response.data);
 
     if (response.data && response.data.token) {
-      // 缓存token，使用完整的过期时间
+      // 计算实际可用时间
+      const now = Date.now() / 1000;
+      const actualExpiration = response.data.expiration;
+      const totalValidSeconds = actualExpiration - now;
+      const totalValidMinutes = Math.floor(totalValidSeconds / 60);
+      
+      // 如果API给的有效期超过2小时，我们最多缓存2小时
+      // 否则使用API给的完整时间
+      const MAX_CACHE_SECONDS = 7200; // 2小时
+      const cacheExpiration = Math.min(actualExpiration, now + MAX_CACHE_SECONDS);
+      
       tokenCache = {
         token: response.data.token,
-        expiration: response.data.expiration
+        expiration: cacheExpiration
       };
       
-      const expirationDate = new Date(response.data.expiration * 1000);
-      const validMinutes = Math.floor((response.data.expiration - Date.now() / 1000) / 60);
-      console.log(`获取游戏token成功，过期时间: ${expirationDate}，有效期: ${validMinutes}分钟`);
+      const expirationDate = new Date(actualExpiration * 1000);
+      const cacheMinutes = Math.floor((cacheExpiration - now) / 60);
+      console.log(`获取游戏token成功`);
+      console.log(`- API返回过期时间: ${expirationDate}`);
+      console.log(`- API有效期: ${totalValidMinutes}分钟`);
+      console.log(`- 实际缓存时间: ${cacheMinutes}分钟`);
       
       return response.data.token;
     } else {
