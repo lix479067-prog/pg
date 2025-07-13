@@ -30,8 +30,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setCurrentGameId(gameCode);
         setGameUrl(data.gameUrl);
         
-        // 在新窗口中打开游戏
-        window.open(data.gameUrl, '_blank');
+        // 检测是否为移动设备
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        
+        if (isMobile) {
+          // 移动设备直接跳转
+          window.location.href = data.gameUrl;
+        } else {
+          // 桌面设备在新窗口打开
+          const newWindow = window.open(data.gameUrl, '_blank');
+          if (!newWindow) {
+            // 如果弹窗被阻止，使用当前窗口跳转
+            window.location.href = data.gameUrl;
+          }
+        }
       } else {
         throw new Error(data.message || '启动游戏失败');
       }
