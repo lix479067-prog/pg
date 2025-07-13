@@ -3,7 +3,6 @@ import { Loader2 } from "lucide-react";
 import { useGameState } from "@/contexts/GameContext";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
-import { useState } from "react";
 
 interface GameGridProps {
   category: string;
