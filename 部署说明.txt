@@ -1,0 +1,30 @@
+=== 大富豪电子娱乐城 生产环境部署 ===
+
+✅ 文件：casino_production_final.zip (26MB)
+✅ 环境：生产环境 (已配置NODE_ENV=production)
+✅ 服务器文件：dist/production.js (独立运行，无需开发环境)
+
+部署步骤：
+
+1. 清空root目录
+   cd /root
+   rm -rf *
+
+2. 上传并解压
+   上传 casino_production_final.zip
+   unzip casino_production_final.zip
+
+3. 执行部署
+   chmod +x setup.sh
+   ./setup.sh
+
+完成！
+
+测试：
+- 访问：http://你的服务器IP:5000
+- 管理员：admin / 123456
+
+数据库（已存在）：
+- 数据库：casino_db
+- 用户：casino_user
+- 密码：123456
