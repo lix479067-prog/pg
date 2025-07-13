@@ -40,6 +40,7 @@ GAME_CLIENT_ID=top0013-thb
 GAME_CLIENT_SECRET=kekNW92EmWcobibglYnTMNEbm9B5vjde
 GOLDENGGATEX_API_URL=https://dcyqv8f2id.com/api/v2
 PORT=5000
+REPLIT_DEV_DOMAIN=http://134.122.207.42:5000
 EOF
 
 # 创建启动脚本
@@ -58,15 +59,29 @@ cat > "$DEPLOY_DIR/ecosystem.config.js" << 'EOF'
 module.exports = {
   apps: [{
     name: 'casino-app',
-    script: './start.sh',
-    interpreter: 'bash',
+    script: './dist/production.js',
     env: {
-      NODE_ENV: 'production'
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://casino_user:123456@localhost:5432/casino_db',
+      PGDATABASE: 'casino_db',
+      PGHOST: 'localhost',
+      PGPASSWORD: '123456',
+      PGPORT: '5432',
+      PGUSER: 'casino_user',
+      SESSION_SECRET: 'dfh123xyz_secret_key_2025',
+      GAME_CLIENT_ID: 'top0013-thb',
+      GAME_CLIENT_SECRET: 'kekNW92EmWcobibglYnTMNEbm9B5vjde',
+      GOLDENGGATEX_API_URL: 'https://dcyqv8f2id.com/api/v2',
+      PORT: '5000',
+      REPLIT_DEV_DOMAIN: 'http://134.122.207.42:5000'
     },
     error_file: './logs/error.log',
     out_file: './logs/output.log',
     log_file: './logs/combined.log',
-    time: true
+    time: true,
+    max_memory_restart: '1G',
+    instances: 1,
+    exec_mode: 'fork'
   }]
 };
 EOF
