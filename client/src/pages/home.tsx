@@ -225,18 +225,19 @@ export default function Home() {
 
         {currentSection === 'service' && (
           <div 
-            className="relative border-2 border-amber-400 rounded-lg p-3 text-center shadow-lg shadow-amber-400/30 overflow-hidden"
+            className="relative border-2 border-amber-400 rounded-lg text-center shadow-lg shadow-amber-400/30 overflow-hidden"
             style={{
               backgroundImage: 'url(/attached_assets/service_bg_compressed.jpg)',
               backgroundPosition: 'center',
               backgroundSize: 'contain',
               backgroundRepeat: 'no-repeat',
-              backgroundColor: '#f0f9ff'
+              backgroundColor: '#f0f9ff',
+              aspectRatio: '343/515'
             }}
           >
-            <div className="relative z-10">
+            <div className="absolute inset-0 flex flex-col justify-center items-center z-10 p-2">
               <h3 
-                className="text-2xl font-bold mb-2"
+                className="text-lg font-bold"
                 style={{
                   color: '#F59E0B',
                   textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
@@ -246,20 +247,20 @@ export default function Home() {
               >
                 客服中心
               </h3>
-              <div className="text-white text-lg mb-3 font-bold whitespace-pre-line"
+              <div className="text-white text-sm font-bold whitespace-pre-line my-1"
                 style={{
                   textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6)'
                 }}
               >
                 {customerServiceSettings.serviceContent || '如需帮助，请联系我们的专业客服团队\n我们将为您提供专业的技术支持'}
               </div>
-              <div className="flex gap-4 justify-center">
+              <div className="flex gap-2 justify-center mt-1">
               {customerServiceSettings.onlineServiceUrl && (
                 <a 
                   href={customerServiceSettings.onlineServiceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-6 py-3 inline-block text-white font-bold text-shadow no-underline hover:opacity-90 transition-opacity"
+                  className="rounded-lg px-4 py-2 inline-block text-white font-bold text-sm text-shadow no-underline hover:opacity-90 transition-opacity"
                   style={{
                     background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
                     boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
@@ -273,7 +274,7 @@ export default function Home() {
                   href={customerServiceSettings.telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-6 py-3 inline-block text-white font-bold text-shadow no-underline hover:opacity-90 transition-opacity"
+                  className="rounded-lg px-4 py-2 inline-block text-white font-bold text-sm text-shadow no-underline hover:opacity-90 transition-opacity"
                   style={{
                     background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E40AF 100%)',
                     boxShadow: '0 2px 8px rgba(59,130,246,0.4)'
