@@ -230,9 +230,9 @@ export default function Home() {
               alt="客服中心"
               className="w-full h-auto block"
             />
-            <div className="absolute inset-0 flex flex-col justify-between z-10 p-4">
+            <div className="absolute inset-0 flex flex-col justify-between z-10 p-3">
               <h3 
-                className="text-2xl font-bold text-center"
+                className="text-xl font-bold text-center"
                 style={{
                   color: '#F59E0B',
                   textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
@@ -242,7 +242,7 @@ export default function Home() {
               >
                 客服中心
               </h3>
-              <div className="text-white text-lg font-bold whitespace-pre-line text-center px-2"
+              <div className="text-white text-base font-bold whitespace-pre-line text-center px-2"
                 style={{
                   textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6)'
                 }}
@@ -255,10 +255,10 @@ export default function Home() {
                   href={customerServiceSettings.onlineServiceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-5 py-2.5 inline-block text-white font-bold text-base text-shadow no-underline hover:opacity-90 transition-opacity"
+                  className="rounded-lg px-5 py-2 inline-block text-white font-bold text-sm text-shadow no-underline hover:opacity-90 transition-opacity"
                   style={{
-                    background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #B45309 100%)',
-                    boxShadow: '0 2px 8px rgba(245,158,11,0.4)'
+                    background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E40AF 100%)',
+                    boxShadow: '0 2px 8px rgba(59,130,246,0.4)'
                   }}
                 >
                   在线客服
@@ -269,7 +269,7 @@ export default function Home() {
                   href={customerServiceSettings.telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-5 py-2.5 inline-block text-white font-bold text-base text-shadow no-underline hover:opacity-90 transition-opacity"
+                  className="rounded-lg px-5 py-2 inline-block text-white font-bold text-sm text-shadow no-underline hover:opacity-90 transition-opacity"
                   style={{
                     background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1E40AF 100%)',
                     boxShadow: '0 2px 8px rgba(59,130,246,0.4)'
