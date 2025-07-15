@@ -225,19 +225,18 @@ export default function Home() {
 
         {currentSection === 'service' && (
           <div 
-            className="relative border-2 border-amber-400 rounded-lg p-8 text-center shadow-lg shadow-amber-400/30 overflow-hidden"
+            className="relative border-2 border-amber-400 rounded-lg p-3 text-center shadow-lg shadow-amber-400/30 overflow-hidden"
             style={{
               backgroundImage: 'url(/attached_assets/service_bg_compressed.jpg)',
               backgroundPosition: 'center',
               backgroundSize: 'contain',
               backgroundRepeat: 'no-repeat',
-              backgroundColor: '#f0f9ff',
-              minHeight: '400px'
+              backgroundColor: '#f0f9ff'
             }}
           >
             <div className="relative z-10">
               <h3 
-                className="text-2xl font-bold mb-4"
+                className="text-2xl font-bold mb-2"
                 style={{
                   color: '#F59E0B',
                   textShadow: '0 2px 4px rgba(0,0,0,0.9), 0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4)',
@@ -247,7 +246,7 @@ export default function Home() {
               >
                 客服中心
               </h3>
-              <div className="text-white text-lg mb-6 font-bold whitespace-pre-line"
+              <div className="text-white text-lg mb-3 font-bold whitespace-pre-line"
                 style={{
                   textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6)'
                 }}
