@@ -43,7 +43,8 @@ const vendorNames: Record<string, string> = {
   'slot-popok': 'PopOk',
   'slot-homeslot': '金鸡报喜',
   'fishing-jdb': 'JDB捕鱼',
-  'mini-aviator': 'Aviator'
+  'mini-aviator': 'Aviator',
+  'live-ag': 'AG真人'
 };
 
 export default function GameGrid({ category, vendorCode }: GameGridProps) {
