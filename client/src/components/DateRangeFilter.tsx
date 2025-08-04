@@ -84,10 +84,10 @@ export function DateRangeFilter({ onDateRangeChange, className }: DateRangeFilte
   };
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <Label className="text-sm text-gray-600">时间筛选:</Label>
+    <div className={cn("flex items-center gap-1", className)}>
+      <Label className="text-xs text-gray-600 hidden md:inline-block">时间筛选:</Label>
       
-      <div className="flex gap-1">
+      <div className="flex flex-wrap gap-1">
         {presets.map((preset) => (
           <Button
             key={preset.value}
@@ -95,7 +95,10 @@ export function DateRangeFilter({ onDateRangeChange, className }: DateRangeFilte
             size="sm"
             onClick={() => handlePresetChange(preset.value)}
             className={cn(
-              "h-8 px-3 text-xs",
+              "h-7 px-2 text-xs",
+              selectedPreset === preset.value 
+                ? "bg-amber-500 text-white hover:bg-amber-600" 
+                : "bg-black/30 border-amber-500/30 text-amber-500 hover:bg-amber-500/20",
               preset.value === 'custom' && selectedPreset === 'custom' && "hidden"
             )}
           >
@@ -110,7 +113,7 @@ export function DateRangeFilter({ onDateRangeChange, className }: DateRangeFilte
             <Button
               variant="outline"
               size="sm"
-              className="h-8 px-3 text-xs"
+              className="h-7 px-2 text-xs bg-black/30 border-amber-500/30 text-amber-500 hover:bg-amber-500/20"
             >
               <Calendar className="mr-1 h-3 w-3" />
               {formatDateRange()}

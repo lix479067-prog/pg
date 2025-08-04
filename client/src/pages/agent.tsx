@@ -360,7 +360,7 @@ export default function AgentDashboard() {
           <TabsContent value="stats">
             <Card className="bg-black/40 backdrop-blur-xl border-amber-500/20">
               <CardHeader>
-                <div className="flex justify-between items-center">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                   <CardTitle className="text-amber-400">团队统计</CardTitle>
                   <DateRangeFilter 
                     onDateRangeChange={(startDate, endDate) => {
@@ -369,7 +369,7 @@ export default function AgentDashboard() {
                         endDate: endDate || undefined
                       });
                     }}
-                    className="w-[280px]"
+                    className="w-full md:w-auto"
                   />
                 </div>
               </CardHeader>
