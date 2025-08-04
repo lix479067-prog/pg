@@ -1127,9 +1127,11 @@ export class DatabaseStorage implements IStorage {
         createdAt: withdrawalRecords.createdAt,
         completedAt: withdrawalRecords.completedAt,
         username: users.username,
+        gameUserCode: userGameMapping.gameUserCode,
       })
       .from(withdrawalRecords)
-      .leftJoin(users, eq(withdrawalRecords.userId, users.id));
+      .leftJoin(users, eq(withdrawalRecords.userId, users.id))
+      .leftJoin(userGameMapping, eq(withdrawalRecords.userId, userGameMapping.userId));
     
     // 根据时间范围过滤
     let conditions: any[] = [];

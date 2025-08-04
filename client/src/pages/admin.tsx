@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
-import { WithdrawOrdersTable } from '@/components/WithdrawOrdersTable';
+
 import { AgentManagement } from '@/components/AgentManagement';
 
 // 管理后台页面
@@ -106,6 +106,7 @@ export default function AdminPanel() {
             <tr className="border-b bg-gray-50">
               <th className="text-left p-2">订单ID</th>
               <th className="text-left p-2">用户名</th>
+              <th className="text-left p-2">游戏ID</th>
               <th className="text-left p-2">提现金额</th>
               <th className="text-left p-2">提现方式</th>
               <th className="text-left p-2">账户信息</th>
@@ -117,7 +118,7 @@ export default function AdminPanel() {
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center py-4 text-gray-500">
+                <td colSpan={9} className="text-center py-4 text-gray-500">
                   暂无提现订单
                 </td>
               </tr>
@@ -126,6 +127,11 @@ export default function AdminPanel() {
                 <tr key={order.id} className="border-b hover:bg-gray-50">
                   <td className="p-2">{order.id}</td>
                   <td className="p-2">{order.username}</td>
+                  <td className="p-2 font-mono text-sm">
+                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                      {order.gameUserCode || '-'}
+                    </span>
+                  </td>
                   <td className="p-2 font-semibold">¥{order.amount}</td>
                   <td className="p-2">
                     <span className={`px-2 py-1 rounded-full text-xs ${
@@ -600,6 +606,7 @@ export default function AdminPanel() {
                           <tr className="border-b bg-gray-50">
                             <th className="text-left p-2">用户ID</th>
                             <th className="text-left p-2">用户名</th>
+                            <th className="text-left p-2">游戏ID</th>
                             <th className="text-right p-2">平台余额</th>
                             <th className="text-right p-2">游戏余额</th>
                             <th className="text-right p-2">总充值</th>
@@ -613,6 +620,11 @@ export default function AdminPanel() {
                             <tr key={user.id} className="border-b hover:bg-amber-50">
                               <td className="p-2">{user.id}</td>
                               <td className="p-2">{user.username}</td>
+                              <td className="p-2 font-mono text-sm">
+                                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                                  {user.gameUserId || '-'}
+                                </span>
+                              </td>
                               <td className="text-right p-2">¥{user.balance}</td>
                               <td className="text-right p-2">¥{user.gameBalance || '0.00'}</td>
                               <td className="text-right p-2">¥{user.totalRecharge || '0.00'}</td>

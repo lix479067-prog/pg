@@ -471,11 +471,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { username } = req.query;
       const users = await storage.getAllUsers(username);
       
-      // 为每个用户获取游戏余额和总充值
+      // 为每个用户获取游戏余额、总充值和游戏ID
       const usersWithDetails = await Promise.all(
         users.map(async (user) => {
           const totalRecharge = await storage.getTotalRecharge(user.id);
           let gameBalance = '0.00';
+          let gameUserId = null;
           
           try {
             // 获取游戏余额
@@ -484,6 +485,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             gameBalance = balance.toFixed(2);
           } catch (error) {
             console.log(`获取用户 ${user.username} 游戏余额失败:`, error);
+          }
+          
+          // 获取游戏用户ID
+          try {
+            gameUserId = await storage.getGameCodeByUserId(user.id);
+          } catch (error) {
+            console.log(`获取用户 ${user.username} 游戏ID失败:`, error);
           }
           
           // 获取代理信息
@@ -496,6 +504,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ...user,
             totalRecharge,
             gameBalance,
+            gameUserId, // 添加游戏用户ID
             agent: agent ? { id: agent.id, username: agent.username } : null
           };
         })
