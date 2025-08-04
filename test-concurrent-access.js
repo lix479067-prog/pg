@@ -1,4 +1,4 @@
-const axios = require('axios');
+import axios from 'axios';
 
 // 测试并发访问Token管理
 async function testConcurrentAccess() {
