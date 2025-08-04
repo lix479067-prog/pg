@@ -10,6 +10,18 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (August 4, 2025)
 
+1. **Comprehensive Date Filtering System**
+   - Added DateRangeFilter component supporting daily, weekly, monthly, 15-day views and custom date ranges
+   - Integrated date filtering into Agent Management (代理管理) for team statistics
+   - Added date filtering to Admin page for Deposit Records (充值记录)
+   - Added date filtering to Admin page for Withdrawal Management (提现管理)
+   - Added date filtering to Admin page for Financial Reports (财务报表)
+   - Updated backend APIs to support date range queries with startDate and endDate parameters
+   - Modified storage layer to handle date range filtering in getAllRechargeOrders, getAllWithdrawOrders
+   - Added new methods getRechargeStatsByDateRange and getWithdrawalStatsByDateRange
+
+## Recent Updates (August 4, 2025 - Earlier)
+
 1. **Production Ready Database Reset**
    - Cleared all test users (14 accounts) and agents (9 accounts)
    - Removed all test transaction data: 16 credit history, 4 recharge records

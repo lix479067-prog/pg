@@ -12,6 +12,7 @@ import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
 
 import { AgentManagement } from '@/components/AgentManagement';
+import { DateRangeFilter } from '@/components/DateRangeFilter';
 
 // 管理后台页面
 export default function AdminPanel() {
@@ -25,11 +26,11 @@ export default function AdminPanel() {
   const [rechargeAmount, setRechargeAmount] = useState("");
   const [refreshingGameBalance, setRefreshingGameBalance] = useState<number | null>(null);
   const [financeSearchUsername, setFinanceSearchUsername] = useState("");
-  const [financeTimePeriod, setFinanceTimePeriod] = useState("today");
+  const [financeDateRange, setFinanceDateRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [orderSearchQuery, setOrderSearchQuery] = useState("");
-  const [orderTimePeriod, setOrderTimePeriod] = useState("all");
+  const [orderDateRange, setOrderDateRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [withdrawSearchQuery, setWithdrawSearchQuery] = useState("");
-  const [withdrawTimePeriod, setWithdrawTimePeriod] = useState("all");
+  const [withdrawDateRange, setWithdrawDateRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [selectedWithdrawOrder, setSelectedWithdrawOrder] = useState<any>(null);
   const [showWithdrawDetail, setShowWithdrawDetail] = useState(false);
   
@@ -70,13 +71,14 @@ export default function AdminPanel() {
   };
   
   // WithdrawOrdersTable component
-  const WithdrawOrdersTable = ({ search, period }: { search: string; period: string }) => {
+  const WithdrawOrdersTable = ({ search, dateRange }: { search: string; dateRange: { start: Date | null; end: Date | null } }) => {
     const { data: ordersData, isLoading } = useQuery({
-      queryKey: ['/api/admin/withdraw-orders', search, period],
+      queryKey: ['/api/admin/withdraw-orders', search, dateRange],
       queryFn: async () => {
         const params = new URLSearchParams({
           ...(search && { search }),
-          period
+          ...(dateRange.start && { startDate: dateRange.start.toISOString() }),
+          ...(dateRange.end && { endDate: dateRange.end.toISOString() })
         });
         const response = await fetch(`/api/admin/withdraw-orders?${params}`, {
           headers: {
@@ -433,9 +435,15 @@ export default function AdminPanel() {
 
   // 查询财务统计数据
   const { data: financeStats, isLoading: financeLoading } = useQuery({
-    queryKey: ['/api/admin/finance/stats', financeTimePeriod, financeSearchUsername],
+    queryKey: ['/api/admin/finance/stats', financeDateRange, financeSearchUsername],
     queryFn: async () => {
-      const params = new URLSearchParams({ period: financeTimePeriod });
+      const params = new URLSearchParams();
+      if (financeDateRange.start) {
+        params.append('startDate', financeDateRange.start.toISOString());
+      }
+      if (financeDateRange.end) {
+        params.append('endDate', financeDateRange.end.toISOString());
+      }
       if (financeSearchUsername) {
         params.append('username', financeSearchUsername);
       }
@@ -695,20 +703,11 @@ export default function AdminPanel() {
                         onChange={(e) => setOrderSearchQuery(e.target.value)}
                       />
                     </div>
-                    <div className="flex-1">
-                      <Label>时间范围</Label>
-                      <select
-                        value={orderTimePeriod}
-                        onChange={(e) => setOrderTimePeriod(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded-md"
-                      >
-                        <option value="all">全部</option>
-                        <option value="today">今日</option>
-                        <option value="week">本周</option>
-                        <option value="month">本月</option>
-                      </select>
-                    </div>
                   </div>
+                  
+                  <DateRangeFilter 
+                    onDateRangeChange={(start, end) => setOrderDateRange({ start, end })}
+                  />
 
                   {/* 充值记录表格 */}
                   <div className="border rounded-lg overflow-hidden">
@@ -729,21 +728,12 @@ export default function AdminPanel() {
                           
                           if (!matchesSearch) return false;
                           
-                          const recordDate = new Date(record.createdAt);
-                          const now = new Date();
-                          
-                          switch(orderTimePeriod) {
-                            case 'today':
-                              return recordDate.toDateString() === now.toDateString();
-                            case 'week':
-                              const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-                              return recordDate >= weekAgo;
-                            case 'month':
-                              const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-                              return recordDate >= monthAgo;
-                            default:
-                              return true;
+                          if (orderDateRange.start || orderDateRange.end) {
+                            const recordDate = new Date(record.createdAt);
+                            if (orderDateRange.start && recordDate < orderDateRange.start) return false;
+                            if (orderDateRange.end && recordDate > orderDateRange.end) return false;
                           }
+                          return true;
                         })?.map((record: any) => (
                           <tr key={record.id} className="border-b hover:bg-gray-50">
                             <td className="px-4 py-2 font-medium">{record.username}</td>
@@ -779,21 +769,12 @@ export default function AdminPanel() {
                        
                        if (!matchesSearch) return false;
                        
-                       const recordDate = new Date(record.createdAt);
-                       const now = new Date();
-                       
-                       switch(orderTimePeriod) {
-                         case 'today':
-                           return recordDate.toDateString() === now.toDateString();
-                         case 'week':
-                           const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-                           return recordDate >= weekAgo;
-                         case 'month':
-                           const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-                           return recordDate >= monthAgo;
-                         default:
-                           return true;
+                       if (orderDateRange.start || orderDateRange.end) {
+                         const recordDate = new Date(record.createdAt);
+                         if (orderDateRange.start && recordDate < orderDateRange.start) return false;
+                         if (orderDateRange.end && recordDate > orderDateRange.end) return false;
                        }
+                       return true;
                      }).length === 0 && (
                       <div className="text-center py-8 text-gray-500">
                         没有找到符合条件的记录
@@ -822,25 +803,16 @@ export default function AdminPanel() {
                         onChange={(e) => setWithdrawSearchQuery(e.target.value)}
                       />
                     </div>
-                    <div className="flex-1">
-                      <Label>时间范围</Label>
-                      <select
-                        value={withdrawTimePeriod}
-                        onChange={(e) => setWithdrawTimePeriod(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded-md"
-                      >
-                        <option value="all">全部</option>
-                        <option value="today">今日</option>
-                        <option value="week">本周</option>
-                        <option value="month">本月</option>
-                      </select>
-                    </div>
                   </div>
+                  
+                  <DateRangeFilter 
+                    onDateRangeChange={(start, end) => setWithdrawDateRange({ start, end })}
+                  />
 
                   {/* 提现订单表格 */}
                   <WithdrawOrdersTable 
                     search={withdrawSearchQuery} 
-                    period={withdrawTimePeriod} 
+                    dateRange={withdrawDateRange} 
                   />
                 </div>
               </CardContent>
@@ -865,19 +837,11 @@ export default function AdminPanel() {
                         onChange={(e) => setFinanceSearchUsername(e.target.value)}
                       />
                     </div>
-                    <div className="flex-1">
-                      <Label>时间范围</Label>
-                      <select
-                        value={financeTimePeriod}
-                        onChange={(e) => setFinanceTimePeriod(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded-md"
-                      >
-                        <option value="today">今日</option>
-                        <option value="week">本周</option>
-                        <option value="month">本月</option>
-                      </select>
-                    </div>
                   </div>
+                  
+                  <DateRangeFilter 
+                    onDateRangeChange={(start, end) => setFinanceDateRange({ start, end })}
+                  />
 
                   {/* 财务统计卡片 */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

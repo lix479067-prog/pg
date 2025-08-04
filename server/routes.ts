@@ -656,10 +656,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 获取所有提现订单
   app.get('/api/admin/withdraw-orders', isAdmin, async (req: any, res) => {
     try {
-      const { search, period = 'all' } = req.query;
+      const { search, startDate, endDate } = req.query;
+      
+      // 解析日期范围
+      const dateRange = {
+        startDate: startDate ? new Date(startDate) : undefined,
+        endDate: endDate ? new Date(endDate) : undefined
+      };
       
       // 获取所有提现订单
-      const allOrders = await storage.getAllWithdrawOrders(search, period);
+      const allOrders = await storage.getAllWithdrawOrders(search, dateRange);
       
       res.json({
         success: true,
@@ -747,10 +753,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 财务管理相关API
   app.get('/api/admin/finance/stats', isAdmin, async (req: any, res) => {
     try {
-      const { period = 'today', username } = req.query;
+      const { startDate, endDate, username } = req.query;
       
-      const rechargeStats = await storage.getRechargeStatsByPeriod(period, username);
-      const withdrawalStats = await storage.getWithdrawalStatsByPeriod(period, username);
+      // 解析日期范围
+      const dateRange = {
+        startDate: startDate ? new Date(startDate) : undefined,
+        endDate: endDate ? new Date(endDate) : undefined
+      };
+      
+      const rechargeStats = await storage.getRechargeStatsByDateRange(dateRange, username);
+      const withdrawalStats = await storage.getWithdrawalStatsByDateRange(dateRange, username);
       
       res.json({
         recharge: rechargeStats,
@@ -1422,9 +1434,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/agents/:id/stats', isAdminAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      const { startDate, endDate } = req.query;
       const agentId = parseInt(id);
       
-      const stats = await storage.getAgentTeamStats(agentId);
+      const dateRange: { startDate?: Date; endDate?: Date } = {};
+      if (startDate && typeof startDate === 'string') {
+        dateRange.startDate = new Date(startDate);
+      }
+      if (endDate && typeof endDate === 'string') {
+        dateRange.endDate = new Date(endDate);
+      }
+      
+      const stats = await storage.getAgentTeamStats(agentId, dateRange);
       
       // 获取每个成员的游戏余额
       const { getGameBalance } = await import('./transferAPI');

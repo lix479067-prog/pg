@@ -83,6 +83,8 @@ export interface IStorage {
   getWithdrawalRecordsByDateRange(startDate: Date, endDate: Date, username?: string): Promise<WithdrawalRecord[]>;
   getRechargeStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: RechargeRecord[] }>;
   getWithdrawalStatsByPeriod(period: 'today' | 'week' | 'month', username?: string): Promise<{ total: string; records: WithdrawalRecord[] }>;
+  getRechargeStatsByDateRange(dateRange: { startDate?: Date; endDate?: Date }, username?: string): Promise<{ total: string; records: RechargeRecord[] }>;
+  getWithdrawalStatsByDateRange(dateRange: { startDate?: Date; endDate?: Date }, username?: string): Promise<{ total: string; records: WithdrawalRecord[] }>;
 
   // Credit history operations
   createCreditHistory(record: {
@@ -154,8 +156,8 @@ export interface IStorage {
   getPendingRechargeOrder(userId: number, finalAmount: string): Promise<PendingRechargeOrder | undefined>;
   confirmRechargeOrder(orderId: number, transactionHash: string): Promise<void>;
   getActivePendingAmounts(): Promise<string[]>;
-  getAllRechargeOrders(search?: string, period?: string): Promise<any[]>;
-  getAllWithdrawOrders(search?: string, period?: string): Promise<any[]>;
+  getAllRechargeOrders(search?: string, dateRange?: { startDate?: Date; endDate?: Date }): Promise<any[]>;
+  getAllWithdrawOrders(search?: string, dateRange?: { startDate?: Date; endDate?: Date }): Promise<any[]>;
   updateWithdrawalStatus(id: number, status: 'pending' | 'success' | 'failed'): Promise<void>;
   getWithdrawalRecord(id: number): Promise<WithdrawalRecord | undefined>;
   
@@ -170,7 +172,7 @@ export interface IStorage {
   
   // Agent team operations
   getAgentTeamMembers(agentId: number): Promise<User[]>;
-  getAgentTeamStats(agentId: number, period?: 'today' | 'week' | 'month'): Promise<{
+  getAgentTeamStats(agentId: number, dateRange?: { startDate?: Date; endDate?: Date }): Promise<{
     totalMembers: number;
     totalRecharge: string;
     totalWithdrawal: string;
@@ -652,6 +654,26 @@ export class DatabaseStorage implements IStorage {
     return { total, records };
   }
 
+  async getRechargeStatsByDateRange(dateRange: { startDate?: Date; endDate?: Date }, username?: string): Promise<{ total: string; records: RechargeRecord[] }> {
+    const startDate = dateRange.startDate || new Date('2000-01-01');
+    const endDate = dateRange.endDate || new Date();
+    
+    const records = await this.getRechargeRecordsByDateRange(startDate, endDate, username);
+    const total = records.reduce((sum, record) => sum + parseFloat(record.amount), 0).toFixed(2);
+    
+    return { total, records };
+  }
+
+  async getWithdrawalStatsByDateRange(dateRange: { startDate?: Date; endDate?: Date }, username?: string): Promise<{ total: string; records: WithdrawalRecord[] }> {
+    const startDate = dateRange.startDate || new Date('2000-01-01');
+    const endDate = dateRange.endDate || new Date();
+    
+    const records = await this.getWithdrawalRecordsByDateRange(startDate, endDate, username);
+    const total = records.reduce((sum, record) => sum + parseFloat(record.amount), 0).toFixed(2);
+    
+    return { total, records };
+  }
+
   // Credit history operations
   async createCreditHistory(record: {
     userId: number;
@@ -1009,28 +1031,11 @@ export class DatabaseStorage implements IStorage {
     return orders.map(o => o.finalAmount);
   }
   
-  async getAllRechargeOrders(search?: string, period?: string): Promise<any[]> {
+  async getAllRechargeOrders(search?: string, dateRange?: { startDate?: Date; endDate?: Date }): Promise<any[]> {
     try {
-      // Calculate date range based on period
-      let startDate = new Date('2000-01-01');
-      const endDate = new Date();
-      
-      if (period && period !== 'all') {
-        switch (period) {
-          case 'today':
-            startDate = new Date();
-            startDate.setHours(0, 0, 0, 0);
-            break;
-          case 'week':
-            startDate = new Date();
-            startDate.setDate(startDate.getDate() - 7);
-            break;
-          case 'month':
-            startDate = new Date();
-            startDate.setMonth(startDate.getMonth() - 1);
-            break;
-        }
-      }
+      // Calculate date range based on dateRange parameter
+      let startDate = dateRange?.startDate || new Date('2000-01-01');
+      const endDate = dateRange?.endDate || new Date();
       
       // First get all pending recharge orders with user information
       const pendingOrdersQuery = db
@@ -1113,7 +1118,7 @@ export class DatabaseStorage implements IStorage {
   }
   
   // 获取所有提现订单
-  async getAllWithdrawOrders(search?: string, period?: string): Promise<any[]> {
+  async getAllWithdrawOrders(search?: string, dateRange?: { startDate?: Date; endDate?: Date }): Promise<any[]> {
     let query = db
       .select({
         id: withdrawalRecords.id,
@@ -1135,27 +1140,13 @@ export class DatabaseStorage implements IStorage {
     
     // 根据时间范围过滤
     let conditions: any[] = [];
-    if (period && period !== 'all') {
-      const now = new Date();
-      let startDate: Date;
-      
-      switch (period) {
-        case 'today':
-          startDate = new Date();
-          startDate.setHours(0, 0, 0, 0);
-          break;
-        case 'week':
-          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          break;
-        case 'month':
-          startDate = new Date();
-          startDate.setMonth(startDate.getMonth() - 1);
-          break;
-        default:
-          startDate = new Date(0);
+    if (dateRange && (dateRange.startDate || dateRange.endDate)) {
+      if (dateRange.startDate) {
+        conditions.push(gte(withdrawalRecords.createdAt, dateRange.startDate));
       }
-      
-      conditions.push(gte(withdrawalRecords.createdAt, startDate));
+      if (dateRange.endDate) {
+        conditions.push(lte(withdrawalRecords.createdAt, dateRange.endDate));
+      }
     }
     
     // 根据搜索条件过滤
@@ -1301,7 +1292,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(users.createdAt);
   }
 
-  async getAgentTeamStats(agentId: number, period?: 'today' | 'week' | 'month'): Promise<{
+  async getAgentTeamStats(agentId: number, dateRange?: { startDate?: Date; endDate?: Date }): Promise<{
     totalMembers: number;
     totalRecharge: string;
     totalWithdrawal: string;
@@ -1315,25 +1306,8 @@ export class DatabaseStorage implements IStorage {
     const teamMembers = await this.getAgentTeamMembers(agentId);
     
     // 计算时间范围
-    let startDate = new Date('2000-01-01');
-    const endDate = new Date();
-    
-    if (period) {
-      const now = new Date();
-      switch (period) {
-        case 'today':
-          startDate = new Date();
-          startDate.setHours(0, 0, 0, 0);
-          break;
-        case 'week':
-          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          break;
-        case 'month':
-          startDate = new Date();
-          startDate.setMonth(startDate.getMonth() - 1);
-          break;
-      }
-    }
+    const startDate = dateRange?.startDate || new Date('2000-01-01');
+    const endDate = dateRange?.endDate || new Date();
     
     // 计算每个成员的充值和提现
     const memberStats = await Promise.all(

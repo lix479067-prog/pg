@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Copy, UserPlus, Users, DollarSign, TrendingUp, Search } from "lucide-react";
+import { DateRangeFilter } from "@/components/DateRangeFilter";
 
 interface Agent {
   id: number;
@@ -42,6 +43,7 @@ export function AgentManagement() {
   const [showStatsDialog, setShowStatsDialog] = useState(false);
   const [agentStats, setAgentStats] = useState<AgentStats | null>(null);
   const [memberSearch, setMemberSearch] = useState("");
+  const [statsDateRange, setStatsDateRange] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -127,9 +129,17 @@ export function AgentManagement() {
   });
 
   // 获取代理统计数据
-  const fetchAgentStats = async (agentId: number) => {
+  const fetchAgentStats = async (agentId: number, dateRange?: { start: Date | null; end: Date | null }) => {
     try {
-      const response = await fetch(`/api/admin/agents/${agentId}/stats`, {
+      const params = new URLSearchParams();
+      if (dateRange?.start) {
+        params.append('startDate', dateRange.start.toISOString());
+      }
+      if (dateRange?.end) {
+        params.append('endDate', dateRange.end.toISOString());
+      }
+      
+      const response = await fetch(`/api/admin/agents/${agentId}/stats?${params.toString()}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('adminToken')}`
         },
@@ -242,6 +252,7 @@ export function AgentManagement() {
                         variant="outline"
                         onClick={() => {
                           setSelectedAgent(agent);
+                          setStatsDateRange({ start: null, end: null });
                           fetchAgentStats(agent.id);
                         }}
                       >
@@ -320,6 +331,18 @@ export function AgentManagement() {
           </DialogHeader>
           {agentStats && (
             <div className="space-y-4">
+              {/* 日期筛选器 */}
+              <div className="mb-4">
+                <DateRangeFilter 
+                  onDateRangeChange={(start, end) => {
+                    setStatsDateRange({ start, end });
+                    if (selectedAgent) {
+                      fetchAgentStats(selectedAgent.id, { start, end });
+                    }
+                  }}
+                />
+              </div>
+              
               <div className="grid grid-cols-3 gap-4">
                 <Card>
                   <CardHeader className="pb-2">
