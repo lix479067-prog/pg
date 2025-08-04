@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
-  const [currentSection, setCurrentSection] = useState("slot-pgsoft"); // 默认显示PG电子游戏
+  const [currentSection, setCurrentSection] = useState("ag"); // 默认显示AG游戏页面
   const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
