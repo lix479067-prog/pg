@@ -12,7 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
-  const [currentSection, setCurrentSection] = useState("live-ag"); // 默认显示AG真人游戏
+  const [currentSection, setCurrentSection] = useState("slot-pgsoft"); // 默认显示PG电子游戏
   const { currentGameId, closeGame } = useGameState();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -114,7 +114,7 @@ export default function Home() {
 
         {/* AG真人游戏 */}
         {currentSection === 'live-ag' && (
-          <GameGrid category={currentSection} vendorCode="live-ag" />
+          <GameGrid category={currentSection} vendorCode="casino-ag" />
         )}
 
         {currentSection === 'ag' && (

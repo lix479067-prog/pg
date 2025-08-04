@@ -22,6 +22,12 @@ Preferred communication style: Simple, everyday language.
    - Improves system performance during concurrent access
    - Cache is stored in memory and clears on server restart
 
+3. **AG Live Casino Games Status**
+   - Discovered that AG live casino games are not available in the API (returns errorCode 9)
+   - Vendor codes 'live-ag' and 'casino-ag' are not recognized by the gaming API
+   - Changed default landing page to PG electronic games instead to ensure content is visible
+   - AG games section continues to show "Coming Soon" message as originally designed
+
 ## Recent Updates (July 13, 2025)
 
 1. **Multi-Provider Game Support**

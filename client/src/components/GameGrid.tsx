@@ -44,7 +44,8 @@ const vendorNames: Record<string, string> = {
   'slot-homeslot': '金鸡报喜',
   'fishing-jdb': 'JDB捕鱼',
   'mini-aviator': 'Aviator',
-  'live-ag': 'AG真人'
+  'live-ag': 'AG真人',
+  'casino-ag': 'AG真人'
 };
 
 export default function GameGrid({ category, vendorCode }: GameGridProps) {
