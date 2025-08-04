@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, Users, TrendingUp, Calendar, Copy, Link, KeyIcon } from "lucide-react";
+import { LogOut, Users, TrendingUp, Calendar, Copy, Link, KeyIcon, Search } from "lucide-react";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { DateRangeFilter } from "@/components/DateRangeFilter";
@@ -53,6 +53,7 @@ export default function AgentDashboard() {
     newPassword: "",
     confirmPassword: "",
   });
+  const [memberSearch, setMemberSearch] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -429,7 +430,18 @@ export default function AgentDashboard() {
           <TabsContent value="members">
             <Card className="bg-black/40 backdrop-blur-xl border-amber-500/20">
               <CardHeader>
-                <CardTitle className="text-amber-400">团队成员</CardTitle>
+                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                  <CardTitle className="text-amber-400">团队成员</CardTitle>
+                  <div className="relative w-full md:w-64">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="搜索用户名..."
+                      value={memberSearch}
+                      onChange={(e) => setMemberSearch(e.target.value)}
+                      className="pl-10 bg-black/30 border-amber-500/30 text-white placeholder:text-gray-500 focus:border-amber-500"
+                    />
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -446,7 +458,11 @@ export default function AgentDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {teamMembers.map((member) => (
+                      {teamMembers
+                        .filter((member) => 
+                          member.username.toLowerCase().includes(memberSearch.toLowerCase())
+                        )
+                        .map((member) => (
                         <tr key={member.id} className="border-b border-amber-500/10">
                           <td className="py-3 px-4 text-white">{member.username}</td>
                           <td className="py-3 px-4 text-right text-amber-400">¥{member.balance}</td>
@@ -463,6 +479,15 @@ export default function AgentDashboard() {
                         <tr>
                           <td colSpan={7} className="py-8 text-center text-gray-400">
                             暂无团队成员
+                          </td>
+                        </tr>
+                      )}
+                      {teamMembers.length > 0 && teamMembers.filter((member) => 
+                        member.username.toLowerCase().includes(memberSearch.toLowerCase())
+                      ).length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="py-8 text-center text-gray-400">
+                            没有找到匹配的成员
                           </td>
                         </tr>
                       )}
