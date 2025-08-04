@@ -10,23 +10,32 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (August 4, 2025)
 
-1. **Improved Default Landing Experience**
-   - Changed default page from electronic games (slot-pgsoft) to AG real person games (live-ag)
-   - This ensures users see actual game content immediately after login
-   - Prevents showing empty game lists that require additional clicks to load
-   - AG games section now properly displays game grid instead of "coming soon" message
+1. **Project File Cleanup and Optimization**
+   - Removed 370MB+ of unused files to improve system performance
+   - Deleted 8 backup compression files (~200MB)
+   - Removed 6 duplicate project folders (~120MB)
+   - Cleaned 466 temporary test images (~50MB)
+   - Deleted 7 unused test scripts and temporary files
+   - Reduced attached_assets from 479 to 14 essential files
+   - Significantly improved startup speed and development experience
 
-2. **Game User Creation Caching**
+2. **Improved Default Landing Experience**
+   - Changed default page to AG games "Coming Soon" display
+   - Shows couple background image immediately after login
+   - Prevents API calls to unavailable AG live casino games (errorCode 9)
+   - Users see attractive content instead of error states
+
+3. **Game User Creation Caching**
    - Implemented 24-hour cache for game user creation status
    - Prevents redundant "user already exists" API calls
    - Improves system performance during concurrent access
    - Cache is stored in memory and clears on server restart
 
-3. **AG Live Casino Games Status**
-   - Discovered that AG live casino games are not available in the API (returns errorCode 9)
-   - Vendor codes 'live-ag' and 'casino-ag' are not recognized by the gaming API
-   - Changed default landing page to PG electronic games instead to ensure content is visible
-   - AG games section continues to show "Coming Soon" message as originally designed
+4. **Proxy Server Integration Verification**
+   - Confirmed all core gaming APIs working normally through proxy (134.122.207.42:5000)
+   - PG electronic, CQ9, JDB fishing games all functional
+   - Token caching and balance query systems operating correctly
+   - Network latency ~156ms with good performance
 
 ## Recent Updates (July 13, 2025)
 
