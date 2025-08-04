@@ -31,7 +31,7 @@
   --casino-border: hsl(43, 96%, 58%); /* Changed to golden */
   
   /* Golden Ship Background Theme */
-  --golden-ship-bg: url('/attached_assets/82392f0cf5baf9187bb2409f36a8e13ea2af37083f22c-k3poD0_fw658webp_1751728495659.webp');
+  --golden-ship-bg: url('@assets/82392f0cf5baf9187bb2409f36a8e13ea2af37083f22c-k3poD0_fw658webp_1751728495659.webp');
 }
 
 .dark {
