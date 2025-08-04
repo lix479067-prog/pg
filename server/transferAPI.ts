@@ -10,13 +10,10 @@ const GOLDENGGATEX_API_URL = process.env.GOLDENGGATEX_API_URL || 'https://dcyqv8
 
 /**
  * 生成唯一的游戏用户标识
- * 使用用户名+时间戳的MD5哈希值前8位，确保唯一性
- * 避免与之前删除的测试用户ID冲突
+ * 使用用户名的MD5哈希值前8位，确保唯一性
  */
 function generateGameUserCode(username: string): string {
-  // 添加当前时间戳确保唯一性，避免与旧用户ID冲突
-  const uniqueString = `${username}_${Date.now()}`;
-  const hash = crypto.createHash('md5').update(uniqueString).digest('hex');
+  const hash = crypto.createHash('md5').update(username).digest('hex');
   return `u_${hash.substring(0, 8)}`;
 }
 
