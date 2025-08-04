@@ -205,8 +205,15 @@ export function setupAgentAuth(app: Express) {
   // 获取团队统计
   app.get("/api/agent/team-stats", isAgentAuthenticated, async (req, res) => {
     try {
-      const period = req.query.period as 'today' | 'week' | 'month' | undefined;
-      const stats = await storage.getAgentTeamStats(req.agent!.id, period);
+      const { startDate, endDate } = req.query;
+      
+      // 解析日期范围
+      const dateRange = {
+        startDate: startDate ? new Date(startDate as string) : undefined,
+        endDate: endDate ? new Date(endDate as string) : undefined
+      };
+      
+      const stats = await storage.getAgentTeamStats(req.agent!.id, dateRange);
       
       res.json(stats);
     } catch (error) {

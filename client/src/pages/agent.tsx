@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { LogOut, Users, TrendingUp, Calendar, Copy, Link, KeyIcon } from "lucide-react";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
+import { DateRangeFilter } from "@/components/DateRangeFilter";
 
 interface AgentInfo {
   id: number;
@@ -44,7 +45,7 @@ export default function AgentDashboard() {
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [teamStats, setTeamStats] = useState<TeamStats | null>(null);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [period, setPeriod] = useState<'all' | 'today' | 'week' | 'month'>('all');
+  const [dateRange, setDateRange] = useState<{ startDate?: Date; endDate?: Date }>({});
   const [loading, setLoading] = useState(true);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
@@ -71,14 +72,22 @@ export default function AgentDashboard() {
       setAgent(data);
     } catch (error) {
       console.error("获取代理信息失败:", error);
-      navigate("/agent-login");
+      setLocation("/agent-login");
     }
   };
 
   // 获取团队统计
   const fetchTeamStats = async () => {
     try {
-      const url = period === 'all' ? '/api/agent/team-stats' : `/api/agent/team-stats?period=${period}`;
+      const params = new URLSearchParams();
+      if (dateRange.startDate) {
+        params.append('startDate', dateRange.startDate.toISOString());
+      }
+      if (dateRange.endDate) {
+        params.append('endDate', dateRange.endDate.toISOString());
+      }
+      
+      const url = params.toString() ? `/api/agent/team-stats?${params}` : '/api/agent/team-stats';
       const response = await fetch(url, {
         credentials: "include",
       });
@@ -117,7 +126,7 @@ export default function AgentDashboard() {
     if (agent) {
       fetchTeamStats();
     }
-  }, [agent, period]);
+  }, [agent, dateRange]);
 
   useEffect(() => {
     if (agent) {
@@ -353,17 +362,15 @@ export default function AgentDashboard() {
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <CardTitle className="text-amber-400">团队统计</CardTitle>
-                  <Select value={period} onValueChange={(v: any) => setPeriod(v)}>
-                    <SelectTrigger className="w-[180px] bg-black/30 border-amber-500/30">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">全部时间</SelectItem>
-                      <SelectItem value="today">今日</SelectItem>
-                      <SelectItem value="week">本周</SelectItem>
-                      <SelectItem value="month">本月</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <DateRangeFilter 
+                    onDateRangeChange={(startDate, endDate) => {
+                      setDateRange({
+                        startDate: startDate || undefined,
+                        endDate: endDate || undefined
+                      });
+                    }}
+                    className="w-[280px]"
+                  />
                 </div>
               </CardHeader>
               <CardContent>
