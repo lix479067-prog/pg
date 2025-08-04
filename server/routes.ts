@@ -686,29 +686,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "用户不存在" });
       }
       
-      const withdrawAmount = parseFloat(withdrawal.amount);
-      const currentBalance = parseFloat(user.balance);
-      
-      if (withdrawAmount > currentBalance) {
-        return res.status(400).json({ message: "用户余额不足" });
-      }
-      
-      // 扣除用户余额
-      const newBalance = (currentBalance - withdrawAmount).toFixed(2);
-      await storage.updateUserBalance(withdrawal.userId, newBalance);
-      
-      // 创建积分历史记录
-      await storage.createCreditHistory({
-        userId: withdrawal.userId,
-        amount: `-${withdrawal.amount}`,
-        type: 'withdrawal',
-        description: `提现 ${withdrawal.amount} USDT`,
-        balanceBefore: user.balance,
-        balanceAfter: newBalance,
-        relatedId: withdrawal.id,
-      });
-      
-      // 更新提现记录状态
+      // 直接更新提现记录状态为成功
+      // 注意：用户余额在申请提现时已经扣除，这里只需要确认订单状态
       await storage.updateWithdrawalStatus(orderId, 'success');
       
       res.json({
@@ -720,6 +699,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         message: "确认提现失败" 
+      });
+    }
+  });
+  
+  // 拒绝提现订单
+  app.post('/api/admin/withdraw-orders/:id/reject', isAdmin, async (req: any, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const { reason = '审核未通过' } = req.body;
+      
+      // 获取提现记录
+      const withdrawal = await storage.getWithdrawalRecord(orderId);
+      if (!withdrawal) {
+        return res.status(404).json({ message: "提现记录不存在" });
+      }
+      
+      if (withdrawal.status !== 'pending') {
+        return res.status(400).json({ message: "该提现记录已处理" });
+      }
+      
+      // 更新提现记录状态为失败（这会自动退还余额）
+      await storage.updateWithdrawalStatus(orderId, 'failed');
+      
+      res.json({
+        success: true,
+        message: "提现已拒绝，余额已退还"
+      });
+    } catch (error) {
+      console.error('拒绝提现失败:', error);
+      res.status(500).json({ 
+        success: false,
+        message: "拒绝提现失败" 
       });
     }
   });
