@@ -19,10 +19,55 @@ let tokenRequestPromise: Promise<string> | null = null;
 // 最大使用次数
 const MAX_TOKEN_USAGE = 400;
 
+// 游戏用户创建状态缓存
+const gameUserCache = new Map<string, {
+  created: boolean;
+  timestamp: number;
+}>();
+
+// 用户缓存有效期：24小时
+const USER_CACHE_TTL = 24 * 60 * 60 * 1000;
+
 // 清除token缓存
 export function clearTokenCache() {
   tokenCache = null;
   console.log('Token缓存已清除');
+}
+
+// 检查游戏用户是否已创建
+export function isGameUserCreated(username: string): boolean {
+  const userCode = generateGameUserCode(username);
+  const cached = gameUserCache.get(userCode);
+  
+  if (!cached) return false;
+  
+  // 检查缓存是否过期
+  const age = Date.now() - cached.timestamp;
+  if (age > USER_CACHE_TTL) {
+    gameUserCache.delete(userCode);
+    return false;
+  }
+  
+  return cached.created;
+}
+
+// 更新游戏用户缓存状态
+export function updateGameUserCache(username: string, created: boolean) {
+  const userCode = generateGameUserCode(username);
+  gameUserCache.set(userCode, {
+    created,
+    timestamp: Date.now()
+  });
+}
+
+// 清除特定用户的缓存
+export function clearGameUserCache(username?: string) {
+  if (username) {
+    const userCode = generateGameUserCode(username);
+    gameUserCache.delete(userCode);
+  } else {
+    gameUserCache.clear();
+  }
 }
 
 /**

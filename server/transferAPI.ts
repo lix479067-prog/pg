@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import axios from 'axios';
 import crypto from 'crypto';
-import { getGameToken } from './gameIntegration';
+import { getGameToken, isGameUserCreated, updateGameUserCache } from './gameIntegration';
 import { storage } from './storage';
 
 const router = express.Router();
@@ -23,6 +23,12 @@ function generateGameUserCode(username: string): string {
 export async function createGameUser(username: string, userId?: number): Promise<boolean> {
   const userCode = generateGameUserCode(username);
   
+  // 先检查缓存
+  if (isGameUserCreated(username)) {
+    console.log(`游戏用户 ${username} (${userCode}) 已在缓存中，跳过创建`);
+    return true;
+  }
+  
   // 创建或更新用户游戏映射
   if (userId) {
     const { storage } = await import('./storage');
@@ -32,6 +38,7 @@ export async function createGameUser(username: string, userId?: number): Promise
   try {
     const token = await getGameToken();
     
+    console.log(`尝试创建游戏用户: ${username} (${userCode})`);
     const response = await axios.post(
       `${GOLDENGGATEX_API_URL}/user/create`,
       { userCode },
@@ -44,12 +51,18 @@ export async function createGameUser(username: string, userId?: number): Promise
     );
     
     console.log('创建游戏用户响应:', response.data);
+    if (response.data.success) {
+      // 创建成功，更新缓存
+      updateGameUserCache(username, true);
+      console.log(`游戏用户 ${username} 创建成功并已缓存`);
+    }
     return response.data.success;
   } catch (error: any) {
     console.error('创建游戏用户失败:', error.response?.data || error.message);
-    // 如果用户已存在（错误码1或1001），也返回true
+    // 如果用户已存在（错误码1或1001），也返回true并缓存
     if (error.response?.data?.errorCode === 1 || error.response?.data?.errorCode === 1001) {
-      console.log('用户已存在，继续处理');
+      console.log('用户已存在，更新缓存并继续处理');
+      updateGameUserCache(username, true);
       return true;
     }
     return false;
