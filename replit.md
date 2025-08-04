@@ -8,6 +8,20 @@ This is a comprehensive casino gaming platform built with React (frontend) and E
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Updates (August 4, 2025)
+
+1. **Improved Default Landing Experience**
+   - Changed default page from electronic games (slot-pgsoft) to AG real person games (live-ag)
+   - This ensures users see actual game content immediately after login
+   - Prevents showing empty game lists that require additional clicks to load
+   - AG games section now properly displays game grid instead of "coming soon" message
+
+2. **Game User Creation Caching**
+   - Implemented 24-hour cache for game user creation status
+   - Prevents redundant "user already exists" API calls
+   - Improves system performance during concurrent access
+   - Cache is stored in memory and clears on server restart
+
 ## Recent Updates (July 13, 2025)
 
 1. **Multi-Provider Game Support**

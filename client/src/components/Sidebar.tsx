@@ -56,6 +56,10 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
       // 选择具体的老虎机供应商
       onSectionChange(section);
       setIsExpanded(false);
+    } else if (section === 'ag') {
+      // AG游戏使用 live-ag 作为实际的 section
+      onSectionChange('live-ag');
+      setIsExpanded(false);
     } else {
       onSectionChange(section);
       setIsExpanded(false);
@@ -101,7 +105,9 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
                     w-full px-4 py-4 text-base font-bold 
                     transition-all duration-300 border-0 backdrop-blur-none
                     golden-hexagon-button flex items-center justify-between
-                    ${currentSection === item.id || (item.id === 'electronic' && currentSection.startsWith('slot-'))
+                    ${currentSection === item.id || 
+                     (item.id === 'electronic' && currentSection.startsWith('slot-')) ||
+                     (item.id === 'ag' && currentSection === 'live-ag')
                       ? 'golden-button-active text-white shadow-lg' 
                       : 'golden-button text-amber-100 hover:golden-button-hover hover:shadow-md hover:text-white'
                     }
@@ -112,7 +118,9 @@ export default function Sidebar({ currentSection, onSectionChange }: SidebarProp
                     backgroundPosition: 'center',
                     backgroundRepeat: 'no-repeat',
                     borderRadius: '0',
-                    opacity: currentSection === item.id || (item.id === 'electronic' && currentSection.startsWith('slot-')) ? 1 : 0.8,
+                    opacity: currentSection === item.id || 
+                            (item.id === 'electronic' && currentSection.startsWith('slot-')) ||
+                            (item.id === 'ag' && currentSection === 'live-ag') ? 1 : 0.8,
                     border: 'none',
                     outline: 'none'
                   }}
